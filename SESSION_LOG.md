@@ -4,6 +4,60 @@ A running record of Claude Code investigation reports, audits, and summaries for
 
 Convention: Claude Code prepends new entries at the top of this file (reverse chronological order — most recent first), then commits and pushes immediately. Prompts and back-and-forth are not logged here, only Claude Code's structured outputs (reports, audits, investigation summaries).
 
+## 2026-11-30 — AGU26 poster figures, round 2, done
+
+Prompt: `logs/prompts/2026-11-30_agu26_poster_figures_round2.md`. Report:
+`review/figures/poster_agu26/report_2026-11-30.md`. Commit `d887f73`.
+
+Five poster figures were built in `review/figures/poster_agu26/` via `FLUXNET_POSTER_MODE=1`:
+
+| Figure | Size | Built from |
+|---|---|---|
+| Fig. 1a world map | 16 × 6.92 in | `generate_fig_map_network.R` |
+| Fig. 2 rebuild (`_r2`) | 16 × 12 in | `generate_fig_cumulative_siteyears.R` |
+| Fig. 4a NEP | 12 × 10 in | `figure_flux_comparison_combo.R` |
+| Fig. 6b NEE uncertainty | 12 × 8 in | `generate_fig06_quality_uncertainty.R` |
+| Fig. 7 (four panels) | 12.5 × 20 in | `figure4_representativeness.R` |
+
+The 5 Nov poster blocks for Figs. 2 and 7 were replaced; their files are kept on disk and marked
+superseded. Snapshot pins are unchanged:
+- 1 Sep: Figs. 1a, 4a, 7
+- 20 Sep: Figs. 2, 6b
+
+`R/poster_format.R` gained the following, with every default unchanged:
+- Quartz PDF output, which embeds Helvetica and supports Unicode superscripts and the minus sign.
+  `cairo_pdf()` cannot load on the mini because XQuartz is missing.
+- Per-role text-size measurement and checks.
+- A print-size poster theme, a panel-size helper, and a built-layer comparison helper.
+
+All value checks passed:
+- Figs. 1a/2/4a/6b: built layers identical to the paper's own plot objects.
+- Fig. 7, Jaccard: all 12 values equal the metrics CSV, both paper legends, and a recomputation
+  from `supplementary_data_2_sampling_ratios.csv`.
+- Fig. 7, bars: 27 classes match that table on land share, tower count, "none" classes, clipped
+  bar length and clip annotations.
+
+Every text role meets its minimum, measured from the built plots. All PDFs embed fonts (Fig. 1a has
+no text).
+
+Three overlaps were caught and fixed:
+- Fig. 2: the inset title ran past its frame, and "Marconi" nearly touched the "2025" tick label.
+- Fig. 4a: the MF and WSA leader lines crossed. A crossing check now runs in the label search and
+  in the final verification.
+
+Fig. 2's first end labels were silently censored by the x scale limit; a gate now fails if any is
+missing. Each poster run also re-renders that script's paper outputs (PNGs byte-identical; PDF/meta
+timestamps changed), and these were restored with `git checkout --`.
+
+**Two items for Dave:**
+1. Three decimals are shown for J. Correctly rounded to two decimals, the stored values give
+   aridity 0.67 and NEE 0.16, not the brief's 0.68 and 0.17, which look rounded twice from
+   0.675/0.165. The paper text may need correcting.
+2. The committed paper Fig. 6 legend still carries the pre-qc-semantics-fix wording
+   ("(1 - QC) <= 0.50"). It was restored, not regenerated.
+
+---
+
 ## 2026-11-30 — AGU26 poster figures, round 2, started
 
 Prompt: `logs/prompts/2026-11-30_agu26_poster_figures_round2.md`. Building poster renders of paper

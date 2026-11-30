@@ -4,6 +4,16 @@ A running record of Claude Code investigation reports, audits, and summaries for
 
 Convention: Claude Code prepends new entries at the top of this file (reverse chronological order — most recent first), then commits and pushes immediately. Prompts and back-and-forth are not logged here, only Claude Code's structured outputs (reports, audits, investigation summaries).
 
+## 2026-11-30 — SHUTTLE_MONITOR side project, started
+
+Prompt: `logs/prompts/2026-11-30_shuttle_monitor.md`. New side project `SHUTTLE_MONITOR/`: a change
+history from the listings already in `data/snapshots/` (read only), a weekly live-listing monitor
+scheduled with a user LaunchAgent (Mondays 06:15), and a monthly summary script. Listings only,
+no data downloads. Nothing is written to `data/snapshots/`, `.env`, the pipeline config or any
+paper script or output, and the scheduled job never runs git.
+
+---
+
 ## 2026-11-30 — AGU26 poster figures, round 2, done
 
 Prompt: `logs/prompts/2026-11-30_agu26_poster_figures_round2.md`. Report:

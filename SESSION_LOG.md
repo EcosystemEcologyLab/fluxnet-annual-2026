@@ -4,6 +4,20 @@ A running record of Claude Code investigation reports, audits, and summaries for
 
 Convention: Claude Code prepends new entries at the top of this file (reverse chronological order — most recent first), then commits and pushes immediately. Prompts and back-and-forth are not logged here, only Claude Code's structured outputs (reports, audits, investigation summaries).
 
+## 2026-11-30 — AGU26 poster figures, round 3, started
+
+Prompt: `logs/prompts/2026-11-30_agu26_poster_figures_round3.md`. Building
+`fig02_poster_cumulative_siteyears_igbp_r3` (~16×10 in: dataset labels inside the panel, compact
+IGBP legend, y limit at the first round break above the maximum) and
+`fig07_poster_network_completeness_r3` (round 2 with all Jaccard values at two decimals, rounded
+from the stored values) into `review/figures/poster_agu26/`, from the `FLUXNET_POSTER_MODE` blocks
+of `d887f73`. Same data and pins as round 2 (Fig. 2: 20 September; Fig. 7: 1 September); paper
+outputs and `.env` stay unchanged; round-2 files are kept and will be marked superseded. The
+round-2 report already uses `report_2026-11-30.md`, so this round's report will be
+`report_2026-11-30_r3.md`.
+
+---
+
 ## 2026-11-30 — SHUTTLE_MONITOR side project, done
 
 Prompt: `logs/prompts/2026-11-30_shuttle_monitor.md`. Report:

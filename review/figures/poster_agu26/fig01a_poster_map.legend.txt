@@ -1,0 +1,26 @@
+FIGURE LEGEND -- fig01a_poster_map.png (AGU26 poster version of Figure 1a)
+============================================================
+
+Not a numbered manuscript or SI figure. Built for the AGU 2026 poster (10 December 2026);
+see logs/prompts/2026-11-30_agu26_poster_figures_round2.md.
+
+TITLE: Global distribution of the FLUXNET Shuttle network (poster version of manuscript
+Figure 1, panel a).
+
+DESCRIPTION:
+Equal Earth (EPSG:8857) world map, every site in the snapshot drawn at its registered
+coordinates as a filled, semi-transparent point (colour #0072B2, alpha 0.45), so overlapping
+sites read darker. Land, country borders and coastline styled as the paper panel (land
+grey97, borders grey75, coastline black). No regional insets, no region outlines, no panel
+letter and no text of any kind; the site count is for the poster text.
+
+SAME VALUES AS THE PAPER: projected coordinates of all 781 plotted sites are identical to the paper panel (a)'s site layer (TRUE), and the site set equals the snapshot after the paper's coordinate filter (TRUE).
+
+DIFFERENCES FROM THE MANUSCRIPT PANEL: world map only (panels b-e and the orange region
+outlines dropped); 16 x 6.92 in print size; land/coast lines 3x the paper
+weight; points enlarged (size 2.4 vs 0.625) at the paper's transparency.
+
+DATA: data/snapshots/fluxnet_shuttle_snapshot_20260901T094522.csv.
+
+SOURCE: scripts/generate_fig_map_network.R, FLUXNET_POSTER_MODE=1 block. Basemap:
+rnaturalearth::ne_countries()/ne_coastline() (1:50m).

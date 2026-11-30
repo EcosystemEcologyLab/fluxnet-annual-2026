@@ -1,0 +1,30 @@
+FIGURE LEGEND -- fig02_poster_cumulative_siteyears_igbp_r2.png (AGU26 poster version, round 2)
+============================================================
+
+Not a numbered manuscript or SI figure. Built for the AGU 2026 poster (10 December 2026);
+see logs/prompts/2026-11-30_agu26_poster_figures_round2.md. Supersedes the 5 November
+fig02_poster_cumulative_siteyears_igbp.* (20 x 15 in), which is kept on disk.
+
+TITLE: Cumulative site-years of the FLUXNET Shuttle network through time, by IGBP
+land-cover class, with a record-length inset (poster version of manuscript Figure 2).
+
+DESCRIPTION:
+Same data, gates and processing as manuscript Figure 2 (same snapshot, same IGBP palette and
+order from R/plot_constants.R::PAPER_IGBP_ORDER/PAPER_IGBP_COLOURS). Marconi, La Thuile and
+FLUXNET2015 cumulative site-year lines are comparison data only, not primary data (CLAUDE.md
+Hard Rule 1), labelled directly just past the right-hand end of each line. The framed inset
+is the record-length histogram (sites by years with data, stacked by IGBP class) with dashed
+lines at 5, 10 and 20 years; the IGBP legend is a single column at the right. No figure title,
+panel letter, or site/site-year counts are drawn in the image.
+
+SAME VALUES AS THE PAPER (ggplot2::layer_data() vs the manuscript objects): stacked areas=TRUE, comparison lines=TRUE, inset histogram=TRUE, threshold lines=TRUE. Gate checks (6,200 site-years, 781 inset sites, thresholds 483/225/63) passed above.
+
+DIFFERENCES FROM THE MANUSCRIPT FIGURE: 16 x 12 in print size, text x4.6 and lines x3 from the
+manuscript's sizes; comparison-line labels moved from the line peaks to the right-hand ends,
+outside the panel; inset 'n=' threshold counts removed (counts belong in the poster text);
+IGBP legend moved outside the inset to a column at the right.
+Measured text sizes (pt): axis_title 32.2-32.2; legend 32.2-32.2; other 30-30; tick 32.2-32.2.
+
+DATA: data/snapshots/fluxnet_shuttle_snapshot_20260920T102211.csv
+
+SOURCE: scripts/generate_fig_cumulative_siteyears.R, FLUXNET_POSTER_MODE=1 block.

@@ -187,16 +187,188 @@ agu_poster_embed_fonts <- function(pdf_path) {
 #' @param path_stem Output path without extension.
 #' @param width_in,height_in Final figure size in inches.
 #' @param dpi Default [AGU_POSTER_DPI] (300).
+#' @param pdf_device `"pdf_gs"` (default; base pdf() + Ghostscript embedding,
+#'   as used for the 5 November figures) or `"quartz"` (macOS Quartz PDF,
+#'   embeds fonts natively and supports Unicode superscripts/minus).
 #' @return (Invisibly) a named list of the file paths written.
 #' @export
-save_agu_poster_figure <- function(plot, path_stem, width_in, height_in, dpi = AGU_POSTER_DPI) {
+save_agu_poster_figure <- function(plot, path_stem, width_in, height_in, dpi = AGU_POSTER_DPI,
+                                    pdf_device = c("pdf_gs", "quartz")) {
+  pdf_device <- match.arg(pdf_device)
   fs::dir_create(dirname(path_stem))
   png_path <- paste0(path_stem, ".png")
   pdf_path <- paste0(path_stem, ".pdf")
   ggplot2::ggsave(png_path, plot, width = width_in, height = height_in, units = "in",
                    dpi = dpi, device = ragg::agg_png, bg = "white")
-  ggplot2::ggsave(pdf_path, plot, width = width_in, height = height_in, units = "in",
-                   device = grDevices::pdf, family = "Helvetica", bg = "white")
-  agu_poster_embed_fonts(pdf_path)
+  if (pdf_device == "quartz") {
+    ## macOS Quartz PDF: embeds (subsets) the system Helvetica itself and
+    ## renders Unicode the base pdf() device cannot (superscript minus,
+    ## U+2212). cairo_pdf() is not usable on the local mini (no XQuartz).
+    ggplot2::ggsave(pdf_path, plot, width = width_in, height = height_in, units = "in",
+                     device = grDevices::quartz, type = "pdf", family = AGU_POSTER_FONT, bg = "white")
+  } else {
+    ggplot2::ggsave(pdf_path, plot, width = width_in, height = height_in, units = "in",
+                     device = grDevices::pdf, family = "Helvetica", bg = "white")
+    agu_poster_embed_fonts(pdf_path)
+  }
   invisible(list(png = png_path, pdf = pdf_path))
+}
+
+#' Measure rendered text sizes by role (axis title, tick label, legend, other)
+#'
+#' Draws `plot` at its print size on an off-screen device, forces any
+#' draw-time content (e.g. ggrepel labels), and walks the resulting grob
+#' tree. Each non-empty text grob's effective size (inherited `fontsize` x
+#' cumulative `cex`, in pt) is recorded with a role taken from the innermost
+#' enclosing gtable cell name: `xlab-*`/`ylab-*` -> "axis_title", `axis-*`
+#' -> "tick", `guide-box*` -> "legend", anything else -> "other" (direct
+#' labels, headers, annotations).
+#'
+#' @param plot A ggplot, patchwork or grob.
+#' @param width_in,height_in Print size in inches.
+#' @return A data frame with columns `role`, `size_pt`, `label`.
+#' @export
+agu_poster_measure_by_role <- function(plot, width_in, height_in) {
+  tmp <- tempfile(fileext = ".png")
+  ragg::agg_png(tmp, width = width_in, height = height_in, units = "in", res = 72)
+  on.exit({ grDevices::dev.off(); unlink(tmp) }, add = TRUE)
+  if (inherits(plot, "grob")) grid::grid.draw(plot) else print(plot)
+  grid::grid.force()
+  tree <- grid::grid.grab(warn = 0)
+
+  role_of <- function(nm) {
+    if (grepl("^(xlab|ylab)", nm)) return("axis_title")
+    if (grepl("^axis-", nm)) return("tick")
+    if (grepl("^guide-box|^guides", nm)) return("legend")
+    NA_character_
+  }
+  out <- list()
+  walk <- function(g, role, fs, cex) {
+    if (is.null(g)) return(invisible())
+    gp <- g$gp
+    if (!is.null(g$vp) && inherits(g$vp, "viewport") && !is.null(g$vp$gp)) gp <- utils::modifyList(as.list(g$vp$gp), as.list(gp %||% list()))
+    if (!is.null(gp$fontsize)) fs <- gp$fontsize[1]
+    if (!is.null(gp$cex)) cex <- cex * gp$cex[1]
+    if (inherits(g, "gtable")) {
+      for (i in seq_along(g$grobs)) {
+        r <- role_of(g$layout$name[i])
+        walk(g$grobs[[i]], if (is.na(r)) role else r, fs, cex)
+      }
+      return(invisible())
+    }
+    if (inherits(g, "text")) {
+      lab <- g$label
+      txt <- if (is.expression(lab) || is.call(lab)) deparse(lab[[1]]) else as.character(lab)
+      txt <- txt[nzchar(trimws(txt))]
+      if (length(txt) > 0) {
+        out[[length(out) + 1]] <<- data.frame(role = role, size_pt = fs * cex,
+                                              label = paste(utils::head(txt, 3), collapse = " | "))
+      }
+    }
+    if (!is.null(g$children)) for (ch in g$children) walk(ch, role, fs, cex)
+    invisible()
+  }
+  walk(tree, "other", 12, 1)
+  do.call(rbind, out)
+}
+
+#' Check measured text sizes against the AGU26 poster minimums
+#'
+#' Axis titles >= [AGU_POSTER_AXIS_TITLE_MIN_PT], tick labels >=
+#' [AGU_POSTER_TICK_MIN_PT], legend text >= [AGU_POSTER_LEGEND_MIN_PT], and
+#' every text element >= [AGU_POSTER_FLOOR_PT]. Stops (so the caller does
+#' not save) on any failure.
+#'
+#' @param sizes Output of [agu_poster_measure_by_role()].
+#' @param what Figure name for messages.
+#' @return (Invisibly) a per-role summary data frame (role, n, min_pt, max_pt).
+#' @export
+agu_poster_check_sizes <- function(sizes, what) {
+  if (is.null(sizes) || nrow(sizes) == 0) {
+    message(what, ": no text elements in the figure (nothing to check).")
+    return(invisible(data.frame(role = character(), n = integer(), min_pt = numeric(), max_pt = numeric())))
+  }
+  mins <- c(axis_title = AGU_POSTER_AXIS_TITLE_MIN_PT, tick = AGU_POSTER_TICK_MIN_PT,
+            legend = AGU_POSTER_LEGEND_MIN_PT, other = AGU_POSTER_FLOOR_PT)
+  summ <- do.call(rbind, lapply(split(sizes, sizes$role), function(d) {
+    data.frame(role = d$role[1], n = nrow(d), min_pt = round(min(d$size_pt), 2), max_pt = round(max(d$size_pt), 2))
+  }))
+  summ$required_pt <- unname(mins[summ$role])
+  summ$ok <- summ$min_pt >= summ$required_pt & summ$min_pt >= AGU_POSTER_FLOOR_PT
+  message(what, " measured text sizes by role:\n", paste(utils::capture.output(print(summ, row.names = FALSE)), collapse = "\n"))
+  if (!all(summ$ok)) {
+    bad <- sizes[sizes$size_pt < unname(mins[sizes$role]), , drop = FALSE]
+    stop(what, ": text-size check FAILED -- not saving. Offending elements:\n",
+         paste(utils::capture.output(print(utils::head(bad, 20), row.names = FALSE)), collapse = "\n"), call. = FALSE)
+  }
+  invisible(summ)
+}
+
+#' Poster theme built directly at print size
+#'
+#' For figures drawn natively at poster size (round 2, 2026-11-30) rather
+#' than scaled from the paper object: the manuscript's panel style (black
+#' border, inward ticks, no gridlines) with line weights at
+#' [AGU_POSTER_LINE_SCALE] times the paper's `nature_theme()` weights.
+#' Requires `R/nature_format.R` (for [nature_lwd()] and the paper weights).
+#'
+#' @param axis_title_pt,tick_pt,legend_pt Text sizes in pt.
+#' @param border Logical, draw the four-sided panel border (paper style).
+#' @export
+agu_poster_theme <- function(axis_title_pt = 34, tick_pt = 28, legend_pt = 28, border = TRUE) {
+  border_lwd <- nature_lwd(((NATURE_LINEWIDTH_MIN + NATURE_LINEWIDTH_MAX) / 2) * AGU_POSTER_LINE_SCALE)
+  tick_lwd   <- nature_lwd(NATURE_LINEWIDTH_MIN * AGU_POSTER_LINE_SCALE)
+  ggplot2::theme_classic(base_size = tick_pt, base_family = AGU_POSTER_FONT) +
+    ggplot2::theme(
+      text              = ggplot2::element_text(family = AGU_POSTER_FONT, colour = "black"),
+      axis.title        = ggplot2::element_text(size = axis_title_pt, colour = "black"),
+      axis.text         = ggplot2::element_text(size = tick_pt, colour = "black"),
+      legend.text       = ggplot2::element_text(size = legend_pt, colour = "black"),
+      legend.title      = ggplot2::element_text(size = legend_pt, colour = "black"),
+      panel.border      = if (border) ggplot2::element_rect(colour = "black", fill = NA, linewidth = border_lwd) else ggplot2::element_blank(),
+      axis.line         = if (border) ggplot2::element_blank() else ggplot2::element_line(colour = "black", linewidth = tick_lwd),
+      axis.ticks        = ggplot2::element_line(colour = "black", linewidth = tick_lwd),
+      axis.ticks.length = grid::unit(-12, "pt"),
+      axis.text.x       = ggplot2::element_text(margin = ggplot2::margin(t = 16)),
+      axis.text.y       = ggplot2::element_text(margin = ggplot2::margin(r = 16)),
+      plot.background   = ggplot2::element_rect(fill = "white", colour = NA),
+      plot.margin       = ggplot2::margin(20, 30, 20, 20, "pt")
+    )
+}
+
+#' Panel (data area) size in inches of a single ggplot at a given print size
+#'
+#' @param plot A single ggplot (one panel).
+#' @param width_in,height_in Print size in inches.
+#' @return Named numeric `c(width = , height = )` in inches.
+#' @export
+agu_poster_panel_size_in <- function(plot, width_in, height_in) {
+  tmp <- tempfile(fileext = ".png")
+  ragg::agg_png(tmp, width = width_in, height = height_in, units = "in", res = 72)
+  on.exit({ grDevices::dev.off(); unlink(tmp) }, add = TRUE)
+  g <- ggplot2::ggplotGrob(plot)
+  fixed_w <- grid::unitType(g$widths)  != "null"
+  fixed_h <- grid::unitType(g$heights) != "null"
+  c(width  = width_in  - sum(grid::convertWidth(g$widths[fixed_w], "in", valueOnly = TRUE)),
+    height = height_in - sum(grid::convertHeight(g$heights[fixed_h], "in", valueOnly = TRUE)))
+}
+
+#' Compare one layer's built data between a paper plot and its poster version
+#'
+#' Runs [ggplot2::layer_data()] on both and checks the named columns are
+#' identical (after ordering on those columns), so the poster shows exactly
+#' the values the paper plot does.
+#'
+#' @param paper_plot,poster_plot ggplot objects.
+#' @param paper_layer,poster_layer Layer indices.
+#' @param cols Columns to compare.
+#' @return Logical, TRUE if every column matches.
+#' @export
+agu_poster_same_layer_data <- function(paper_plot, poster_plot, paper_layer, poster_layer, cols) {
+  a <- ggplot2::layer_data(paper_plot, paper_layer)[, cols, drop = FALSE]
+  b <- ggplot2::layer_data(poster_plot, poster_layer)[, cols, drop = FALSE]
+  a <- a[do.call(order, unname(as.list(a))), , drop = FALSE]
+  b <- b[do.call(order, unname(as.list(b))), , drop = FALSE]
+  rownames(a) <- rownames(b) <- NULL
+  isTRUE(all.equal(a, b, check.attributes = FALSE))
 }

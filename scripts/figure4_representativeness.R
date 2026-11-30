@@ -2754,330 +2754,306 @@ if (presentation_mode) {
 
 ## =============================================================================
 ## Poster mode (AGU26, 10 December 2026) -- additive, gated by an env var.
-## Builds a SIMPLIFIED, two-panel (Koppen-Geiger over Aridity) poster version
-## of this figure, reusing draw_panel2()/build_panel_df()/build_merged_for_
-## panel() exactly as the manuscript render above does, at poster text/line
-## sizes, with poster-only label maps (short readable class names), a 2-tone
-## accent/muted colour scheme (not the paper's per-class palette), Jaccard
-## suppressed, and no panel letter -- per the task spec. Does NOT touch the
-## manuscript renders above: same save/restore-globals discipline as the
-## presentation-mode block, and draw_panel2()'s new `lwd_scale` parameter
-## defaults to 1 for every other caller. Full task:
-## logs/prompts/2026-11-05_agu26_poster_figures.md.
+## Round 2 (2026-11-30): four panels -- (1) weighted Jaccard for all six axes,
+## site's own value (filled) and, for land cover and NEE, the gridded value
+## at the site (open, Supplementary Figure S7); (2-4) per-class sampling-ratio
+## bars for aridity, Koppen-Geiger and NEE in the paper's log2 encoding, one
+## bar colour, no in-bar numbers. Values come from this run's metrics_df and
+## build_panel_df() (Geo vs Data, as the main Figure 7) and are checked
+## against the paper's written outputs before saving. The 5 November
+## two-panel version (fig07_poster_koppen_aridity.*) is kept on disk and is
+## reproducible from commit 77d537f. Nothing above this block changes. Full
+## task: logs/prompts/2026-11-30_agu26_poster_figures_round2.md.
 ## =============================================================================
 poster_mode <- identical(Sys.getenv("FLUXNET_POSTER_MODE"), "1")
 if (poster_mode) {
-  msg("\n=== Poster mode: building AGU26 poster Figure 7 (Koppen-Geiger + Aridity) ===")
-  POSTER_DIR  <- file.path("review", "figures", "poster_agu26")
-  POSTER_STEM <- file.path(POSTER_DIR, "fig07_poster_koppen_aridity")
-  fs::dir_create(POSTER_DIR)
+  msg("\n=== Poster mode: building AGU26 poster Figure 7 (round 2, four panels) ===")
+  POSTER_STEM <- file.path("review", "figures", "poster_agu26", "fig07_poster_network_completeness")
+  fs::dir_create(dirname(POSTER_STEM))
+  W_IN <- 12.5; H_IN <- 20
+  BAR_HEX <- "#0072B2"          # Okabe-Ito blue, one colour for every bar and marker
+  CLASS_PT <- 26; VALUE_PT <- 26; HEADER_PT <- 32; AXIS_TITLE_PT <- 34; TICK_PT <- 28; KEY_PT <- 26
+  J_FMT <- function(j) sprintf("%.3f", j)
 
-  .poster_saved_globals <- mget(c("BASE_PT", "LETTER_PT", "PANEL_MARGIN_MM", "COL_WIDTH_MM"),
-                                 envir = .GlobalEnv)
-  .poster_restore <- function() {
-    for (nm in names(.poster_saved_globals)) assign(nm, .poster_saved_globals[[nm]], envir = .GlobalEnv)
+  ## ---- Jaccard values (this run) and the paper's written copies -----------
+  AXES <- tibble::tribble(
+    ~letter, ~axis,     ~axis_label,
+    "A",     "koppen",  "Köppen-Geiger",
+    "B",     "igbp",    "Land cover",
+    "C",     "aridity", "Aridity",
+    "D",     "biomass", "Biomass",
+    "E",     "nee",     "NEE",
+    "F",     "et",      "ET"
+  )
+  AXES$j_site <- vapply(AXES$letter, get_j_fig4, numeric(1), cmp = "geo_vs_data")
+  AXES$j_grid <- vapply(AXES$letter, get_j_fig4, numeric(1), cmp = "geo_vs_geo")
+  GRID_AXES <- c("igbp", "nee")
+
+  parse_legend_j <- function(path) {
+    ln <- readLines(path, warn = FALSE)
+    m <- regmatches(ln, regexec("\\(([a-z]+)\\): n = .*J = ([0-9.]+)", ln))
+    m <- m[lengths(m) == 3]
+    setNames(as.numeric(vapply(m, `[`, "", 3)), vapply(m, `[`, "", 2))
   }
-
-  tryCatch({
-    POSTER_LETTERS <- c("A", "C")   # Koppen-Geiger (A), Aridity (C) -- IGBP/biomass/NEE/ET dropped
-
-    ## ---- Poster-only short, readable class labels (task spec: "Hot desert
-    ## (BWh)", "Tundra (ET)" style -- codes kept in the label for
-    ## traceability). TL_ORDER's 13 classes are Beck 2023 codes collapsed to
-    ## 2 letters (`substr(koppen_class, 1, 2)` upstream) -- BWh/BWk are NOT
-    ## distinguishable in this dataset, only the combined "BW" group is, so
-    ## "Desert (BW)" is used in place of the task's own "Hot desert (BWh)"/
-    ## "BWk" example -- reported as a deliberate deviation in the run report,
-    ## not silently substituted. Aridity's own ARIDITY_ORDER strings are
-    ## already human-readable (e.g. "Hyper-Arid") and reused unchanged.
-    POSTER_KG_LABEL_MAP <- setNames(c(
-      "Tropical rainforest (Af)", "Tropical monsoon (Am)", "Tropical savanna (Aw)",
-      "Steppe (BS)", "Desert (BW)",
-      "Temperate, humid (Cf)", "Mediterranean (Cs)", "Temperate, dry winter (Cw)",
-      "Continental, humid (Df)", "Continental, dry summer (Ds)", "Continental, dry winter (Dw)",
-      "Ice cap (EF)", "Tundra (ET)"
-    ), TL_ORDER)
-    if (!setequal(names(POSTER_KG_LABEL_MAP), TL_ORDER)) {
-      stop("POSTER_KG_LABEL_MAP keys do not match TL_ORDER -- check for an upstream class-code change.",
-           call. = FALSE)
-    }
-    POSTER_LABEL_MAP <- list(A = POSTER_KG_LABEL_MAP, C = PANEL_SPECS[["C"]]$label_map)
-    POSTER_TITLE_TEXT <- list(A = "Köppen-Geiger climate class", C = "Aridity")
-
-    ## ---- 2-tone accent/muted colour scheme (task spec, overrides the
-    ## paper's per-class palette for this figure only -- not an IGBP panel,
-    ## so CLAUDE.md's IGBP-palette override does not apply here; this is the
-    ## "colour-blind safe colours where CLAUDE.md does not fix them" case).
-    ## Okabe-Ito vermillion/grey -- colour-blind safe under all three common
-    ## CVD types. Accent: desert classes (BW only -- see label-map note
-    ## above, BS "steppe" is NOT a desert class per the task's own BWh/BWk
-    ## wording) and polar classes (EF, ET) for Koppen; Hyper-Arid and Arid
-    ## for aridity. No causal claim anywhere in this figure or its legend.
-    POSTER_ACCENT_HEX <- "#D55E00"
-    POSTER_MUTED_HEX  <- "#BBBBBB"
-    POSTER_KG_ACCENT_CLASSES      <- c("BW", "EF", "ET")
-    POSTER_ARIDITY_ACCENT_CLASSES <- c("Hyper-Arid", "Arid")
-    poster_kg_color_map <- setNames(
-      ifelse(TL_ORDER %in% POSTER_KG_ACCENT_CLASSES, POSTER_ACCENT_HEX, POSTER_MUTED_HEX), TL_ORDER)
-    poster_aridity_color_map <- setNames(
-      ifelse(ARIDITY_ORDER %in% POSTER_ARIDITY_ACCENT_CLASSES, POSTER_ACCENT_HEX, POSTER_MUTED_HEX), ARIDITY_ORDER)
-    POSTER_COLOR_MAP <- list(A = poster_kg_color_map, C = poster_aridity_color_map)
-
-    ## ---- Row layout: A keeps its header row ("% land"/"towers", a data
-    ## column header, not a figure title -- show_header_for("A") is already
-    ## TRUE, reused unchanged); C, now the BOTTOM panel (not row2), needs
-    ## show_xlab = TRUE for its x-axis + caption, overriding show_xlab_for()
-    ## (which is FALSE for "C" in the paper's 3-row layout).
-    poster_show_xlab <- function(l) identical(l, "C")
-
-    ## ---- Poster scale: same AGU_POSTER_TEXT_SCALE/AGU_POSTER_LINE_SCALE
-    ## (R/poster_format.R) the Figure 2 poster uses -- one consistent scale
-    ## vocabulary across both poster figures. BASE_PT governs every text
-    ## element draw_panel2() draws (axis text, in-bar labels, header/caption
-    ## text) uniformly in this script (unlike Figure 2's nature_theme(),
-    ## there is no separate axis-title-vs-tick-label distinction to
-    ## preserve), so one scaled value clears all three stated minimums
-    ## (32/26/24pt) at once -- confirmed by the measured-fontsize gate below.
-    POSTER_BASE_PT        <- NATURE_BASE_PT * AGU_POSTER_TEXT_SCALE
-    POSTER_PANEL_MARGIN_MM <- 2 * AGU_POSTER_TEXT_SCALE
-    POSTER_ROW_PITCH_MM   <- ROW_PITCH_MM * AGU_POSTER_TEXT_SCALE
-    POSTER_TOP_PAD_MM     <- 6 * AGU_POSTER_TEXT_SCALE
-    POSTER_BOTTOM_PAD_MM  <- 10 * AGU_POSTER_TEXT_SCALE
-    ## Width: NOT the task's literal "about 11in" -- the first render at 11in
-    ## (279.4mm) clipped the panel titles and collided the in-bar "% land"/
-    ## "towers" labels and the bottom caption against each other (confirmed
-    ## by rendering and visual inspection, not assumed). Root cause: this
-    ## script's row/column geometry is calibrated for the manuscript's own
-    ## 91.5mm single-panel column width at 7pt text; scaling text by
-    ## AGU_POSTER_TEXT_SCALE without scaling the column width by the same
-    ## factor shrinks the bar/label area's SHARE of the column (text scaled
-    ## ~4.6x, width only ~3.05x at 11in), which is what crowds and overlaps.
-    ## Fixed the same way the existing FLUXNET_PRESENTATION_MODE block above
-    ## already scales this script's own column width for its own slides
-    ## (`COL_WIDTH_MM <- 91.5 * k_final`) -- reusing that exact, already-
-    ## proven mechanism rather than guessing a new width.
-    POSTER_FIG_WIDTH_MM   <- 91.5 * AGU_POSTER_TEXT_SCALE   # single column, so this is also COL_WIDTH_MM
-
-    assign("BASE_PT", POSTER_BASE_PT, envir = .GlobalEnv)
-    assign("LETTER_PT", POSTER_BASE_PT, envir = .GlobalEnv)   # letters are suppressed below (letter = ""), kept consistent only for measure_panel_overhead_mm()'s dummy render
-    assign("PANEL_MARGIN_MM", POSTER_PANEL_MARGIN_MM, envir = .GlobalEnv)
-    assign("COL_WIDTH_MM", POSTER_FIG_WIDTH_MM, envir = .GlobalEnv)
-
-    ## ---- Column (here: single-column) gutter alignment, using the
-    ## POSTER label maps -- NOT panel_y_limits()/spec$label_map, which would
-    ## measure the paper's short bare codes and undersize the gutter for the
-    ## poster's longer descriptive labels.
-    poster_panel_y_limits <- function(l) {
-      spec <- PANEL_SPECS[[l]]
-      labs <- unname(POSTER_LABEL_MAP[[l]][order(spec$order_map)])
-      if (show_header_for(l)) labs <- c(labs, "")
-      labs
-    }
-    panel_layout_mm <- setNames(
-      lapply(POSTER_LETTERS, function(l) measure_panel_layout_mm(poster_panel_y_limits(l), poster_show_xlab(l))),
-      POSTER_LETTERS
+  leg_fig7 <- parse_legend_j("review/figures/draft_manuscript_v1/fig_07_network_sampling.legend.txt")
+  leg_s7   <- parse_legend_j("review/figures/draft_manuscript_v1/SupFigs/figS7_sampling_gridded_at_tower.legend.txt")
+  metrics_disk <- readr::read_csv(metrics_fig4_path, show_col_types = FALSE)
+  sampling_csv_path <- "review/figures/draft_manuscript_v1/SupTables/supplementary_data_2_sampling_ratios.csv"
+  sampling_csv <- readr::read_csv(sampling_csv_path, show_col_types = FALSE)
+  j_from_csv <- function(ax, cmp) {
+    d <- dplyr::filter(sampling_csv, axis == ax, comparison == cmp)
+    sum(pmin(d$land_share, d$tower_share)) / sum(pmax(d$land_share, d$tower_share))
+  }
+  j_check <- dplyr::bind_rows(lapply(seq_len(nrow(AXES)), function(i) {
+    ax <- AXES$axis[i]
+    dplyr::bind_rows(
+      tibble::tibble(axis = ax, comparison = "geo_vs_data", this_run = AXES$j_site[i],
+                     metrics_csv = metrics_disk$weighted_jaccard[metrics_disk$axis == ax & metrics_disk$comparison == "geo_vs_data"],
+                     paper_legend_3dp = unname(leg_fig7[ax]), from_sampling_csv = j_from_csv(ax, "geo_vs_data")),
+      tibble::tibble(axis = ax, comparison = "geo_vs_geo", this_run = AXES$j_grid[i],
+                     metrics_csv = metrics_disk$weighted_jaccard[metrics_disk$axis == ax & metrics_disk$comparison == "geo_vs_geo"],
+                     paper_legend_3dp = unname(leg_s7[ax]), from_sampling_csv = j_from_csv(ax, "geo_vs_geo"))
     )
-    gutter_mm <- vapply(panel_layout_mm, `[[`, numeric(1), "left_mm")
-    target_gutter_mm <- setNames(rep(max(gutter_mm), length(POSTER_LETTERS)), POSTER_LETTERS)
-    msg("Poster Figure 7 gutter widths (mm), own -> aligned: ",
-        paste(sprintf("%s=%.1f", POSTER_LETTERS, gutter_mm), collapse = ", "),
-        " -> ", round(max(gutter_mm), 1), "mm")
-
-    panel_mm_per_unit <- setNames(
-      vapply(POSTER_LETTERS, function(l) {
-        panel_mm_per_unit_for(poster_panel_y_limits(l), poster_show_xlab(l), target_gutter_mm[[l]])
-      }, numeric(1)),
-      POSTER_LETTERS
+  })) |>
+    dplyr::mutate(
+      shown = J_FMT(this_run),
+      ok_metrics = abs(this_run - metrics_csv) < 1e-12,
+      ok_legend  = shown == sprintf("%.3f", paper_legend_3dp),
+      ok_csv     = abs(this_run - from_sampling_csv) < 1e-9,
+      ok = ok_metrics & ok_legend & ok_csv
     )
+  msg("Poster Figure 7 Jaccard check (this run vs metrics CSV, paper legends, recomputed from ",
+      sampling_csv_path, "):\n", paste(utils::capture.output(print(as.data.frame(j_check), digits = 10)), collapse = "\n"))
+  if (!all(j_check$ok)) stop("Poster Figure 7 Jaccard check FAILED -- not saving.", call. = FALSE)
 
-    built <- setNames(lapply(POSTER_LETTERS, function(l) {
-      spec   <- PANEL_SPECS[[l]]
-      merged <- build_merged_for_panel(l, "geo_vs_data")
-      df     <- build_panel_df(merged, spec$order_map, POSTER_LABEL_MAP[[l]], POSTER_COLOR_MAP[[l]], spec$total_km2)
-      g <- draw_panel2(df, panel_mm_per_unit[[l]], letter = "", title_text = POSTER_TITLE_TEXT[[l]],
-                        j_val = NA_real_,   # task: "No Jaccard values in the panel headers"
-                        show_xlab = poster_show_xlab(l), show_header = show_header_for(l),
-                        label_pt = POSTER_BASE_PT, target_left_mm = target_gutter_mm[[l]],
-                        lwd_scale = AGU_POSTER_LINE_SCALE)
-      n_rows <- nlevels(df$class_label) + if (show_header_for(l)) 1L else 0L
-      list(df = df, grob = g, n_rows = n_rows)
-    }), POSTER_LETTERS)
-
-    h_A <- measure_panel_overhead_mm(poster_show_xlab("A"), show_header_for("A")) + built$A$n_rows * POSTER_ROW_PITCH_MM
-    h_C <- measure_panel_overhead_mm(poster_show_xlab("C"), show_header_for("C")) + built$C$n_rows * POSTER_ROW_PITCH_MM
-    total_height_mm <- POSTER_TOP_PAD_MM + h_A + h_C + POSTER_BOTTOM_PAD_MM
-    total_width_mm  <- POSTER_FIG_WIDTH_MM
-    msg("Poster Figure 7 row heights (mm): A(header, ", built$A$n_rows, " rows)=", round(h_A, 1),
-        "; C(xlab, ", built$C$n_rows, " rows)=", round(h_C, 1),
-        "; total (incl. ", round(POSTER_TOP_PAD_MM, 1), "mm top + ", round(POSTER_BOTTOM_PAD_MM, 1),
-        "mm bottom pad) = ", round(total_width_mm, 1), " x ", round(total_height_mm, 1), "mm = ",
-        round(total_width_mm / 25.4, 2), " x ", round(total_height_mm / 25.4, 2), "in")
-
-    poster_composite <- patchwork::wrap_plots(
-      list(patchwork::plot_spacer(), built$A$grob, built$C$grob, patchwork::plot_spacer()),
-      ncol = 1,
-      heights = grid::unit(c(POSTER_TOP_PAD_MM, h_A, h_C, POSTER_BOTTOM_PAD_MM), "mm")
-    )
-
-    ## ---- Measured text-size gate ("measure from the built plot, not by
-    ## eye") -- stop, do not save, if anything renders below the 22pt floor.
-    measured_pt <- agu_poster_measure_fontsizes(poster_composite)
-    msg("Poster Figure 7 measured text sizes (pt): min=", round(min(measured_pt), 2),
-        ", max=", round(max(measured_pt), 2), ", n=", length(measured_pt))
-    if (min(measured_pt) < AGU_POSTER_FLOOR_PT) {
-      stop("Poster Figure 7 gate check FAILED -- measured minimum text size ",
-           round(min(measured_pt), 2), "pt is below the ", AGU_POSTER_FLOOR_PT,
-           "pt floor. Not saving.", call. = FALSE)
+  ## ---- Panel 1: Jaccard dot plot ---------------------------------------------
+  p1_df <- AXES |> dplyr::arrange(j_site) |>
+    dplyr::mutate(axis_label = factor(axis_label, levels = axis_label))
+  KEY_SITE <- "Site's own value"
+  KEY_GRID <- "Gridded value at the site"
+  p1_pts <- dplyr::bind_rows(
+    p1_df |> dplyr::transmute(axis, axis_label, j = j_site, type = KEY_SITE),
+    p1_df |> dplyr::filter(axis %in% GRID_AXES) |> dplyr::transmute(axis, axis_label, j = j_grid, type = KEY_GRID)
+  ) |> dplyr::mutate(type = factor(type, levels = c(KEY_SITE, KEY_GRID)), label = J_FMT(j))
+  ## Value labels go to the right of a marker unless another marker on the
+  ## same row sits within reach, then to the left.
+  P1_XLIM <- c(0, 1)
+  p1_base <- function(lbl = NULL) {
+    p <- ggplot2::ggplot(p1_pts, ggplot2::aes(x = j, y = axis_label)) +
+      ggplot2::geom_point(ggplot2::aes(shape = type, fill = type), size = 7, stroke = 2.2, colour = BAR_HEX) +
+      ggplot2::scale_shape_manual(values = c(21, 21), name = NULL) +
+      ggplot2::scale_fill_manual(values = setNames(c(BAR_HEX, "white"), c(KEY_SITE, KEY_GRID)), name = NULL) +
+      ggplot2::scale_x_continuous(limits = P1_XLIM, breaks = seq(0, 1, 0.25), labels = c("0", "0.25", "0.5", "0.75", "1"),
+                                  expand = ggplot2::expansion(mult = c(0.01, 0.02))) +
+      ggplot2::labs(x = "Weighted Jaccard overlap", y = NULL) +
+      agu_poster_theme(axis_title_pt = AXIS_TITLE_PT, tick_pt = TICK_PT, legend_pt = KEY_PT) +
+      ggplot2::theme(
+        axis.text.y = ggplot2::element_text(size = CLASS_PT, margin = ggplot2::margin(r = 6)),
+        axis.text.x = ggplot2::element_text(margin = ggplot2::margin(t = 6)),
+        axis.ticks.length = grid::unit(10, "pt"),   # outward, so no tick runs into a value label
+        panel.grid.major.y = ggplot2::element_line(colour = "grey90", linewidth = nature_lwd(0.3 * AGU_POSTER_LINE_SCALE)),
+        legend.position = "top", legend.justification = c(0, 1), legend.location = "plot",
+        legend.margin = ggplot2::margin(0, 0, 4, 0), legend.key.spacing.x = grid::unit(0.4, "in"),
+        legend.key.size = grid::unit(0.4, "in")
+      )
+    if (!is.null(lbl)) {
+      p <- p + ggplot2::geom_text(data = lbl, ggplot2::aes(x = lx, y = axis_label, label = label, hjust = hj),
+                                  size = VALUE_PT, size.unit = "pt", family = AGU_POSTER_FONT, colour = "black")
     }
+    p
+  }
+  p1_w_in <- agu_poster_panel_size_in(p1_base(), W_IN, 4)[["width"]]
+  in_per_unit <- p1_w_in / (diff(P1_XLIM) * 1.03)
+  pt_r_in <- (7 * ggplot2::.pt + 2.2 * ggplot2::.stroke / 2) / 72 / 2
+  GAP_IN <- 0.12
+  lab_w_in <- function(s) systemfonts::string_width(s, family = AGU_POSTER_FONT, size = VALUE_PT, res = 72) / 72
+  p1_lbl <- p1_pts |> dplyr::group_by(axis) |> dplyr::mutate(
+    w = lab_w_in(label),
+    right_lo = j + (pt_r_in + GAP_IN) / in_per_unit,
+    right_hi = right_lo + w / in_per_unit,
+    blocked_right = vapply(seq_along(j), function(k) {
+      o <- j[-k]; length(o) > 0 && any(o + pt_r_in / in_per_unit > j[k] & o - pt_r_in / in_per_unit < right_hi[k] + GAP_IN / in_per_unit)
+    }, logical(1)),
+    hj = dplyr::if_else(blocked_right, 1, 0),
+    lx = dplyr::if_else(blocked_right, j - (pt_r_in + GAP_IN) / in_per_unit, j + (pt_r_in + GAP_IN) / in_per_unit),
+    lo = dplyr::if_else(hj == 0, lx, lx - w / in_per_unit),
+    hi = dplyr::if_else(hj == 0, lx + w / in_per_unit, lx)
+  ) |> dplyr::ungroup()
+  ## Geometry check: no value label overlaps any marker on its row or another label.
+  p1_geo <- p1_lbl |> dplyr::group_by(axis) |> dplyr::mutate(
+    hits_marker = vapply(seq_along(j), function(k) any(lo[k] < j + pt_r_in / in_per_unit & hi[k] > j - pt_r_in / in_per_unit), logical(1)),
+    hits_label  = vapply(seq_along(j), function(k) any(lo[k] < hi[-k] & hi[k] > lo[-k]), logical(1)),
+    inside_panel = lo >= P1_XLIM[1] - 0.01 & hi <= P1_XLIM[2] + 0.02
+  ) |> dplyr::ungroup()
+  print(p1_geo |> dplyr::select(axis, type, label, hj, lo, hi, hits_marker, hits_label, inside_panel))
+  if (any(p1_geo$hits_marker | p1_geo$hits_label | !p1_geo$inside_panel)) {
+    stop("Poster Figure 7 panel 1 value-label geometry check FAILED -- not saving.", call. = FALSE)
+  }
+  panel1 <- p1_base(p1_lbl)
 
-    saved_poster <- save_agu_poster_figure(poster_composite, POSTER_STEM,
-                                            width_in = total_width_mm / 25.4,
-                                            height_in = total_height_mm / 25.4)
-    msg("Saved: ", saved_poster$png, ", ", saved_poster$pdf)
+  ## ---- Panels 2-4: sampling-ratio bars -------------------------------------
+  stopifnot(identical(PANEL_SPECS[["E"]]$axis, "nee"))
+  e <- nee_result$edges
+  if (length(e) != 5 || e[5] != 0) stop("NEE bin edges are not the expected 5 edges ending at 0: ", paste(e, collapse = ", "), call. = FALSE)
+  mm <- function(x) gsub("-", "−", as.character(x), fixed = TRUE)
+  POSTER_NEE_LABELS <- setNames(c(
+    "Unvegetated", sprintf("Sink, below %s", mm(e[1])),
+    sprintf("Sink, %s to %s", mm(e[1]), mm(e[2])), sprintf("Sink, %s to %s", mm(e[2]), mm(e[3])),
+    sprintf("Sink, %s to %s", mm(e[3]), mm(e[4])), sprintf("Sink, %s to %s", mm(e[4]), mm(e[5])),
+    sprintf("Source, above %s", mm(e[5]))), as.character(1:7))
+  POSTER_KG_LABELS <- setNames(c(
+    "Tropical rainforest (Af)", "Tropical monsoon (Am)", "Tropical savanna (Aw)",
+    "Steppe (BS)", "Desert (BW)",
+    "Temperate, humid (Cf)", "Mediterranean (Cs)", "Temperate, dry winter (Cw)",
+    "Continental, humid (Df)", "Continental, dry summer (Ds)", "Continental, dry winter (Dw)",
+    "Ice cap (EF)", "Tundra (ET)"), TL_ORDER)
+  POSTER_ARIDITY_LABELS <- setNames(c("Hyper-arid", "Arid", "Semi-arid", "Dry sub-humid",
+                                      "Humid (low)", "Humid (moderate)", "Hyper-humid"), ARIDITY_ORDER)
+  BAR_PANELS <- list(
+    list(letter = "C", axis = "aridity", head = "Aridity", labels = POSTER_ARIDITY_LABELS),
+    list(letter = "A", axis = "koppen",  head = "Köppen-Geiger", labels = POSTER_KG_LABELS),
+    list(letter = "E", axis = "nee",     head = "NEE (g C m⁻² yr⁻¹)", labels = POSTER_NEE_LABELS)
+  )
+  bar_lwd <- nature_lwd(NATURE_LINEWIDTH_MIN * AGU_POSTER_LINE_SCALE)
+  build_poster_bars <- function(bp, bottom) {
+    spec <- PANEL_SPECS[[bp$letter]]
+    df <- build_panel_df(build_merged_for_panel(bp$letter, "geo_vs_data"), spec$order_map, bp$labels,
+                         setNames(rep(BAR_HEX, length(spec$order_map)), names(spec$order_map)), spec$total_km2)
+    j_txt <- J_FMT(get_j_fig4(bp$letter, "geo_vs_data"))
+    bar_df  <- dplyr::filter(df, !is_neither, !is_none)
+    none_df <- dplyr::filter(df, is_none)
+    ann_df  <- dplyr::filter(df, !is.na(annot_label))
+    p <- ggplot2::ggplot(df, ggplot2::aes(x = log2_sr_clip, y = class_label)) +
+      ggplot2::geom_vline(xintercept = c(-LOG2_MAX, -1, 1, LOG2_MAX), colour = "grey85", linewidth = nature_lwd(0.3 * AGU_POSTER_LINE_SCALE)) +
+      ggplot2::geom_col(data = bar_df, fill = BAR_HEX, colour = "black", linewidth = bar_lwd, width = 0.72) +
+      ggplot2::geom_col(data = none_df, fill = "white", colour = "black", linewidth = bar_lwd, linetype = "dashed", width = 0.72) +
+      ggplot2::geom_vline(xintercept = 0, colour = "grey25", linewidth = nature_lwd(0.45 * AGU_POSTER_LINE_SCALE)) +
+      ggplot2::geom_text(data = none_df, ggplot2::aes(x = -LOG2_MAX + 0.08, y = class_label), label = "none", hjust = 0,
+                         size = CLASS_PT, size.unit = "pt", family = AGU_POSTER_FONT, colour = "black", inherit.aes = FALSE) +
+      ggplot2::geom_text(data = ann_df, ggplot2::aes(x = annot_x, y = class_label, label = annot_label, hjust = annot_hjust),
+                         size = CLASS_PT, size.unit = "pt", family = AGU_POSTER_FONT, colour = "white", inherit.aes = FALSE) +
+      ggplot2::scale_x_continuous(limits = LOG2_XLIM, breaks = LOG2_BREAKS, labels = LOG2_LABELS,
+                                  expand = ggplot2::expansion(mult = 0)) +
+      ggplot2::scale_y_discrete(limits = levels(df$class_label)) +
+      ggplot2::labs(title = paste0(bp$head, ", J = ", j_txt), y = NULL,
+                    x = if (bottom) "Share of sites ÷ share of land area" else NULL) +
+      agu_poster_theme(axis_title_pt = AXIS_TITLE_PT, tick_pt = TICK_PT) +
+      ggplot2::theme(
+        axis.text.y = ggplot2::element_text(size = CLASS_PT, margin = ggplot2::margin(r = 12)),
+        axis.ticks.y = ggplot2::element_blank(),
+        plot.title = ggplot2::element_text(size = HEADER_PT, face = "bold", hjust = 0, margin = ggplot2::margin(b = 8)),
+        plot.title.position = "plot",
+        plot.margin = ggplot2::margin(14, 30, if (bottom) 10 else 4, 20, "pt")
+      )
+    if (!bottom) p <- p + ggplot2::theme(axis.text.x = ggplot2::element_blank())
+    list(plot = p, df = df, j_txt = j_txt, n_rows = nlevels(df$class_label))
+  }
+  bars <- lapply(seq_along(BAR_PANELS), function(i) build_poster_bars(BAR_PANELS[[i]], bottom = i == length(BAR_PANELS)))
+  names(bars) <- vapply(BAR_PANELS, `[[`, "", "axis")
 
-    ## ---- Programmatic check against the paper's own sampling-ratio table
-    ## (task: "Every count and ratio must match the paper's figure tables...
-    ## Check this programmatically and report the result.") -- same
-    ## build_panel_df()/build_merged_for_panel() call chain as the
-    ## manuscript render above, so this is expected to match exactly; the
-    ## check confirms it rather than assuming it.
-    sampling_csv_path <- "review/figures/draft_manuscript_v1/SupTables/supplementary_data_2_sampling_ratios.csv"
-    sampling_csv <- readr::read_csv(sampling_csv_path, show_col_types = FALSE)
-    ## sampling_ratio from build_panel_df() is NA (not 0) for a "none" class
-    ## (land present, zero towers) -- a deliberate NA-guard for THIS figure's
-    ## own drawing logic (prep_clip2()'s is_none branch draws these as dashed
-    ## "none" bars, not a zero-height bar). supplementary_data_2_sampling_
-    ## ratios.csv instead stores a literal 0 for these rows (confirmed by
-    ## direct inspection: Koppen's EF and Aridity's Hyper-Arid, both
-    ## tower_count = 0, sampling_ratio = 0.0 exactly, not NA) -- a different,
-    ## equally valid representation of the same "zero towers" fact from a
-    ## different export path, not a data discrepancy. Re-derived here
-    ## (tower_share / land_share, without the NA-guard) to compare on the
-    ## CSV's own terms rather than flagging this expected representational
-    ## difference as a mismatch.
-    verify_poster_panel <- function(letter, axis_name) {
-      built_df <- built[[letter]]$df |>
-        dplyr::filter(!is_neither) |>
-        dplyr::transmute(class = as.character(class), land_share = global_land_fraction,
-                          tower_count = dplyr::coalesce(n, 0L),
-                          sampling_ratio = dplyr::if_else(global_land_fraction > 0,
-                                                           network_frac / global_land_fraction, NA_real_))
-      ref_df <- sampling_csv |>
-        dplyr::filter(axis == axis_name, comparison == "geo_vs_data") |>
-        dplyr::transmute(class = as.character(class), land_share_ref = land_share,
-                          tower_count_ref = tower_count, sampling_ratio_ref = sampling_ratio)
-      cmp <- dplyr::inner_join(built_df, ref_df, by = "class")
-      land_ok  <- isTRUE(all.equal(cmp$land_share, cmp$land_share_ref, tolerance = 1e-6))
-      tower_ok <- isTRUE(all.equal(cmp$tower_count, cmp$tower_count_ref, tolerance = 0))
-      sr_ok    <- isTRUE(all.equal(cmp$sampling_ratio, cmp$sampling_ratio_ref, tolerance = 1e-6))
-      list(axis = axis_name, n_classes_built = nrow(built_df), n_classes_ref = nrow(ref_df),
-           n_matched = nrow(cmp), land_share_match = land_ok, tower_count_match = tower_ok,
-           sampling_ratio_match = sr_ok,
-           all_match = land_ok && tower_ok && sr_ok && nrow(cmp) == nrow(ref_df) && nrow(cmp) == nrow(built_df))
-    }
-    verify_koppen  <- verify_poster_panel("A", "koppen")
-    verify_aridity <- verify_poster_panel("C", "aridity")
-    msg("Verify vs. ", sampling_csv_path, " -- koppen: ", nrow(dplyr::filter(built$A$df, !is_neither)),
-        " built / ", verify_koppen$n_classes_ref, " ref / ", verify_koppen$n_matched,
-        " matched; land_share match=", verify_koppen$land_share_match,
-        ", tower_count match=", verify_koppen$tower_count_match,
-        ", sampling_ratio match=", verify_koppen$sampling_ratio_match,
-        " -- ALL MATCH: ", verify_koppen$all_match)
-    msg("Verify vs. ", sampling_csv_path, " -- aridity: ", nrow(dplyr::filter(built$C$df, !is_neither)),
-        " built / ", verify_aridity$n_classes_ref, " ref / ", verify_aridity$n_matched,
-        " matched; land_share match=", verify_aridity$land_share_match,
-        ", tower_count match=", verify_aridity$tower_count_match,
-        ", sampling_ratio match=", verify_aridity$sampling_ratio_match,
-        " -- ALL MATCH: ", verify_aridity$all_match)
-    if (!verify_koppen$all_match || !verify_aridity$all_match) {
-      warning("Poster Figure 7: at least one panel did NOT match ", sampling_csv_path,
-              " exactly -- see the msg() output above and report this.", call. = FALSE)
-    }
+  ## ---- Bar values vs the paper's sampling-ratio table -----------------------
+  bar_check <- dplyr::bind_rows(lapply(names(bars), function(ax) {
+    d <- bars[[ax]]$df |> dplyr::filter(!is_neither) |>
+      dplyr::transmute(class = as.character(class), land_share = global_land_fraction, tower_count = dplyr::coalesce(n, 0L),
+                       is_none, log2_sr_clip, annot_label)
+    ref <- sampling_csv |> dplyr::filter(axis == ax, comparison == "geo_vs_data") |>
+      dplyr::transmute(class = as.character(class), land_share_ref = land_share, tower_count_ref = tower_count,
+                       sr_ref = sampling_ratio,
+                       log2_clip_ref = dplyr::if_else(tower_count == 0, -LOG2_MAX, pmax(pmin(log2(sampling_ratio), LOG2_MAX), -LOG2_MAX)),
+                       annot_ref = dplyr::if_else(tower_count > 0 & abs(log2(sampling_ratio)) > LOG2_MAX,
+                                                  unname(format_clip_annot(sampling_ratio, log2(sampling_ratio))), NA_character_))
+    m <- dplyr::full_join(d, ref, by = "class")
+    tibble::tibble(axis = ax, n_built = nrow(d), n_ref = nrow(ref), n_matched = sum(!is.na(m$land_share) & !is.na(m$land_share_ref)),
+                   land_share = isTRUE(all.equal(m$land_share, m$land_share_ref, tolerance = 1e-9)),
+                   tower_count = identical(as.integer(m$tower_count), as.integer(m$tower_count_ref)),
+                   none_bars = identical(m$is_none, m$tower_count_ref == 0),
+                   bar_length = isTRUE(all.equal(m$log2_sr_clip, m$log2_clip_ref, tolerance = 1e-9)),
+                   clip_annotations = identical(m$annot_label, m$annot_ref))
+  })) |> dplyr::mutate(ok = n_built == n_ref & n_matched == n_ref & land_share & tower_count & none_bars & bar_length & clip_annotations)
+  msg("Poster Figure 7 bar check vs ", sampling_csv_path, " (geo_vs_data):\n",
+      paste(utils::capture.output(print(as.data.frame(bar_check))), collapse = "\n"))
+  if (!all(bar_check$ok)) stop("Poster Figure 7 bar check FAILED -- not saving.", call. = FALSE)
 
-    poster7_legend_lines <- c(
-      "FIGURE LEGEND -- fig07_poster_koppen_aridity.png (AGU26 poster version, simplified)",
-      strrep("=", 60), "",
-      "NOT a numbered manuscript or Supplementary Information figure. Built for Dave's AGU",
-      "2026 poster (10 December 2026) -- see logs/prompts/2026-11-05_agu26_poster_figures.md.",
-      "",
-      "TITLE: Network sampling by Koppen-Geiger climate class and aridity class (simplified,",
-      "two-panel poster version of manuscript Figure 7; land cover, biomass, NEE and ET",
-      "panels dropped).",
-      "",
-      "DESCRIPTION:",
-      "Same encoding as manuscript Figure 7 panels a (Koppen-Geiger) and c (Aridity): log2",
-      "sampling ratio (tower share of a class / land share of a class) by class, a reference",
-      "line at a ratio of 1 (log2 = 0), and empty dashed bars marked \"none\" for classes with",
-      "land but zero towers. Same underlying data/gates/exclusions as the manuscript panels --",
-      "geo_vs_data comparison, same snapshot and processing rules (no refresh to a newer",
-      "listing) -- built via the same build_panel_df()/build_merged_for_panel()/draw_panel2()",
-      "call chain this script uses for the manuscript figure, with poster-only label maps and",
-      "colours (see below). Programmatically verified to match",
-      "draft_manuscript_v1/SupTables/supplementary_data_2_sampling_ratios.csv exactly",
-      paste0("(land_share, tower_count and sampling_ratio, both panels): koppen all_match=",
-             verify_koppen$all_match, ", aridity all_match=", verify_aridity$all_match, "."),
-      "",
-      "DIFFERENCES FROM THE MANUSCRIPT FIGURE:",
-      "  - Two panels only (Koppen-Geiger, then Aridity), stacked vertically -- land cover,",
-      "    biomass, NEE and ET dropped.",
-      "  - No panel letter, no figure title, and no Jaccard (\"J = \") value in either panel",
-      "    header -- only the descriptive panel name (\"Koppen-Geiger climate class\"/",
-      "    \"Aridity\") remains.",
-      "  - Short, readable class names in place of the paper's bare codes (Koppen only --",
-      "    Aridity's own class names were already readable). TL_ORDER's 13 Koppen-Geiger",
-      "    classes are Beck et al. (2023) codes already collapsed to 2 letters upstream of",
-      "    this figure, so \"BWh\"/\"BWk\" are NOT separately available in this dataset -- only",
-      "    the combined \"Desert (BW)\" group is; this is a data-availability limit, not a",
-      "    simplification choice.",
-      "  - A 2-tone accent/muted colour scheme (not the paper's per-class palette, which does",
-      "    not apply here -- this is not an IGBP panel, so CLAUDE.md's IGBP-palette override",
-      "    does not cover it; colour-blind-safe Okabe-Ito vermillion/grey used instead).",
-      "    Accent (desert + polar / hyper-arid + arid classes): #D55E00. Muted (every other",
-      "    class): #BBBBBB. No text in this figure or legend claims a cause for any pattern.",
-      paste0("  - Print size ", round(total_width_mm / 25.4, 2), " x ", round(total_height_mm / 25.4, 2),
-             "in, text scaled x", AGU_POSTER_TEXT_SCALE, ", lines x", AGU_POSTER_LINE_SCALE,
-             " from the manuscript's 5-7pt/paper-weight range."),
-      "  - Vector PDF: fonts embedded via Ghostscript (brew-installed for this task; see",
-      "    SESSION_LOG.md 2026-11-05) -- the manuscript PDF does not embed fonts.",
-      "",
-      paste0("ACCENT CLASSES -- Koppen-Geiger: ", paste(POSTER_KG_ACCENT_CLASSES, collapse = ", "),
-             " (desert, ice cap, tundra). Aridity: ", paste(POSTER_ARIDITY_ACCENT_CLASSES, collapse = ", "), "."),
-      "",
-      "SHORTENED CLASS NAMES (Koppen-Geiger; code -> poster label):",
-      paste0("  ", TL_ORDER, " -> ", unname(POSTER_KG_LABEL_MAP[TL_ORDER])),
-      "",
-      paste0("MEASURED TEXT SIZES (pt, from the rendered plot, not estimated): min=",
-             round(min(measured_pt), 2), ", max=", round(max(measured_pt), 2),
-             " (floor is ", AGU_POSTER_FLOOR_PT, "pt)."),
-      "",
-      paste0("DATA: ", CURRENT_SNAPSHOT, " (same pinned snapshot this script's manuscript render uses --"),
-      "NOT the 20 September 2026 snapshot Figure 2's script uses; see the run report for why",
-      "this script's own existing pin was kept rather than overridden).",
-      "",
-      "SOURCE: scripts/figure4_representativeness.R, FLUXNET_POSTER_MODE=1 block, reusing",
-      "PANEL_SPECS/build_merged_for_panel()/build_panel_df()/draw_panel2() built above for the",
-      "manuscript figure (draw_panel2()'s new lwd_scale parameter, default 1, added for this",
-      "block only -- every other caller unaffected), via R/poster_format.R::",
-      "agu_poster_measure_fontsizes()/save_agu_poster_figure()."
-    )
-    writeLines(poster7_legend_lines, paste0(POSTER_STEM, ".legend.txt"))
-    msg("Saved: ", paste0(POSTER_STEM, ".legend.txt"))
+  ## Headers and panel 1 print the same strings for the same axis.
+  hdr_vs_p1 <- vapply(names(bars), function(ax) identical(bars[[ax]]$j_txt, J_FMT(AXES$j_site[AXES$axis == ax])), logical(1))
+  msg("Panel headers agree with panel 1 values: ", paste(sprintf("%s=%s", names(hdr_vs_p1), hdr_vs_p1), collapse = ", "))
+  if (!all(hdr_vs_p1)) stop("Poster Figure 7: header J differs from panel 1. Not saving.", call. = FALSE)
 
-    write_output_metadata(
-      saved_poster$png,
-      input_sources = c(CURRENT_SNAPSHOT, sampling_csv_path),
-      notes = paste0("AGU26 poster version of Figure 7 (not a manuscript/SI figure), simplified to Koppen-",
-                      "Geiger + Aridity only. Same data/gates as the manuscript panels a/c; verified against ",
-                      sampling_csv_path, " (koppen all_match=", verify_koppen$all_match,
-                      ", aridity all_match=", verify_aridity$all_match, "). ",
-                      round(total_width_mm / 25.4, 2), "x", round(total_height_mm / 25.4, 2), "in, text scaled x",
-                      AGU_POSTER_TEXT_SCALE, ", lines x", AGU_POSTER_LINE_SCALE,
-                      "; measured min text ", round(min(measured_pt), 2), "pt. See .legend.txt.")
-    )
+  ## ---- Compose ------------------------------------------------------------
+  n_rows <- vapply(bars, `[[`, integer(1), "n_rows")
+  poster_7 <- patchwork::wrap_elements(full = panel1) / bars$aridity$plot / bars$koppen$plot / bars$nee$plot +
+    patchwork::plot_layout(heights = c(10.3, n_rows))
 
-    msg("=== Poster mode: Figure 7 complete ===")
-  }, finally = .poster_restore())
-  rm(.poster_saved_globals, .poster_restore)
+  sizes_7 <- agu_poster_measure_by_role(poster_7, W_IN, H_IN)
+  size_summ_7 <- agu_poster_check_sizes(sizes_7, "Poster Figure 7")
+
+  saved_7 <- save_agu_poster_figure(poster_7, POSTER_STEM, width_in = W_IN, height_in = H_IN, pdf_device = "quartz")
+  msg("Saved: ", saved_7$png, ", ", saved_7$pdf)
+
+  label_table <- dplyr::bind_rows(
+    tibble::tibble(panel = "Aridity", code = names(POSTER_ARIDITY_LABELS), label = unname(POSTER_ARIDITY_LABELS)),
+    tibble::tibble(panel = "Koppen-Geiger", code = names(POSTER_KG_LABELS), label = unname(POSTER_KG_LABELS)),
+    tibble::tibble(panel = "NEE", code = unname(NEE_LABEL_MAP), label = unname(POSTER_NEE_LABELS))
+  )
+  readr::write_csv(label_table, paste0(POSTER_STEM, "_class_labels.csv"))
+  write_output_metadata(paste0(POSTER_STEM, "_class_labels.csv"), input_sources = c(CURRENT_SNAPSHOT),
+                        notes = "Class code -> AGU26 poster label map for fig07_poster_network_completeness (aridity, Koppen-Geiger, NEE panels).")
+  readr::write_csv(j_check, paste0(POSTER_STEM, "_jaccard_check.csv"))
+  write_output_metadata(paste0(POSTER_STEM, "_jaccard_check.csv"),
+                        input_sources = c(metrics_fig4_path, sampling_csv_path,
+                                          "review/figures/draft_manuscript_v1/fig_07_network_sampling.legend.txt",
+                                          "review/figures/draft_manuscript_v1/SupFigs/figS7_sampling_gridded_at_tower.legend.txt"),
+                        notes = "Weighted Jaccard values shown in the AGU26 poster Figure 7, compared with the paper's metrics CSV, figure legends and a recomputation from the sampling-ratio table.")
+
+  writeLines(c(
+    "FIGURE LEGEND -- fig07_poster_network_completeness.png (AGU26 poster version of Figure 7, round 2)",
+    strrep("=", 60), "",
+    "Not a numbered manuscript or SI figure. Built for the AGU 2026 poster (10 December 2026);",
+    "see logs/prompts/2026-11-30_agu26_poster_figures_round2.md. Supersedes the 5 November",
+    "fig07_poster_koppen_aridity.*, which is kept on disk.", "",
+    "TITLE: Network sampling of the FLUXNET Shuttle snapshot, several ways.", "",
+    "DESCRIPTION:",
+    "Top panel: weighted Jaccard overlap between the global land distribution and the network's",
+    "distribution for each of the paper's six axes (Koppen-Geiger, land cover, aridity, biomass,",
+    "NEE, ET), one row per axis, sorted by value, value printed beside each marker (3 decimals, as",
+    "in the paper's figure legends). Filled markers: each site's own value (main Figure 7, 'Geo vs",
+    "Data'). Open markers, land cover and NEE only: the gridded value at the site's coordinates",
+    "(Supplementary Figure S7, 'Geo vs Geo').",
+    "Lower three panels: per-class sampling ratio (share of sites in a class / share of land area",
+    "in that class) for aridity, Koppen-Geiger and NEE, site's own value (as main Figure 7), log2",
+    "axis, reference line at 1x, faint lines at 1/5x, 1/2x, 2x, 5x; bars truncated at 1/5x and 5x",
+    "with the exact ratio written inside the bar end; a class with land but no sites is an empty",
+    "dashed bar marked 'none'. Each panel header gives the axis and its weighted Jaccard value.",
+    "One bar colour (#0072B2); no tower counts or land percentages are drawn.", "",
+    "JACCARD VALUES SHOWN (site's own value / gridded value at the site):",
+    paste0("  ", AXES$axis_label, ": ", J_FMT(AXES$j_site),
+           ifelse(AXES$axis %in% GRID_AXES, paste0(" / ", J_FMT(AXES$j_grid)), "")),
+    "Checked equal to data/snapshots/representativeness_metrics_fig4.csv, to the values in",
+    "fig_07_network_sampling.legend.txt and figS7_sampling_gridded_at_tower.legend.txt, and to the",
+    "weighted Jaccard recomputed from supplementary_data_2_sampling_ratios.csv",
+    paste0("(", basename(paste0(POSTER_STEM, "_jaccard_check.csv")), ")."), "",
+    "BAR VALUES: land share, tower count, 'none' classes, clipped bar length and clip annotations",
+    "checked class by class against supplementary_data_2_sampling_ratios.csv (geo_vs_data): all match.", "",
+    "CLASS LABELS: see fig07_poster_network_completeness_class_labels.csv (code -> poster label).",
+    "Koppen-Geiger labels reuse the 5 November poster labels; aridity uses the CGIAR/UNEP class",
+    "names in sentence case; NEE bins are labelled by sign and range, units in the panel header.", "",
+    paste0("Measured text sizes (pt): ", paste(sprintf("%s %s-%s", size_summ_7$role, size_summ_7$min_pt, size_summ_7$max_pt), collapse = "; "), "."),
+    paste0("Print size: ", W_IN, " x ", H_IN, " in."), "",
+    paste0("DATA: ", CURRENT_SNAPSHOT, " (the pin this script, and the paper's Figure 7, use)."), "",
+    "SOURCE: scripts/figure4_representativeness.R, FLUXNET_POSTER_MODE=1 block."
+  ), paste0(POSTER_STEM, ".legend.txt"))
+
+  write_output_metadata(
+    saved_7$png,
+    input_sources = c(CURRENT_SNAPSHOT, metrics_fig4_path, sampling_csv_path,
+                      "review/figures/draft_manuscript_v1/fig_07_network_sampling.legend.txt",
+                      "review/figures/draft_manuscript_v1/SupFigs/figS7_sampling_gridded_at_tower.legend.txt"),
+    notes = paste0("AGU26 poster version of Figure 7, round 2 (four panels); not a manuscript/SI figure. Snapshot: ",
+                   CURRENT_SNAPSHOT, " (the pin used by the paper's Figure 7). Jaccard values and per-class bars ",
+                   "verified against the paper's outputs (all match). ", W_IN, "x", H_IN, "in. Supersedes ",
+                   "fig07_poster_koppen_aridity.* (5 Nov). See .legend.txt.")
+  )
+  msg("=== Poster mode: Figure 7 complete ===")
 }
 
 msg("\n=== figure4_representativeness.R: PRINT RE-RENDER COMPLETE ===")

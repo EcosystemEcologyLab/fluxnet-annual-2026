@@ -1,0 +1,9 @@
+{
+  "run_datetime_utc": "2026-11-30T17:22:50Z",
+  "pipeline_version": "cb9fb69",
+  "input_sources": [
+    "review/diagnostics/data_quality_uncertainty/table_stage2_site_year_nee_uncertainty.csv",
+    "data/snapshots/fluxnet_shuttle_snapshot_20260920T102211.csv"
+  ],
+  "notes": "AGU26 poster version of Figure 6 panel (b); not a manuscript/SI figure. Snapshot: data/snapshots/fluxnet_shuttle_snapshot_20260920T102211.csv (the pin used by the paper's Figure 6). Value checks vs paper panel: box stats=TRUE, outliers=TRUE. 12x8in. See .legend.txt."
+}

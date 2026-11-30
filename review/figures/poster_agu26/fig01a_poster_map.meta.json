@@ -1,0 +1,8 @@
+{
+  "run_datetime_utc": "2026-11-30T17:23:24Z",
+  "pipeline_version": "cb9fb69",
+  "input_sources": [
+    "data/snapshots/fluxnet_shuttle_snapshot_20260901T094522.csv"
+  ],
+  "notes": "AGU26 poster version of Figure 1 panel (a), world map only; not a manuscript/SI figure. Snapshot: data/snapshots/fluxnet_shuttle_snapshot_20260901T094522.csv (the pin used by the paper's Figure 1). 781 sites; coordinates identical to paper panel (a) = TRUE. 16x6.92in. See .legend.txt."
+}

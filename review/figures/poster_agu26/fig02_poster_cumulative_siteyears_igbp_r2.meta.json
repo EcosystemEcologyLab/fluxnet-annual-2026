@@ -1,0 +1,16 @@
+{
+  "run_datetime_utc": "2026-11-30T17:25:21Z",
+  "pipeline_version": "cb9fb69",
+  "input_sources": [
+    "data/snapshots/fluxnet_shuttle_snapshot_20260920T102211.csv",
+    "data/snapshots/site_year_data_presence.csv",
+    "data/snapshots/sites_marconi_clean.csv",
+    "data/snapshots/years_marconi.csv",
+    "data/snapshots/sites_la_thuile_clean.csv",
+    "data/snapshots/years_la_thuile.csv",
+    "data/lists/LaThuileList.xlsx",
+    "data/snapshots/sites_fluxnet2015_clean.csv",
+    "data/snapshots/years_fluxnet2015.csv"
+  ],
+  "notes": "AGU26 poster version of Figure 2, round 2 (16x12in); not a manuscript/SI figure. Snapshot: data/snapshots/fluxnet_shuttle_snapshot_20260920T102211.csv (the pin used by the paper's Figure 2). Value checks vs manuscript objects: areas=TRUE, lines=TRUE, inset=TRUE. Marconi/La Thuile/FLUXNET2015 are comparison data (Hard Rule 1). Supersedes fig02_poster_cumulative_siteyears_igbp.* (5 Nov). See .legend.txt."
+}

@@ -1,0 +1,30 @@
+FIGURE LEGEND -- fig04a_poster_nep_continuity.png (AGU26 poster version of Figure 4a)
+============================================================
+
+Not a numbered manuscript or SI figure. Built for the AGU 2026 poster (10 December 2026);
+see logs/prompts/2026-11-30_agu26_poster_figures_round2.md.
+
+TITLE: Per-IGBP-class median net ecosystem production, FLUXNET2015 (comparison data) vs. the
+FLUXNET Shuttle snapshot (poster version of manuscript Figure 4, panel a).
+
+DESCRIPTION:
+Each point is one IGBP class: x = FLUXNET2015 median NEP, y = FLUXNET Shuttle median NEP
+(g C m-2 yr-1), error bars +/-1 SD of per-site medians within the class, dashed 1:1 line,
+points filled with the paper's IGBP palette (scale_fill_paper_igbp()). Each class is labelled
+directly with its IGBP code, with a grey leader line where the label sits away from its point;
+there is no colour legend. FLUXNET2015 is comparison data only, not primary data (CLAUDE.md
+Hard Rule 1), and is labelled as such on the x axis.
+Classes shown (10): EBF, MF, DBF, ENF, OSH, WSA, SAV, GRA, WET, CRO. CVM (absent from FLUXNET2015) and CSH (n = 2 in FLUXNET2015) are excluded, as in the paper.
+
+SAME VALUES AS THE PAPER: points and both error-bar layers were compared with
+ggplot2::layer_data() against the paper's own panel (a) object (make_panel("NEP")) and the
+rows against data/snapshots/flux_comparison_fluxnet2015_vs_shuttle.csv: points=TRUE, x bars=TRUE, y bars=TRUE, table=TRUE.
+
+DIFFERENCES FROM THE MANUSCRIPT PANEL: panel (a) only; 12 x 10 in print size; no panel
+letter; axis titles name the dataset on each axis; labels placed by a deterministic
+clear-space search instead of ggrepel; lines 3x the paper weight; larger points.
+Measured text sizes (pt): axis_title 34-34; other 28-28; tick 28-28.
+
+DATA: data/snapshots/flux_comparison_fluxnet2015_vs_shuttle.csv (Shuttle side built from fluxnet_shuttle_snapshot_20260901T094522.csv).
+
+SOURCE: scripts/figure_flux_comparison_combo.R, FLUXNET_POSTER_MODE=1 block.

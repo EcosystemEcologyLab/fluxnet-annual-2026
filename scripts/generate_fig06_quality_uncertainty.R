@@ -380,4 +380,89 @@ if (presentation_mode) {
   msg("Presentation slide saved: ", out)
 }
 
+## ==============================================================================
+## Poster mode (AGU26, round 2, 2026-11-30): panel (b) only, 12 x 8 in
+## ==============================================================================
+## Additive and env-var gated; nothing above changes. Same box_long data,
+## boxplot statistics and VUT/CUT colours as panel (b), drawn at print size
+## with the term names spelled out. Full task:
+## logs/prompts/2026-11-30_agu26_poster_figures_round2.md.
+poster_mode <- identical(Sys.getenv("FLUXNET_POSTER_MODE"), "1")
+if (poster_mode) {
+  msg("--- Poster mode: AGU26 Figure 6b ---")
+  source("R/poster_format.R")
+  POSTER_STEM <- "review/figures/poster_agu26/fig06b_poster_nee_uncertainty"
+  W_IN <- 12; H_IN <- 8
+  TERM_LABELS <- c("random" = "Random", "u*-threshold" = "u* threshold", "joint" = "Joint")
+
+  poster_6b <- ggplot(box_long, aes(x = term, y = value, fill = carbon_type)) +
+    geom_boxplot(outlier.size = 1.6, outlier.alpha = 0.3,
+                 linewidth = nature_lwd(0.4 * AGU_POSTER_LINE_SCALE), width = 0.6) +
+    scale_fill_manual(values = VUT_CUT_COLOURS, name = NULL) +
+    scale_x_discrete(labels = TERM_LABELS) +
+    scale_y_log10(labels = log_labels()) +
+    labs(x = "Uncertainty term", y = "Uncertainty (g C m⁻² yr⁻¹)") +
+    agu_poster_theme(axis_title_pt = 34, tick_pt = 28, legend_pt = 28) +
+    theme(legend.position = "inside", legend.position.inside = c(0.02, 0.98),
+          legend.justification = c(0, 1),
+          legend.background = ggplot2::element_rect(fill = "white", colour = NA),
+          legend.key.size = grid::unit(0.45, "in"),
+          legend.key.spacing.y = grid::unit(0.08, "in"))
+
+  ## Same values as the paper: boxplot statistics and outliers of the
+  ## built layer, compared with the paper's own panel_b object.
+  val_box <- agu_poster_same_layer_data(panel_b, poster_6b, 1, 1,
+                                         c("ymin", "lower", "middle", "upper", "ymax", "x", "fill"))
+  val_out <- isTRUE(all.equal(
+    sort(unlist(ggplot2::layer_data(panel_b, 1)$outliers)),
+    sort(unlist(ggplot2::layer_data(poster_6b, 1)$outliers))))
+  box_stats <- ggplot2::layer_data(poster_6b, 1) |>
+    dplyr::transmute(term = levels(box_long$term)[round(x)], fill, n_outliers = lengths(outliers),
+                     lower_whisker = 10^ymin, q1 = 10^lower, median = 10^middle, q3 = 10^upper, upper_whisker = 10^ymax)
+  print(box_stats)
+  msg("Poster 6b value checks vs paper panel (b): box stats=", val_box, ", outliers=", val_out,
+      "; n VUT=", sum(stage2$carbon_type == "VUT"), ", n CUT=", sum(stage2$carbon_type == "CUT"))
+  if (!val_box || !val_out) stop("Poster Figure 6b value check FAILED -- not saving.", call. = FALSE)
+
+  sizes_6b <- agu_poster_measure_by_role(poster_6b, W_IN, H_IN)
+  size_summ_6b <- agu_poster_check_sizes(sizes_6b, "Poster Figure 6b")
+
+  saved_6b <- save_agu_poster_figure(poster_6b, POSTER_STEM, width_in = W_IN, height_in = H_IN, pdf_device = "quartz")
+  msg("Saved: ", saved_6b$png, ", ", saved_6b$pdf)
+
+  writeLines(c(
+    "FIGURE LEGEND -- fig06b_poster_nee_uncertainty.png (AGU26 poster version of Figure 6b)",
+    strrep("=", 60), "",
+    "Not a numbered manuscript or SI figure. Built for the AGU 2026 poster (10 December 2026);",
+    "see logs/prompts/2026-11-30_agu26_poster_figures_round2.md.", "",
+    "TITLE: Uncertainty terms of usable annual NEE, VUT and CUT (poster version of manuscript",
+    "Figure 6, panel b).", "",
+    "DESCRIPTION:",
+    "Boxplots (median, IQR box, 1.5 x IQR whiskers, outlier points) of the random uncertainty term",
+    "(NEE_REF_RANDUNC), the u*-threshold term ((P84 - P16)/2 of the u*-percentile ensemble) and the",
+    "joint term (NEE_REF_JOINTUNC), VUT and CUT side by side, log10 y axis, same colours as the paper",
+    "(VUT #2C7BB6, CUT #D7301F). Term names are spelled out on the x axis (Random, u* threshold,",
+    "Joint); VUT/CUT are identified by a small legend inside the upper-left of the panel.",
+    "'Usable' = QC >= QC_THRESHOLD_YY (0.50), applied separately to VUT and CUT, as in the paper.", "",
+    paste0("SAME VALUES AS THE PAPER: boxplot statistics and outliers compared with ggplot2::layer_data()",
+           " against the paper's own panel (b) object: box stats=", val_box, ", outliers=", val_out, "."), "",
+    "DIFFERENCES FROM THE MANUSCRIPT PANEL: panel (b) only; 12 x 8 in print size; no panel letter;",
+    "term names spelled out; y-axis title without the 'log10' suffix (the log scale is shown by the",
+    "tick labels); lines 3x the paper weight; larger outlier points.",
+    paste0("Measured text sizes (pt): ", paste(sprintf("%s %s-%s", size_summ_6b$role, size_summ_6b$min_pt, size_summ_6b$max_pt), collapse = "; "), "."), "",
+    paste0("DATA: ", file.path(DIAG_DIR, "table_stage2_site_year_nee_uncertainty.csv"), "; snapshot ",
+           basename(SNAPSHOT_OF_RECORD), "."), "",
+    "SOURCE: scripts/generate_fig06_quality_uncertainty.R, FLUXNET_POSTER_MODE=1 block."
+  ), paste0(POSTER_STEM, ".legend.txt"))
+
+  write_output_metadata(
+    saved_6b$png,
+    input_sources = c(file.path(DIAG_DIR, "table_stage2_site_year_nee_uncertainty.csv"), SNAPSHOT_OF_RECORD),
+    notes = paste0("AGU26 poster version of Figure 6 panel (b); not a manuscript/SI figure. Snapshot: ",
+                   SNAPSHOT_OF_RECORD, " (the pin used by the paper's Figure 6). Value checks vs paper ",
+                   "panel: box stats=", val_box, ", outliers=", val_out, ". 12x8in. See .legend.txt.")
+  )
+  msg("--- Poster mode: Figure 6b done ---")
+}
+
 msg("=== Done ===")

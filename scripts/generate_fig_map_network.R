@@ -485,4 +485,83 @@ if (presentation_mode) {
   msg("--- Presentation mode: Figure 1 slides done ---")
 }
 
+## ==============================================================================
+## Poster mode (AGU26, round 2, 2026-11-30): panel (a) world map only
+## ==============================================================================
+## Additive and env-var gated; nothing above changes. Same sites, same
+## coordinates, same Equal Earth projection, land/coast styling and
+## semi-transparent point style as panel (a), at 16 in wide; no region
+## outlines, no panel letter, no text. Full task:
+## logs/prompts/2026-11-30_agu26_poster_figures_round2.md.
+poster_mode <- identical(Sys.getenv("FLUXNET_POSTER_MODE"), "1")
+if (poster_mode) {
+  msg("--- Poster mode: AGU26 Figure 1a ---")
+  source("R/poster_format.R")
+  source("R/utils.R")
+  POSTER_STEM <- file.path("review", "figures", "poster_agu26", "fig01a_poster_map")
+  W_IN <- 16
+  H_IN <- equal_earth_height_mm(W_IN * 25.4) / 25.4
+
+  poster_1a <- ggplot2::ggplot() +
+    ggplot2::geom_sf(data = geo_world$land, fill = "grey97", colour = "grey75",
+                      linewidth = nature_lwd(0.25 * AGU_POSTER_LINE_SCALE)) +
+    ggplot2::geom_sf(data = geo_world$coast, colour = "black",
+                      linewidth = nature_lwd(0.5 * AGU_POSTER_LINE_SCALE)) +
+    ggplot2::geom_sf(data = sites_sf_all, shape = 16, colour = "#0072B2", size = 2.4, alpha = 0.45) +
+    ggplot2::coord_sf(crs = EQUAL_EARTH_CRS, expand = FALSE, datum = NA) +
+    ggplot2::theme_void() +
+    ggplot2::theme(plot.background = ggplot2::element_rect(fill = "white", colour = NA))
+
+  ## Same values as the paper: projected point coordinates of the poster's
+  ## site layer vs the paper panel (a)'s site layer (layer 3 in both).
+  xy_paper  <- sf::st_coordinates(ggplot2::layer_data(panel_a, 3)$geometry)
+  xy_poster <- sf::st_coordinates(ggplot2::layer_data(poster_1a, 3)$geometry)
+  val_sites <- nrow(xy_paper) == nrow(xy_poster) && isTRUE(all.equal(xy_paper, xy_poster, check.attributes = FALSE))
+  val_snap  <- nrow(xy_poster) == nrow(sites_clean) &&
+    setequal(sites_sf_all$site_id, sites_clean$site_id)
+  msg("Poster 1a value checks: ", nrow(xy_poster), " sites plotted; identical projected coordinates to paper panel (a) = ",
+      val_sites, "; same site set as ", snap_file, " (after the paper's coordinate filter) = ", val_snap)
+  if (!val_sites || !val_snap) stop("Poster Figure 1a value check FAILED -- not saving.", call. = FALSE)
+
+  sizes_1a <- agu_poster_measure_by_role(poster_1a, W_IN, H_IN)
+  size_summ_1a <- agu_poster_check_sizes(sizes_1a, "Poster Figure 1a")
+
+  saved_1a <- save_agu_poster_figure(poster_1a, POSTER_STEM, width_in = W_IN, height_in = H_IN, pdf_device = "quartz")
+  msg("Saved: ", saved_1a$png, ", ", saved_1a$pdf, " (", W_IN, " x ", round(H_IN, 2), " in)")
+
+  writeLines(c(
+    "FIGURE LEGEND -- fig01a_poster_map.png (AGU26 poster version of Figure 1a)",
+    strrep("=", 60), "",
+    "Not a numbered manuscript or SI figure. Built for the AGU 2026 poster (10 December 2026);",
+    "see logs/prompts/2026-11-30_agu26_poster_figures_round2.md.", "",
+    "TITLE: Global distribution of the FLUXNET Shuttle network (poster version of manuscript",
+    "Figure 1, panel a).", "",
+    "DESCRIPTION:",
+    "Equal Earth (EPSG:8857) world map, every site in the snapshot drawn at its registered",
+    "coordinates as a filled, semi-transparent point (colour #0072B2, alpha 0.45), so overlapping",
+    "sites read darker. Land, country borders and coastline styled as the paper panel (land",
+    "grey97, borders grey75, coastline black). No regional insets, no region outlines, no panel",
+    "letter and no text of any kind; the site count is for the poster text.", "",
+    paste0("SAME VALUES AS THE PAPER: projected coordinates of all ", nrow(xy_poster), " plotted sites are",
+           " identical to the paper panel (a)'s site layer (", val_sites, "), and the site set equals the",
+           " snapshot after the paper's coordinate filter (", val_snap, ")."), "",
+    "DIFFERENCES FROM THE MANUSCRIPT PANEL: world map only (panels b-e and the orange region",
+    paste0("outlines dropped); ", W_IN, " x ", round(H_IN, 2), " in print size; land/coast lines 3x the paper"),
+    "weight; points enlarged (size 2.4 vs 0.625) at the paper's transparency.", "",
+    paste0("DATA: ", snap_file, "."), "",
+    "SOURCE: scripts/generate_fig_map_network.R, FLUXNET_POSTER_MODE=1 block. Basemap:",
+    "rnaturalearth::ne_countries()/ne_coastline() (1:50m)."
+  ), paste0(POSTER_STEM, ".legend.txt"))
+
+  write_output_metadata(
+    saved_1a$png,
+    input_sources = c(snap_file),
+    notes = paste0("AGU26 poster version of Figure 1 panel (a), world map only; not a manuscript/SI figure. ",
+                   "Snapshot: ", snap_file, " (the pin used by the paper's Figure 1). ", nrow(xy_poster),
+                   " sites; coordinates identical to paper panel (a) = ", val_sites, ". ", W_IN, "x",
+                   round(H_IN, 2), "in. See .legend.txt.")
+  )
+  msg("--- Poster mode: Figure 1a done ---")
+}
+
 msg("=== Done ===")

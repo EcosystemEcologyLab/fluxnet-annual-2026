@@ -1,0 +1,28 @@
+panel,code,label
+Aridity,Hyper-Arid,Hyper-arid
+Aridity,Arid,Arid
+Aridity,Semi-Arid,Semi-arid
+Aridity,Dry Sub-Humid,Dry sub-humid
+Aridity,Humid (low),Humid (low)
+Aridity,Humid (moderate),Humid (moderate)
+Aridity,Hyper-Humid,Hyper-humid
+Koppen-Geiger,Af,Tropical rainforest (Af)
+Koppen-Geiger,Am,Tropical monsoon (Am)
+Koppen-Geiger,Aw,Tropical savanna (Aw)
+Koppen-Geiger,BS,Steppe (BS)
+Koppen-Geiger,BW,Desert (BW)
+Koppen-Geiger,Cf,"Temperate, humid (Cf)"
+Koppen-Geiger,Cs,Mediterranean (Cs)
+Koppen-Geiger,Cw,"Temperate, dry winter (Cw)"
+Koppen-Geiger,Df,"Continental, humid (Df)"
+Koppen-Geiger,Ds,"Continental, dry summer (Ds)"
+Koppen-Geiger,Dw,"Continental, dry winter (Dw)"
+Koppen-Geiger,EF,Ice cap (EF)
+Koppen-Geiger,ET,Tundra (ET)
+NEE,unvegetated,Unvegetated
+NEE,< −250,"Sink, below −250"
+NEE,−250 to −100,"Sink, −250 to −100"
+NEE,−100 to −50,"Sink, −100 to −50"
+NEE,−50 to −25,"Sink, −50 to −25"
+NEE,−25 to 0,"Sink, −25 to 0"
+NEE,> 0,"Source, above 0"

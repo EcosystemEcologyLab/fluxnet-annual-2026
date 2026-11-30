@@ -1,0 +1,27 @@
+FIGURE LEGEND -- fig06b_poster_nee_uncertainty.png (AGU26 poster version of Figure 6b)
+============================================================
+
+Not a numbered manuscript or SI figure. Built for the AGU 2026 poster (10 December 2026);
+see logs/prompts/2026-11-30_agu26_poster_figures_round2.md.
+
+TITLE: Uncertainty terms of usable annual NEE, VUT and CUT (poster version of manuscript
+Figure 6, panel b).
+
+DESCRIPTION:
+Boxplots (median, IQR box, 1.5 x IQR whiskers, outlier points) of the random uncertainty term
+(NEE_REF_RANDUNC), the u*-threshold term ((P84 - P16)/2 of the u*-percentile ensemble) and the
+joint term (NEE_REF_JOINTUNC), VUT and CUT side by side, log10 y axis, same colours as the paper
+(VUT #2C7BB6, CUT #D7301F). Term names are spelled out on the x axis (Random, u* threshold,
+Joint); VUT/CUT are identified by a small legend inside the upper-left of the panel.
+'Usable' = QC >= QC_THRESHOLD_YY (0.50), applied separately to VUT and CUT, as in the paper.
+
+SAME VALUES AS THE PAPER: boxplot statistics and outliers compared with ggplot2::layer_data() against the paper's own panel (b) object: box stats=TRUE, outliers=TRUE.
+
+DIFFERENCES FROM THE MANUSCRIPT PANEL: panel (b) only; 12 x 8 in print size; no panel letter;
+term names spelled out; y-axis title without the 'log10' suffix (the log scale is shown by the
+tick labels); lines 3x the paper weight; larger outlier points.
+Measured text sizes (pt): axis_title 34-34; legend 28-28; tick 28-28.
+
+DATA: review/diagnostics/data_quality_uncertainty/table_stage2_site_year_nee_uncertainty.csv; snapshot fluxnet_shuttle_snapshot_20260920T102211.csv.
+
+SOURCE: scripts/generate_fig06_quality_uncertainty.R, FLUXNET_POSTER_MODE=1 block.

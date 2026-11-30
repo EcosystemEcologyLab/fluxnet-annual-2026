@@ -239,4 +239,245 @@ if (presentation_mode) {
       "12.3x6.5in box by design, see comment above)")
 }
 
+# ---- Poster mode (AGU26, round 2, 2026-11-30): panel (a) NEP only -------------
+## Additive and env-var gated; nothing above changes. Same comparison table,
+## same 10 plotted classes, same error bars, 1:1 line and IGBP fill as panel
+## (a), drawn at print size (12 x 10 in). Class labels are placed by a
+## deterministic search (not ggrepel) so their final boxes are known and can
+## be checked for overlap after the build. Full task:
+## logs/prompts/2026-11-30_agu26_poster_figures_round2.md.
+poster_mode <- identical(Sys.getenv("FLUXNET_POSTER_MODE"), "1")
+if (poster_mode) {
+  msg("--- Poster mode: AGU26 Figure 4a (NEP) ---")
+  source("R/poster_format.R")
+  source("R/utils.R")
+  POSTER_STEM <- "review/figures/poster_agu26/fig04a_poster_nep_continuity"
+  W_IN <- 12; H_IN <- 10
+  LABEL_PT <- 28
+  POINT_SIZE <- 7; POINT_STROKE <- 0.9
+  SNAPSHOT_FIG4 <- "data/snapshots/fluxnet_shuttle_snapshot_20260901T094522.csv"
+
+  df <- cmp |> filter(flux == "NEP", !excluded)
+  paper_a <- make_panel("NEP", PANELS[[1]]$unit, "a")
+  lims <- paper_a$scales$get_scales("x")$limits
+
+  unit_txt <- "(g C m⁻² yr⁻¹)"
+  base <- ggplot(df, aes(x = fluxnet2015_median, y = shuttle_median)) +
+    geom_abline(slope = 1, intercept = 0, linetype = "dashed", colour = "grey70",
+                linewidth = 0.4 * AGU_POSTER_LINE_SCALE) +
+    geom_errorbar(aes(xmin = fluxnet2015_median - fluxnet2015_sd,
+                       xmax = fluxnet2015_median + fluxnet2015_sd),
+                   orientation = "y", width = 0, colour = "black", linewidth = 0.25 * AGU_POSTER_LINE_SCALE) +
+    geom_errorbar(aes(ymin = shuttle_median - shuttle_sd, ymax = shuttle_median + shuttle_sd),
+                   width = 0, colour = "black", linewidth = 0.25 * AGU_POSTER_LINE_SCALE) +
+    geom_point(aes(fill = igbp_class), shape = 21, size = POINT_SIZE, colour = "black", stroke = POINT_STROKE) +
+    scale_fill_paper_igbp() +
+    scale_x_continuous(limits = lims, expand = expansion(mult = 0), labels = nature_minus_labels(),
+                        sec.axis = dup_axis(name = NULL, labels = NULL)) +
+    scale_y_continuous(limits = lims, expand = expansion(mult = 0), labels = nature_minus_labels(),
+                        sec.axis = dup_axis(name = NULL, labels = NULL)) +
+    labs(x = paste0("FLUXNET2015 (comparison data)\nmedian NEP ± SD ", unit_txt),
+         y = paste0("FLUXNET Shuttle snapshot\nmedian NEP ± SD ", unit_txt)) +
+    agu_poster_theme(axis_title_pt = 34, tick_pt = 28) +
+    theme(legend.position = "none", axis.title.y = element_text(margin = margin(r = 14)))
+
+  ## ---- Geometry in inches on the panel ------------------------------------
+  pdim <- agu_poster_panel_size_in(base, W_IN, H_IN)
+  to_in_x <- function(x) (x - lims[1]) / diff(lims) * pdim[["width"]]
+  to_in_y <- function(y) (y - lims[1]) / diff(lims) * pdim[["height"]]
+  pts <- tibble::tibble(cls = df$igbp_class, x = to_in_x(df$fluxnet2015_median), y = to_in_y(df$shuttle_median))
+  pt_r <- (POINT_SIZE * .pt + POINT_STROKE * .stroke / 2) / 72 / 2
+  hbars <- tibble::tibble(y = to_in_y(df$shuttle_median),
+                          x1 = to_in_x(df$fluxnet2015_median - df$fluxnet2015_sd),
+                          x2 = to_in_x(df$fluxnet2015_median + df$fluxnet2015_sd))
+  vbars <- tibble::tibble(x = to_in_x(df$fluxnet2015_median),
+                          y1 = to_in_y(df$shuttle_median - df$shuttle_sd),
+                          y2 = to_in_y(df$shuttle_median + df$shuttle_sd))
+  PAD <- 0.07
+  lab_w <- systemfonts::string_width(df$igbp_class, family = AGU_POSTER_FONT, size = LABEL_PT, res = 72) / 72
+  lab_h <- LABEL_PT / 72 * 0.8
+
+  rect_hits_circle <- function(r, cx, cy, rad) {
+    nx <- pmax(r[1], pmin(cx, r[2])); ny <- pmax(r[3], pmin(cy, r[4]))
+    any((nx - cx)^2 + (ny - cy)^2 < rad^2)
+  }
+  rect_hits_bars <- function(r) {
+    any(hbars$y >= r[3] & hbars$y <= r[4] & pmax(hbars$x1, r[1]) <= pmin(hbars$x2, r[2])) ||
+      any(vbars$x >= r[1] & vbars$x <= r[2] & pmax(vbars$y1, r[3]) <= pmin(vbars$y2, r[4]))
+  }
+  rect_hits_rect <- function(r, s) r[1] < s[2] && r[2] > s[1] && r[3] < s[4] && r[4] > s[3]
+  seg_hits_rect <- function(x0, y0, x1, y1, r) {
+    t <- seq(0, 1, length.out = 200)
+    any(x0 + t * (x1 - x0) > r[1] & x0 + t * (x1 - x0) < r[2] & y0 + t * (y1 - y0) > r[3] & y0 + t * (y1 - y0) < r[4])
+  }
+  seg_hits_circle <- function(x0, y0, x1, y1, cx, cy, rad) {
+    t <- seq(0, 1, length.out = 200)
+    any(sqrt((x0 + t * (x1 - x0) - cx)^2 + (y0 + t * (y1 - y0) - cy)^2) < rad)
+  }
+  ## Point where the segment from the point centre to the box centre leaves the box.
+  box_edge_toward <- function(px, py, cx, cy, hw, hh) {
+    dx <- px - cx; dy <- py - cy
+    s <- min(if (dx != 0) hw / abs(dx) else Inf, if (dy != 0) hh / abs(dy) else Inf)
+    c(cx + dx * s, cy + dy * s)
+  }
+  segs_cross <- function(a, b) {
+    orient <- function(p, q, r) sign((q[1] - p[1]) * (r[2] - p[2]) - (q[2] - p[2]) * (r[1] - p[1]))
+    p1 <- a[1:2]; p2 <- a[3:4]; q1 <- b[1:2]; q2 <- b[3:4]
+    orient(p1, p2, q1) * orient(p1, p2, q2) < 0 && orient(q1, q2, p1) * orient(q1, q2, p2) < 0
+  }
+  rect_of <- function(cx, cy, i, pad = PAD) c(cx - lab_w[i] / 2 - pad, cx + lab_w[i] / 2 + pad,
+                                              cy - lab_h / 2 - pad, cy + lab_h / 2 + pad)
+  ## Does the 1:1 line (y = x in data units) pass through the box?
+  rect_hits_diag <- function(r) {
+    xd <- lims[1] + c(r[1], r[2]) / pdim[["width"]] * diff(lims)
+    yd <- lims[1] + c(r[3], r[4]) / pdim[["height"]] * diff(lims)
+    max(xd) > min(yd) && min(xd) < max(yd)
+  }
+
+  valid_spot <- function(i, cx, cy, placed, avoid_diag) {
+    r <- rect_of(cx, cy, i)
+    if (r[1] < 0.05 || r[2] > pdim[["width"]] - 0.05 || r[3] < 0.05 || r[4] > pdim[["height"]] - 0.05) return(FALSE)
+    if (rect_hits_circle(r, pts$x, pts$y, pt_r + 0.02)) return(FALSE)
+    if (rect_hits_bars(r)) return(FALSE)
+    if (avoid_diag && rect_hits_diag(r)) return(FALSE)
+    for (s in placed) if (rect_hits_rect(r, s$rect)) return(FALSE)
+    e <- box_edge_toward(pts$x[i], pts$y[i], cx, cy, lab_w[i] / 2 + PAD, lab_h / 2 + PAD)
+    others <- setdiff(seq_len(nrow(pts)), i)
+    for (j in others) if (seg_hits_circle(pts$x[i], pts$y[i], e[1], e[2], pts$x[j], pts$y[j], pt_r + 0.03)) return(FALSE)
+    for (s in placed) if (seg_hits_rect(pts$x[i], pts$y[i], e[1], e[2], s$rect)) return(FALSE)
+    for (s in placed) if (!is.null(s$seg) && seg_hits_rect(s$seg[1], s$seg[2], s$seg[3], s$seg[4], r)) return(FALSE)
+    for (s in placed) if (!is.null(s$seg) && segs_cross(c(pts$x[i], pts$y[i], e), s$seg)) return(FALSE)
+    TRUE
+  }
+  radii  <- seq(0.30, 5, by = 0.05)
+  angles <- seq(0, 2 * pi, length.out = 49)[-49]
+  first_ok <- function(i, placed, avoid_diag) {
+    for (rr in radii) for (a in angles) {
+      cx <- pts$x[i] + rr * cos(a); cy <- pts$y[i] + rr * sin(a)
+      if (valid_spot(i, cx, cy, placed, avoid_diag)) return(c(cx, cy, rr))
+    }
+    NULL
+  }
+  ## Hardest labels first (largest free radius when placed alone).
+  solo_r <- vapply(seq_len(nrow(pts)), function(i) { s <- first_ok(i, list(), TRUE); if (is.null(s)) Inf else s[3] }, numeric(1))
+  placed <- list()
+  for (i in order(-solo_r)) {
+    s <- first_ok(i, placed, TRUE)
+    used_diag <- FALSE
+    if (is.null(s)) { s <- first_ok(i, placed, FALSE); used_diag <- TRUE }
+    if (is.null(s)) stop("Poster Figure 4a: no clear label position for ", pts$cls[i], " -- not saving.", call. = FALSE)
+    e <- box_edge_toward(pts$x[i], pts$y[i], s[1], s[2], lab_w[i] / 2 + PAD, lab_h / 2 + PAD)
+    gap <- sqrt((e[1] - pts$x[i])^2 + (e[2] - pts$y[i])^2) - pt_r
+    seg <- if (gap > 0.12) {
+      u <- (e - c(pts$x[i], pts$y[i])) / sqrt(sum((e - c(pts$x[i], pts$y[i]))^2))
+      c(pts$x[i] + u[1] * (pt_r + 0.03), pts$y[i] + u[2] * (pt_r + 0.03), e[1], e[2])
+    } else NULL
+    placed[[pts$cls[i]]] <- list(i = i, cx = s[1], cy = s[2], rect = rect_of(s[1], s[2], i), seg = seg,
+                                 crosses_1to1 = used_diag)
+  }
+
+  from_in_x <- function(v) lims[1] + v / pdim[["width"]] * diff(lims)
+  from_in_y <- function(v) lims[1] + v / pdim[["height"]] * diff(lims)
+  lab_df <- dplyr::bind_rows(lapply(placed, function(s) tibble::tibble(
+    igbp_class = pts$cls[s$i], lx = from_in_x(s$cx), ly = from_in_y(s$cy), crosses_1to1 = s$crosses_1to1)))
+  seg_df <- dplyr::bind_rows(lapply(placed, function(s) if (is.null(s$seg)) NULL else tibble::tibble(
+    igbp_class = pts$cls[s$i], x = from_in_x(s$seg[1]), y = from_in_y(s$seg[2]),
+    xend = from_in_x(s$seg[3]), yend = from_in_y(s$seg[4]))))
+
+  poster_4a <- base
+  if (nrow(seg_df) > 0) {
+    poster_4a <- poster_4a + geom_segment(data = seg_df, aes(x = x, y = y, xend = xend, yend = yend),
+                                          inherit.aes = FALSE, colour = "grey35", linewidth = 0.2 * AGU_POSTER_LINE_SCALE * 1.5)
+  }
+  poster_4a <- poster_4a +
+    geom_text(data = lab_df, aes(x = lx, y = ly, label = igbp_class), inherit.aes = FALSE,
+              size = LABEL_PT, size.unit = "pt", family = AGU_POSTER_FONT, colour = "black")
+  ## Points drawn last so leader lines never sit on top of a point.
+  poster_4a$layers <- c(poster_4a$layers[-4], poster_4a$layers[4])
+
+  ## ---- Checks: values, label geometry, text sizes ---------------------------
+  val_pts <- agu_poster_same_layer_data(paper_a, poster_4a, 4, length(poster_4a$layers), c("x", "y", "fill"))
+  val_hbar <- agu_poster_same_layer_data(paper_a, poster_4a, 2, 2, c("xmin", "xmax", "y"))
+  val_vbar <- agu_poster_same_layer_data(paper_a, poster_4a, 3, 3, c("ymin", "ymax", "x"))
+  ref <- readr::read_csv(CMP_CSV, show_col_types = FALSE) |> filter(flux == "NEP", !excluded)
+  val_csv <- isTRUE(all.equal(
+    arrange(df, igbp_class)[, c("igbp_class", "fluxnet2015_median", "fluxnet2015_sd", "shuttle_median", "shuttle_sd")],
+    arrange(ref, igbp_class)[, c("igbp_class", "fluxnet2015_median", "fluxnet2015_sd", "shuttle_median", "shuttle_sd")],
+    check.attributes = FALSE))
+  msg("Poster 4a value checks vs paper panel (a): points=", val_pts, ", x error bars=", val_hbar,
+      ", y error bars=", val_vbar, "; vs ", CMP_CSV, ": ", val_csv, " (", nrow(df), " classes: ",
+      paste(sort(df$igbp_class), collapse = ", "), ")")
+
+  ## Final label geometry, re-checked independently of the search.
+  geo_rows <- lapply(placed, function(s) {
+    i <- s$i; r0 <- rect_of(s$cx, s$cy, i, pad = 0)
+    others <- Filter(function(o) o$i != i, placed)
+    d_all <- sqrt((pts$x - s$cx)^2 + (pts$y - s$cy)^2)
+    tibble::tibble(
+      class = pts$cls[i],
+      hits_point = rect_hits_circle(r0, pts$x, pts$y, pt_r),
+      hits_errorbar = rect_hits_bars(r0),
+      hits_label = any(vapply(others, function(o) rect_hits_rect(r0, rect_of(o$cx, o$cy, o$i, pad = 0)), logical(1))),
+      leader = !is.null(s$seg),
+      leader_crosses_leader = !is.null(s$seg) && any(vapply(others, function(o) !is.null(o$seg) && segs_cross(s$seg, o$seg), logical(1))),
+      leader_hits_label = !is.null(s$seg) && any(vapply(others, function(o) seg_hits_rect(s$seg[1], s$seg[2], s$seg[3], s$seg[4], rect_of(o$cx, o$cy, o$i, pad = 0)), logical(1))),
+      nearest_point_is_own = which.min(d_all) == i,
+      dist_to_own_in = round(d_all[i], 2),
+      crosses_1to1 = s$crosses_1to1
+    )
+  })
+  geo <- dplyr::bind_rows(geo_rows)
+  print(geo)
+  label_ok <- !any(geo$hits_point | geo$hits_errorbar | geo$hits_label | geo$leader_crosses_leader | geo$leader_hits_label) &&
+    all(geo$nearest_point_is_own | geo$leader)
+  msg("Poster 4a label geometry: no overlaps and each label at its own point (or leader line) = ", label_ok)
+  if (!label_ok) stop("Poster Figure 4a label geometry check FAILED -- not saving.", call. = FALSE)
+
+  sizes_4a <- agu_poster_measure_by_role(poster_4a, W_IN, H_IN)
+  size_summ_4a <- agu_poster_check_sizes(sizes_4a, "Poster Figure 4a")
+
+  saved_4a <- save_agu_poster_figure(poster_4a, POSTER_STEM, width_in = W_IN, height_in = H_IN, pdf_device = "quartz")
+  msg("Saved: ", saved_4a$png, ", ", saved_4a$pdf)
+
+  writeLines(c(
+    "FIGURE LEGEND -- fig04a_poster_nep_continuity.png (AGU26 poster version of Figure 4a)",
+    strrep("=", 60), "",
+    "Not a numbered manuscript or SI figure. Built for the AGU 2026 poster (10 December 2026);",
+    "see logs/prompts/2026-11-30_agu26_poster_figures_round2.md.", "",
+    "TITLE: Per-IGBP-class median net ecosystem production, FLUXNET2015 (comparison data) vs. the",
+    "FLUXNET Shuttle snapshot (poster version of manuscript Figure 4, panel a).", "",
+    "DESCRIPTION:",
+    "Each point is one IGBP class: x = FLUXNET2015 median NEP, y = FLUXNET Shuttle median NEP",
+    "(g C m-2 yr-1), error bars +/-1 SD of per-site medians within the class, dashed 1:1 line,",
+    "points filled with the paper's IGBP palette (scale_fill_paper_igbp()). Each class is labelled",
+    "directly with its IGBP code, with a grey leader line where the label sits away from its point;",
+    "there is no colour legend. FLUXNET2015 is comparison data only, not primary data (CLAUDE.md",
+    "Hard Rule 1), and is labelled as such on the x axis.",
+    paste0("Classes shown (", nrow(df), "): ", paste(df$igbp_class, collapse = ", "),
+           ". CVM (absent from FLUXNET2015) and CSH (n = 2 in FLUXNET2015) are excluded, as in the paper."), "",
+    "SAME VALUES AS THE PAPER: points and both error-bar layers were compared with",
+    "ggplot2::layer_data() against the paper's own panel (a) object (make_panel(\"NEP\")) and the",
+    paste0("rows against ", CMP_CSV, ": points=", val_pts, ", x bars=", val_hbar, ", y bars=", val_vbar,
+           ", table=", val_csv, "."), "",
+    "DIFFERENCES FROM THE MANUSCRIPT PANEL: panel (a) only; 12 x 10 in print size; no panel",
+    "letter; axis titles name the dataset on each axis; labels placed by a deterministic",
+    "clear-space search instead of ggrepel; lines 3x the paper weight; larger points.",
+    paste0("Measured text sizes (pt): ", paste(sprintf("%s %s-%s", size_summ_4a$role, size_summ_4a$min_pt, size_summ_4a$max_pt), collapse = "; "), "."), "",
+    paste0("DATA: ", CMP_CSV, " (Shuttle side built from ", basename(SNAPSHOT_FIG4), ")."), "",
+    "SOURCE: scripts/figure_flux_comparison_combo.R, FLUXNET_POSTER_MODE=1 block."
+  ), paste0(POSTER_STEM, ".legend.txt"))
+
+  write_output_metadata(
+    saved_4a$png,
+    input_sources = c(CMP_CSV, SNAPSHOT_FIG4, "data/snapshots/site_flux_medians_shuttle.csv",
+                      "data/snapshots/site_flux_medians_fluxnet2015.csv"),
+    notes = paste0("AGU26 poster version of Figure 4 panel (a), NEP only; not a manuscript/SI figure. ",
+                   "Snapshot: ", SNAPSHOT_FIG4, " (the pin used by the paper's Figure 4 tables). FLUXNET2015 ",
+                   "is comparison data (Hard Rule 1). Value checks vs paper panel: points=", val_pts,
+                   ", x bars=", val_hbar, ", y bars=", val_vbar, ", table=", val_csv,
+                   ". Label geometry check passed. 12x10in. See .legend.txt.")
+  )
+  msg("--- Poster mode: Figure 4a done ---")
+}
+
 msg("\n=== Combo figure complete ===")

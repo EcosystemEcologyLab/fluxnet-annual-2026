@@ -4,6 +4,53 @@ A running record of Claude Code investigation reports, audits, and summaries for
 
 Convention: Claude Code prepends new entries at the top of this file (reverse chronological order — most recent first), then commits and pushes immediately. Prompts and back-and-forth are not logged here, only Claude Code's structured outputs (reports, audits, investigation summaries).
 
+## 2026-11-30 — AGU26 poster figures, round 3, done
+
+Prompt: `logs/prompts/2026-11-30_agu26_poster_figures_round3.md`. Report:
+`review/figures/poster_agu26/report_2026-11-30_r3.md`. Commit `92b825e`.
+
+- **Fig. 2 r3** (`fig02_poster_cumulative_siteyears_igbp_r3`, 16 × 10 in, 20 September snapshot):
+  - **Labels.** The Marconi, La Thuile and FLUXNET2015 labels sit inside the panel on white boxes,
+    just left of each line's 2025 end and above the line. The right margin is gone.
+  - **Legend.** The IGBP legend is a 5 × 3 block under the x axis. The script built both options:
+    the main panel is 13.65 in wide with this layout against 9.31 in with two columns at the right.
+  - **Panel width.** Measured from the PNG, the main panel is 13.49 in wide, against 8.35 in in
+    round 2.
+  - **y axis.** 0 to 6,500, the first 500 step above the 6,200 maximum. Labelled ticks are every
+    1,000.
+  - **Checks, all passing:** values match the manuscript objects; the legend order and colours
+    match `PAPER_IGBP_*`; the label boxes clear each other, the inset, the axes, the panel edge and
+    every comparison line; the inset clears the stacked areas and lines.
+- **Fig. 7 r3** (`fig07_poster_network_completeness_r3`, 12.5 × 20 in, 1 September snapshot):
+  - **Values.** Jaccard values are printed to two decimals from the stored values: aridity 0.67,
+    biomass 0.64, ET 0.48, Köppen-Geiger 0.40, land cover 0.35 (mapped 0.50), NEE 0.16 (mapped
+    0.53). Otherwise it is identical to round 2.
+  - **Checks.** The values were checked against the expected set, between panel 1 and the headers,
+    and in the rendered grob tree.
+- **Text sizes.** Everything is at or above the minimums:
+
+  | Text role | Fig. 2 | Fig. 7 |
+  |---|---|---|
+  | Axis titles | 32.2 pt | 34 pt |
+  | Ticks | 32.2 pt | 26–28 pt |
+  | Legend | 28 pt | 26 pt |
+  | Other | 30 pt | 26–32 pt |
+
+- **Fonts.** pdffonts shows only embedded subset Helvetica and Helvetica-Bold.
+- **Superseded.** The round-2 files are superseded and kept on disk.
+- **Paper outputs.** The runs rewrote paper PDFs and `.meta.json` files; the one `.meta.json` diff
+  inspected changed only timestamps. They were restored with `git checkout --`.
+- **What went wrong:**
+  - The first legend-order check read the wrong column of `get_guide_data()`. It stopped before
+    saving and was fixed.
+  - The Fig. 7 rendered-value check first failed because `agu_poster_measure_by_role()` joins
+    labels within a grob. It stopped before saving. The Fig. 7 block now collects each label
+    separately; the shared helper is unchanged.
+  - The gtable panel-size estimate is 1–2% larger than the measured panel. I rechecked the tightest
+    label clearance against the measured size: about 0.07–0.09 in.
+
+---
+
 ## 2026-11-30 — AGU26 poster figures, round 3, started
 
 Prompt: `logs/prompts/2026-11-30_agu26_poster_figures_round3.md`. Building

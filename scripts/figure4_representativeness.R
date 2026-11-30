@@ -2764,16 +2764,24 @@ if (presentation_mode) {
 ## two-panel version (fig07_poster_koppen_aridity.*) is kept on disk and is
 ## reproducible from commit 77d537f. Nothing above this block changes. Full
 ## task: logs/prompts/2026-11-30_agu26_poster_figures_round2.md.
+## Round 3 (2026-11-30): identical except every Jaccard value is printed to two
+## decimals, rounded from the stored values (sprintf("%.2f") on the double, not
+## on the three-decimal string), written with an _r3 suffix; round 2
+## (fig07_poster_network_completeness.*) is kept on disk and reproducible from
+## commit d887f73. Task: logs/prompts/2026-11-30_agu26_poster_figures_round3.md.
 ## =============================================================================
 poster_mode <- identical(Sys.getenv("FLUXNET_POSTER_MODE"), "1")
 if (poster_mode) {
-  msg("\n=== Poster mode: building AGU26 poster Figure 7 (round 2, four panels) ===")
-  POSTER_STEM <- file.path("review", "figures", "poster_agu26", "fig07_poster_network_completeness")
+  msg("\n=== Poster mode: building AGU26 poster Figure 7 (round 3, four panels, J to 2 decimals) ===")
+  POSTER_STEM <- file.path("review", "figures", "poster_agu26", "fig07_poster_network_completeness_r3")
   fs::dir_create(dirname(POSTER_STEM))
   W_IN <- 12.5; H_IN <- 20
   BAR_HEX <- "#0072B2"          # Okabe-Ito blue, one colour for every bar and marker
   CLASS_PT <- 26; VALUE_PT <- 26; HEADER_PT <- 32; AXIS_TITLE_PT <- 34; TICK_PT <- 28; KEY_PT <- 26
-  J_FMT <- function(j) sprintf("%.3f", j)
+  J_FMT <- function(j) sprintf("%.2f", j)   # from the stored double, never from a 3-decimal string
+  ## Values the round-3 brief expects (site's own value; gridded value at the site for land cover and NEE).
+  J_EXPECTED <- c(aridity = "0.67", biomass = "0.64", et = "0.48", koppen = "0.40", igbp = "0.35", nee = "0.16")
+  J_EXPECTED_GRID <- c(igbp = "0.50", nee = "0.53")
 
   ## ---- Jaccard values (this run) and the paper's written copies -----------
   AXES <- tibble::tribble(
@@ -2818,13 +2826,19 @@ if (poster_mode) {
     dplyr::mutate(
       shown = J_FMT(this_run),
       ok_metrics = abs(this_run - metrics_csv) < 1e-12,
-      ok_legend  = shown == sprintf("%.3f", paper_legend_3dp),
+      ok_legend  = sprintf("%.3f", this_run) == sprintf("%.3f", paper_legend_3dp),
       ok_csv     = abs(this_run - from_sampling_csv) < 1e-9,
       ok = ok_metrics & ok_legend & ok_csv
     )
   msg("Poster Figure 7 Jaccard check (this run vs metrics CSV, paper legends, recomputed from ",
       sampling_csv_path, "):\n", paste(utils::capture.output(print(as.data.frame(j_check), digits = 10)), collapse = "\n"))
   if (!all(j_check$ok)) stop("Poster Figure 7 Jaccard check FAILED -- not saving.", call. = FALSE)
+  j_check <- j_check |> dplyr::mutate(
+    expected = dplyr::if_else(comparison == "geo_vs_data", unname(J_EXPECTED[axis]), unname(J_EXPECTED_GRID[axis])),
+    ok_expected = is.na(expected) | shown == expected)
+  if (!all(j_check$ok_expected[j_check$comparison == "geo_vs_data" | j_check$axis %in% GRID_AXES])) {
+    stop("Poster Figure 7: a two-decimal Jaccard value differs from the brief's expected value -- not saving.", call. = FALSE)
+  }
 
   ## ---- Panel 1: Jaccard dot plot ---------------------------------------------
   p1_df <- AXES |> dplyr::arrange(j_site) |>
@@ -2979,6 +2993,29 @@ if (poster_mode) {
   msg("Panel headers agree with panel 1 values: ", paste(sprintf("%s=%s", names(hdr_vs_p1), hdr_vs_p1), collapse = ", "))
   if (!all(hdr_vs_p1)) stop("Poster Figure 7: header J differs from panel 1. Not saving.", call. = FALSE)
 
+  ## Strings actually drawn in the built plots: panel 1 point labels and the
+  ## panel 2-4 headers, against the expected two-decimal values.
+  exp_p1 <- dplyr::bind_rows(
+    tibble::tibble(axis = names(J_EXPECTED), expected = unname(J_EXPECTED), type = KEY_SITE),
+    tibble::tibble(axis = names(J_EXPECTED_GRID), expected = unname(J_EXPECTED_GRID), type = KEY_GRID))
+  p1_drawn_check <- p1_lbl |> dplyr::transmute(axis, type = as.character(type), drawn = label) |>
+    dplyr::full_join(exp_p1, by = c("axis", "type")) |>
+    dplyr::mutate(ok = !is.na(drawn) & drawn == expected)
+  hdr_drawn <- vapply(names(bars), function(ax) bars[[ax]]$plot$labels$title, "")
+  hdr_drawn_j <- sub(".*, J = ", "", hdr_drawn)
+  hdr_ok <- hdr_drawn_j == J_EXPECTED[names(bars)] &
+    hdr_drawn_j == p1_lbl$label[match(paste(names(bars), KEY_SITE), paste(p1_lbl$axis, p1_lbl$type))]
+  all_layer_labels <- as.character(ggplot2::layer_data(panel1, 2)$label)
+  fmt_ok <- all(grepl("^[01]\\.[0-9]{2}$", c(all_layer_labels, hdr_drawn_j)))
+  msg("Poster Figure 7 drawn-value check: panel 1 labels ",
+      paste(sprintf("%s/%s=%s (expected %s)", p1_drawn_check$axis, ifelse(p1_drawn_check$type == KEY_SITE, "site", "grid"),
+                    p1_drawn_check$drawn, p1_drawn_check$expected), collapse = ", "),
+      "; headers ", paste(sprintf("'%s'", hdr_drawn), collapse = ", "),
+      "; all two decimals: ", fmt_ok, "; panel-1 label count in layer: ", length(all_layer_labels))
+  if (!all(p1_drawn_check$ok) || !all(hdr_ok) || !fmt_ok || length(all_layer_labels) != nrow(exp_p1)) {
+    stop("Poster Figure 7 drawn-value check FAILED -- not saving.", call. = FALSE)
+  }
+
   ## ---- Compose ------------------------------------------------------------
   n_rows <- vapply(bars, `[[`, integer(1), "n_rows")
   poster_7 <- patchwork::wrap_elements(full = panel1) / bars$aridity$plot / bars$koppen$plot / bars$nee$plot +
@@ -2986,6 +3023,34 @@ if (poster_mode) {
 
   sizes_7 <- agu_poster_measure_by_role(poster_7, W_IN, H_IN)
   size_summ_7 <- agu_poster_check_sizes(sizes_7, "Poster Figure 7")
+  ## The final grob tree carries exactly the expected value strings.
+  ## (agu_poster_measure_by_role() joins a grob's labels, so collect every
+  ## label of every non-axis text grob separately here.)
+  all_text_labels <- local({
+    tmp <- tempfile(fileext = ".png")
+    ragg::agg_png(tmp, width = W_IN, height = H_IN, units = "in", res = 72)
+    on.exit({ grDevices::dev.off(); unlink(tmp) }, add = TRUE)
+    print(poster_7); grid::grid.force()
+    labs <- character()
+    walk <- function(g, in_axis) {
+      if (is.null(g)) return(invisible())
+      if (inherits(g, "gtable")) {
+        for (i in seq_along(g$grobs)) walk(g$grobs[[i]], in_axis || grepl("^axis-", g$layout$name[i]))
+        return(invisible())
+      }
+      if (inherits(g, "text") && !in_axis) labs <<- c(labs, as.character(g$label))
+      if (!is.null(g$children)) for (ch in g$children) walk(ch, in_axis)
+    }
+    walk(grid::grid.grab(warn = 0), FALSE)
+    labs
+  })
+  grob_vals <- sort(all_text_labels[grepl("^0\\.[0-9]+$", all_text_labels)])
+  grob_hdr  <- all_text_labels[grepl(", J = ", all_text_labels)]
+  msg("Value strings in the rendered grob tree: ", paste(grob_vals, collapse = ", "), "; headers: ", paste(grob_hdr, collapse = " | "))
+  if (!identical(grob_vals, sort(c(unname(J_EXPECTED), unname(J_EXPECTED_GRID)))) || length(grob_hdr) != 3 ||
+      !all(sub(".*, J = ", "", grob_hdr) %in% J_EXPECTED[c("aridity", "koppen", "nee")])) {
+    stop("Poster Figure 7: rendered value strings differ from the expected set. Not saving.", call. = FALSE)
+  }
 
   saved_7 <- save_agu_poster_figure(poster_7, POSTER_STEM, width_in = W_IN, height_in = H_IN, pdf_device = "quartz")
   msg("Saved: ", saved_7$png, ", ", saved_7$pdf)
@@ -2997,26 +3062,28 @@ if (poster_mode) {
   )
   readr::write_csv(label_table, paste0(POSTER_STEM, "_class_labels.csv"))
   write_output_metadata(paste0(POSTER_STEM, "_class_labels.csv"), input_sources = c(CURRENT_SNAPSHOT),
-                        notes = "Class code -> AGU26 poster label map for fig07_poster_network_completeness (aridity, Koppen-Geiger, NEE panels).")
+                        notes = "Class code -> AGU26 poster label map for fig07_poster_network_completeness_r3 (aridity, Koppen-Geiger, NEE panels).")
   readr::write_csv(j_check, paste0(POSTER_STEM, "_jaccard_check.csv"))
   write_output_metadata(paste0(POSTER_STEM, "_jaccard_check.csv"),
                         input_sources = c(metrics_fig4_path, sampling_csv_path,
                                           "review/figures/draft_manuscript_v1/fig_07_network_sampling.legend.txt",
                                           "review/figures/draft_manuscript_v1/SupFigs/figS7_sampling_gridded_at_tower.legend.txt"),
-                        notes = "Weighted Jaccard values shown in the AGU26 poster Figure 7, compared with the paper's metrics CSV, figure legends and a recomputation from the sampling-ratio table.")
+                        notes = "Weighted Jaccard values shown (2 decimals, column shown) in the AGU26 poster Figure 7 round 3, compared with the paper's metrics CSV, figure legends and a recomputation from the sampling-ratio table.")
 
   writeLines(c(
-    "FIGURE LEGEND -- fig07_poster_network_completeness.png (AGU26 poster version of Figure 7, round 2)",
+    "FIGURE LEGEND -- fig07_poster_network_completeness_r3.png (AGU26 poster version of Figure 7, round 3)",
     strrep("=", 60), "",
     "Not a numbered manuscript or SI figure. Built for the AGU 2026 poster (10 December 2026);",
-    "see logs/prompts/2026-11-30_agu26_poster_figures_round2.md. Supersedes the 5 November",
-    "fig07_poster_koppen_aridity.*, which is kept on disk.", "",
+    "see logs/prompts/2026-11-30_agu26_poster_figures_round3.md (layout from round 2,",
+    "logs/prompts/2026-11-30_agu26_poster_figures_round2.md). Supersedes round 2",
+    "(fig07_poster_network_completeness.*) and the 5 November fig07_poster_koppen_aridity.*,",
+    "both kept on disk. Only change from round 2: Jaccard values printed to two decimals.", "",
     "TITLE: Network sampling of the FLUXNET Shuttle snapshot, several ways.", "",
     "DESCRIPTION:",
     "Top panel: weighted Jaccard overlap between the global land distribution and the network's",
     "distribution for each of the paper's six axes (Koppen-Geiger, land cover, aridity, biomass,",
-    "NEE, ET), one row per axis, sorted by value, value printed beside each marker (3 decimals, as",
-    "in the paper's figure legends). Filled markers: each site's own value (main Figure 7, 'Geo vs",
+    "NEE, ET), one row per axis, sorted by value, value printed beside each marker (2 decimals,",
+    "rounded from the stored values, not from the paper legends' 3-decimal strings). Filled markers: each site's own value (main Figure 7, 'Geo vs",
     "Data'). Open markers, land cover and NEE only: the gridded value at the site's coordinates",
     "(Supplementary Figure S7, 'Geo vs Geo').",
     "Lower three panels: per-class sampling ratio (share of sites in a class / share of land area",
@@ -3031,7 +3098,9 @@ if (poster_mode) {
     "Checked equal to data/snapshots/representativeness_metrics_fig4.csv, to the values in",
     "fig_07_network_sampling.legend.txt and figS7_sampling_gridded_at_tower.legend.txt, and to the",
     "weighted Jaccard recomputed from supplementary_data_2_sampling_ratios.csv",
-    paste0("(", basename(paste0(POSTER_STEM, "_jaccard_check.csv")), ")."), "",
+    paste0("(", basename(paste0(POSTER_STEM, "_jaccard_check.csv")), "); the two-decimal strings drawn"),
+    "in panel 1 and the panel headers were checked against the round-3 brief's expected values",
+    "and against each other, in the built plots and in the rendered grob tree.", "",
     "BAR VALUES: land share, tower count, 'none' classes, clipped bar length and clip annotations",
     "checked class by class against supplementary_data_2_sampling_ratios.csv (geo_vs_data): all match.", "",
     "CLASS LABELS: see fig07_poster_network_completeness_class_labels.csv (code -> poster label).",
@@ -3048,10 +3117,10 @@ if (poster_mode) {
     input_sources = c(CURRENT_SNAPSHOT, metrics_fig4_path, sampling_csv_path,
                       "review/figures/draft_manuscript_v1/fig_07_network_sampling.legend.txt",
                       "review/figures/draft_manuscript_v1/SupFigs/figS7_sampling_gridded_at_tower.legend.txt"),
-    notes = paste0("AGU26 poster version of Figure 7, round 2 (four panels); not a manuscript/SI figure. Snapshot: ",
+    notes = paste0("AGU26 poster version of Figure 7, round 3 (four panels, J to 2 decimals); not a manuscript/SI figure. Snapshot: ",
                    CURRENT_SNAPSHOT, " (the pin used by the paper's Figure 7). Jaccard values and per-class bars ",
                    "verified against the paper's outputs (all match). ", W_IN, "x", H_IN, "in. Supersedes ",
-                   "fig07_poster_koppen_aridity.* (5 Nov). See .legend.txt.")
+                   "fig07_poster_network_completeness.* (round 2). See .legend.txt.")
   )
   msg("=== Poster mode: Figure 7 complete ===")
 }

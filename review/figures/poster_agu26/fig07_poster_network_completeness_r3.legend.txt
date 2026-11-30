@@ -1,0 +1,52 @@
+FIGURE LEGEND -- fig07_poster_network_completeness_r3.png (AGU26 poster version of Figure 7, round 3)
+============================================================
+
+Not a numbered manuscript or SI figure. Built for the AGU 2026 poster (10 December 2026);
+see logs/prompts/2026-11-30_agu26_poster_figures_round3.md (layout from round 2,
+logs/prompts/2026-11-30_agu26_poster_figures_round2.md). Supersedes round 2
+(fig07_poster_network_completeness.*) and the 5 November fig07_poster_koppen_aridity.*,
+both kept on disk. Only change from round 2: Jaccard values printed to two decimals.
+
+TITLE: Network sampling of the FLUXNET Shuttle snapshot, several ways.
+
+DESCRIPTION:
+Top panel: weighted Jaccard overlap between the global land distribution and the network's
+distribution for each of the paper's six axes (Koppen-Geiger, land cover, aridity, biomass,
+NEE, ET), one row per axis, sorted by value, value printed beside each marker (2 decimals,
+rounded from the stored values, not from the paper legends' 3-decimal strings). Filled markers: each site's own value (main Figure 7, 'Geo vs
+Data'). Open markers, land cover and NEE only: the gridded value at the site's coordinates
+(Supplementary Figure S7, 'Geo vs Geo').
+Lower three panels: per-class sampling ratio (share of sites in a class / share of land area
+in that class) for aridity, Koppen-Geiger and NEE, site's own value (as main Figure 7), log2
+axis, reference line at 1x, faint lines at 1/5x, 1/2x, 2x, 5x; bars truncated at 1/5x and 5x
+with the exact ratio written inside the bar end; a class with land but no sites is an empty
+dashed bar marked 'none'. Each panel header gives the axis and its weighted Jaccard value.
+One bar colour (#0072B2); no tower counts or land percentages are drawn.
+
+JACCARD VALUES SHOWN (site's own value / gridded value at the site):
+  Köppen-Geiger: 0.40
+  Land cover: 0.35 / 0.50
+  Aridity: 0.67
+  Biomass: 0.64
+  NEE: 0.16 / 0.53
+  ET: 0.48
+Checked equal to data/snapshots/representativeness_metrics_fig4.csv, to the values in
+fig_07_network_sampling.legend.txt and figS7_sampling_gridded_at_tower.legend.txt, and to the
+weighted Jaccard recomputed from supplementary_data_2_sampling_ratios.csv
+(fig07_poster_network_completeness_r3_jaccard_check.csv); the two-decimal strings drawn
+in panel 1 and the panel headers were checked against the round-3 brief's expected values
+and against each other, in the built plots and in the rendered grob tree.
+
+BAR VALUES: land share, tower count, 'none' classes, clipped bar length and clip annotations
+checked class by class against supplementary_data_2_sampling_ratios.csv (geo_vs_data): all match.
+
+CLASS LABELS: see fig07_poster_network_completeness_class_labels.csv (code -> poster label).
+Koppen-Geiger labels reuse the 5 November poster labels; aridity uses the CGIAR/UNEP class
+names in sentence case; NEE bins are labelled by sign and range, units in the panel header.
+
+Measured text sizes (pt): axis_title 34-34; legend 26-26; other 26-32; tick 26-28.
+Print size: 12.5 x 20 in.
+
+DATA: data/snapshots/fluxnet_shuttle_snapshot_20260901T094522.csv (the pin this script, and the paper's Figure 7, use).
+
+SOURCE: scripts/figure4_representativeness.R, FLUXNET_POSTER_MODE=1 block.

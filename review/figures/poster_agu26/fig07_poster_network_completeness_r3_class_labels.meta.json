@@ -1,0 +1,8 @@
+{
+  "run_datetime_utc": "2026-11-30T21:41:48Z",
+  "pipeline_version": "b5feeb1",
+  "input_sources": [
+    "data/snapshots/fluxnet_shuttle_snapshot_20260901T094522.csv"
+  ],
+  "notes": "Class code -> AGU26 poster label map for fig07_poster_network_completeness_r3 (aridity, Koppen-Geiger, NEE panels)."
+}

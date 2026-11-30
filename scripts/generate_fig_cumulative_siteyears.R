@@ -537,29 +537,45 @@ if (presentation_mode) {
 
 ## =============================================================================
 ## Poster mode (AGU26, 10 December 2026) -- additive, gated by an env var;
-## does not touch anything above. Round 2 (2026-11-30): rebuilt at 16 x 12 in
-## (the 5 November 20 x 15 in version, fig02_poster_cumulative_siteyears_igbp.*,
-## is kept on disk and reproducible from commit 77d537f). Same data, gates,
-## colours and inset footprint as the manuscript figure; differences: the
-## Marconi/La Thuile/FLUXNET2015 labels sit just past the right-hand end of
-## each line (outside the panel), the inset drops its "n=" threshold counts
-## (no counts printed inside poster figures), and the IGBP legend is a single
-## column at the right of the whole plot. Full task:
-## logs/prompts/2026-11-30_agu26_poster_figures_round2.md.
+## does not touch anything above. Round 3 (2026-11-30): 16 x 10 in. Earlier
+## versions are kept on disk: the 5 November 20 x 15 in version
+## (fig02_poster_cumulative_siteyears_igbp.*, commit 77d537f) and round 2
+## (16 x 12 in, fig02_poster_cumulative_siteyears_igbp_r2.*, commit d887f73).
+## Same data, gates, colours and IGBP order as the manuscript figure;
+## differences: the Marconi/La Thuile/FLUXNET2015 labels sit inside the panel,
+## right-aligned just left of each line's 2025 end and just above the line,
+## on a white box; the y axis runs 0 to the first 500 break above the maximum
+## cumulative total; the IGBP legend is a 5-column by 3-row block under the
+## x axis (chosen over a 2-column block at the right because it leaves the
+## wider main panel -- both widths are computed and printed below); the inset
+## drops its "n=" threshold counts. Full task:
+## logs/prompts/2026-11-30_agu26_poster_figures_round3.md.
 ## =============================================================================
 poster_mode <- identical(Sys.getenv("FLUXNET_POSTER_MODE"), "1")
 if (poster_mode) {
-  msg("--- Poster mode: building AGU26 poster Figure 2 (round 2, 16 x 12 in) ---")
+  msg("--- Poster mode: building AGU26 poster Figure 2 (round 3, 16 x 10 in) ---")
   POSTER_DIR  <- file.path("review", "figures", "poster_agu26")
-  POSTER_STEM <- file.path(POSTER_DIR, "fig02_poster_cumulative_siteyears_igbp_r2")
-  W_IN <- 16; H_IN <- 12
+  POSTER_STEM <- file.path(POSTER_DIR, "fig02_poster_cumulative_siteyears_igbp_r3")
+  W_IN <- 16; H_IN <- 10
+  LABEL_PT <- 30
   fs::dir_create(POSTER_DIR)
 
-  ## ---- Main panel: the manuscript object, scaled; its own in-panel
-  ## geom_label() (layer 3) is replaced by end-of-line labels drawn past
-  ## the panel's right edge (clip off), at each line's final value.
+  ## ---- y axis: 0 to the smallest 500 break above the maximum cumulative total
+  stack_total <- ggplot2::layer_data(main_panel, 1) |>
+    dplyr::group_by(x) |>
+    dplyr::summarise(total = max(ymax), .groups = "drop")
+  Y_MAX_DATA <- max(stack_total$total)
+  if (Y_MAX_DATA != main_total_siteyears) {
+    stop("Poster Figure 2: the stacked-area maximum (", Y_MAX_DATA, ") differs from the site-year total (",
+         main_total_siteyears, "). Not saving.", call. = FALSE)
+  }
+  Y_LIM <- (floor(Y_MAX_DATA / 500) + 1) * 500
+  msg("y axis: maximum cumulative site-years = ", Y_MAX_DATA, "; upper limit = ", Y_LIM)
+
+  ## ---- Comparison-line end points (the manuscript's in-panel labels, layer 3,
+  ## are dropped and redrawn at the 2025 ends).
   end_labels <- ggplot2::layer_data(main_panel, 3) |>
-    dplyr::select(year = x, n = y, dataset = label, colour)
+    dplyr::select(dataset = label, colour)
   hist_line <- ggplot2::layer_data(main_panel, 2)
   line_end <- hist_line |>
     dplyr::group_by(colour) |>
@@ -567,37 +583,147 @@ if (poster_mode) {
     dplyr::ungroup() |>
     dplyr::select(colour, end_year = x, end_n = y)
   end_labels <- dplyr::left_join(end_labels, line_end, by = "colour")
-  if (any(end_labels$n != end_labels$end_n)) {
-    stop("Poster Figure 2: a comparison line's final value differs from its peak -- the end-of-line ",
-         "label would not sit at the line's right-hand end. Not saving.", call. = FALSE)
+  if (any(end_labels$end_year != window$last_year)) {
+    stop("Poster Figure 2: a comparison line does not end at the last data year. Not saving.", call. = FALSE)
   }
-  ## annotation_custom() anchored at the last data year (inside the x scale
-  ## limits, so nothing is censored) with the text offset past the panel's
-  ## right edge in absolute units.
-  LABEL_PT <- 30
-  end_label_layer <- lapply(seq_len(nrow(end_labels)), function(i) {
-    ggplot2::annotation_custom(
-      grid::textGrob(end_labels$dataset[i], x = grid::unit(0, "npc") + grid::unit(0.6, "in"), hjust = 0, vjust = 0.5,
-                     gp = grid::gpar(col = end_labels$colour[i], fontsize = LABEL_PT, fontface = "bold",
-                                     fontfamily = NATURE_FONT)),
-      xmin = end_labels$end_year[i], xmax = end_labels$end_year[i],
-      ymin = end_labels$end_n[i], ymax = end_labels$end_n[i])
-  })
 
+  ## ---- Main panel, legend at the bottom (5 x 3, row-wise in PAPER_IGBP_ORDER)
+  igbp_guide <- function(nrow = NULL, ncol = NULL) {
+    ggplot2::guides(fill = ggplot2::guide_legend(
+      nrow = nrow, ncol = ncol, byrow = TRUE, title.position = "left",
+      override.aes = list(alpha = 0.8)))
+  }
+  key_in <- 0.42
+  legend_theme <- ggplot2::theme(
+    legend.key.size      = grid::unit(key_in, "in"),
+    legend.key.spacing.x = grid::unit(0.22, "in"),
+    legend.key.spacing.y = grid::unit(0.08, "in"),
+    legend.title         = ggplot2::element_text(size = 28, family = NATURE_FONT, colour = "grey10",
+                                                 margin = ggplot2::margin(r = 18, unit = "pt")),
+    legend.text          = ggplot2::element_text(size = 28, family = NATURE_FONT, colour = "grey10",
+                                                 margin = ggplot2::margin(l = 8, unit = "pt")),
+    legend.key           = ggplot2::element_rect(fill = "white", colour = NA),
+    legend.margin        = ggplot2::margin(t = 6, unit = "pt")
+  )
   poster_main <- agu_poster_scale_ggplot(main_panel)
   poster_main$layers <- poster_main$layers[-3]
-  poster_main <- poster_main + end_label_layer +
+  poster_main <- suppressMessages(poster_main +
+    ggplot2::scale_y_continuous(limits = c(0, Y_LIM), breaks = seq(0, Y_LIM, by = 1000),
+                                expand = ggplot2::expansion(0),
+                                sec.axis = ggplot2::dup_axis(name = NULL, labels = NULL))) +
     ggplot2::coord_cartesian(clip = "off") +
-    ggplot2::theme(
-      plot.margin = ggplot2::margin(t = 20, r = 300, b = 20, l = 20, unit = "pt")
-    )
+    ggplot2::theme(plot.margin = ggplot2::margin(t = 20, r = 44, b = 10, l = 20, unit = "pt")) +
+    legend_theme
 
-  ## ---- Inset: same histogram as build_inset_panel(), without the "n="
-  ## threshold labels; dashed threshold lines kept.
+  poster_main_bottom <- poster_main + igbp_guide(nrow = 3) +
+    ggplot2::theme(legend.position = "bottom", legend.justification = "center")
+  poster_main_right <- poster_main + igbp_guide(ncol = 2) +
+    ggplot2::theme(legend.position = "right")
+  panel_bottom <- agu_poster_panel_size_in(poster_main_bottom, W_IN, H_IN)
+  panel_right  <- agu_poster_panel_size_in(poster_main_right,  W_IN, H_IN)
+  msg(sprintf("Main panel at %g x %g in: legend 5x3 under the x axis -> %.2f x %.2f in; legend 2 columns at right -> %.2f x %.2f in",
+              W_IN, H_IN, panel_bottom[["width"]], panel_bottom[["height"]], panel_right[["width"]], panel_right[["height"]]))
+  LEGEND_LAYOUT <- if (panel_bottom[["width"]] >= panel_right[["width"]]) "bottom" else "right"
+  poster_main <- if (LEGEND_LAYOUT == "bottom") poster_main_bottom else poster_main_right
+  PANEL <- if (LEGEND_LAYOUT == "bottom") panel_bottom else panel_right
+  msg("Legend layout chosen: ", LEGEND_LAYOUT)
+
+  ## ---- Data -> inches within the panel
+  x_lo3 <- window$first_year - 0.01 * (window$last_year - window$first_year)
+  x_hi3 <- window$last_year  + 0.01 * (window$last_year - window$first_year)
+  x_in <- function(year) (year - x_lo3) / (x_hi3 - x_lo3) * PANEL[["width"]]
+  y_in <- function(n) n / Y_LIM * PANEL[["height"]]
+  line_lwd_in <- max(ggplot2::layer_data(poster_main, 2)$linewidth) * ggplot2::.pt / 72   # linewidth (mm) -> pt -> in
+
+  ## ---- Label boxes, in inches from the panel's lower-left corner
+  LAB_GAP_X <- 0.12; LAB_GAP_Y <- 0.06; LAB_PAD <- 0.07
+  text_size_in <- function(lbl) {
+    tmp <- tempfile(fileext = ".png")
+    ragg::agg_png(tmp, width = 4, height = 4, units = "in", res = 72)
+    on.exit({ grDevices::dev.off(); unlink(tmp) })
+    tg <- grid::textGrob(lbl, gp = grid::gpar(fontsize = LABEL_PT, fontface = "bold", fontfamily = NATURE_FONT))
+    c(w = grid::convertWidth(grid::grobWidth(tg), "in", valueOnly = TRUE),
+      h = grid::convertHeight(grid::grobHeight(tg), "in", valueOnly = TRUE))
+  }
+  boxes <- end_labels |>
+    dplyr::rowwise() |>
+    dplyr::mutate(tw = text_size_in(dataset)[["w"]], th = text_size_in(dataset)[["h"]]) |>
+    dplyr::ungroup() |>
+    dplyr::mutate(xmax = x_in(end_year) - LAB_GAP_X,
+                  xmin = xmax - tw - 2 * LAB_PAD,
+                  ymin = y_in(end_n) + line_lwd_in / 2 + LAB_GAP_Y,
+                  ymax = ymin + th + 2 * LAB_PAD)
+
+  label_layer <- lapply(seq_len(nrow(boxes)), function(i) {
+    b <- boxes[i, ]
+    ## Zero-size viewport at (2025, end_n); offsets in absolute units.
+    rx <- grid::unit(0, "npc") - grid::unit(LAB_GAP_X, "in")
+    by <- grid::unit(0, "npc") + grid::unit(line_lwd_in / 2 + LAB_GAP_Y, "in")
+    tg <- grid::textGrob(b$dataset, x = rx - grid::unit(LAB_PAD, "in"), y = by + grid::unit(LAB_PAD, "in"),
+                         hjust = 1, vjust = 0,
+                         gp = grid::gpar(col = b$colour, fontsize = LABEL_PT, fontface = "bold", fontfamily = NATURE_FONT))
+    rg <- grid::rectGrob(x = rx, y = by, width = grid::unit(b$tw + 2 * LAB_PAD, "in"),
+                         height = grid::unit(b$th + 2 * LAB_PAD, "in"), just = c("right", "bottom"),
+                         gp = grid::gpar(fill = "white", col = NA))
+    ggplot2::annotation_custom(grid::grobTree(rg, tg),
+                               xmin = b$end_year, xmax = b$end_year, ymin = b$end_n, ymax = b$end_n)
+  })
+  poster_main <- poster_main + label_layer
+
+  ## ---- Inset footprint (data units -> npc of the poster panel). Clear of
+  ## the stacked areas and lines by construction, checked below.
+  INSET_X <- c(1992, 2012); INSET_Y <- c(2300, Y_LIM - 120)
+  inset_npc <- c(left = (INSET_X[1] - x_lo3) / (x_hi3 - x_lo3), right = (INSET_X[2] - x_lo3) / (x_hi3 - x_lo3),
+                 bottom = INSET_Y[1] / Y_LIM, top = INSET_Y[2] / Y_LIM)
+  inset_box <- c(xmin = x_in(INSET_X[1]), xmax = x_in(INSET_X[2]), ymin = y_in(INSET_Y[1]), ymax = y_in(INSET_Y[2]))
+
+  ## ---- Geometry checks (inches within the panel)
+  overlap <- function(a, b) a[["xmin"]] < b[["xmax"]] && b[["xmin"]] < a[["xmax"]] &&
+    a[["ymin"]] < b[["ymax"]] && b[["ymin"]] < a[["ymax"]]
+  geom_fail <- character()
+  for (i in seq_len(nrow(boxes))) {
+    bi <- unlist(boxes[i, c("xmin", "xmax", "ymin", "ymax")])
+    if (bi[["xmin"]] < 0 || bi[["xmax"]] > PANEL[["width"]] || bi[["ymin"]] < 0 || bi[["ymax"]] > PANEL[["height"]])
+      geom_fail <- c(geom_fail, paste(boxes$dataset[i], "outside the panel"))
+    if (overlap(bi, inset_box)) geom_fail <- c(geom_fail, paste(boxes$dataset[i], "overlaps the inset"))
+    for (j in seq_len(nrow(boxes))) if (j > i) {
+      bj <- unlist(boxes[j, c("xmin", "xmax", "ymin", "ymax")])
+      if (overlap(bi, bj)) geom_fail <- c(geom_fail, paste(boxes$dataset[i], "overlaps", boxes$dataset[j]))
+    }
+    ## no comparison line (own or other) passes through the box over its x span
+    yrs <- seq(window$first_year, window$last_year, by = 0.05)
+    for (cl in unique(hist_line$colour)) {
+      d <- hist_line[hist_line$colour == cl, ]
+      yy <- y_in(stats::approx(d$x, d$y, xout = yrs, rule = 2)$y)
+      xx <- x_in(yrs)
+      inside <- xx >= bi[["xmin"]] & xx <= bi[["xmax"]] &
+        (yy + line_lwd_in / 2) > bi[["ymin"]] & (yy - line_lwd_in / 2) < bi[["ymax"]]
+      if (any(inside)) geom_fail <- c(geom_fail, paste(boxes$dataset[i], "box crosses a comparison line", cl))
+    }
+  }
+  ## Inset clear of stacked areas and comparison lines over its x span
+  yrs_in <- seq(INSET_X[1], INSET_X[2], by = 0.05)
+  stack_in <- stats::approx(stack_total$x, stack_total$total, xout = yrs_in, rule = 2)$y
+  lines_in <- vapply(split(hist_line, hist_line$colour),
+                     function(d) max(stats::approx(d$x, d$y, xout = yrs_in, rule = 2)$y), numeric(1))
+  if (max(stack_in) >= INSET_Y[1]) geom_fail <- c(geom_fail, "inset overlaps the stacked areas")
+  if (max(lines_in) >= INSET_Y[1]) geom_fail <- c(geom_fail, "inset overlaps a comparison line")
+  ## Marconi label clear of the x axis
+  marc <- boxes[boxes$dataset == "Marconi", ]
+  geom_summary <- sprintf(
+    "panel %.2f x %.2f in; label boxes (in): %s; inset %.2f-%.2f x %.2f-%.2f in; max stacked total under inset %.0f (inset bottom %d); max comparison line under inset %.0f; Marconi box bottom %.2f in above the x axis",
+    PANEL[["width"]], PANEL[["height"]],
+    paste(sprintf("%s x %.2f-%.2f y %.2f-%.2f", boxes$dataset, boxes$xmin, boxes$xmax, boxes$ymin, boxes$ymax), collapse = "; "),
+    inset_box[["xmin"]], inset_box[["xmax"]], inset_box[["ymin"]], inset_box[["ymax"]],
+    max(stack_in), INSET_Y[1], max(lines_in), marc$ymin)
+  msg("Geometry: ", geom_summary)
+  if (length(geom_fail)) stop("Poster Figure 2 geometry check FAILED: ", paste(geom_fail, collapse = "; "), ". Not saving.", call. = FALSE)
+
+  ## ---- Inset: same histogram as build_inset_panel(), without the "n=" labels
   poster_inset_base <- fig_record_length_histogram(
     site_meta = shuttle_meta, presence_df = presence_df, thresholds = c(5L, 10L, 20L),
     base_size = NATURE_BASE_PT, show_legend = FALSE, show_thresh_labels = FALSE,
-    x_label = "Record length\n(years)", y_label = "Number of sites"
+    x_label = "Record length (years)", y_label = "Number of sites"
   )$plot +
     ggplot2::theme(
       plot.background  = ggplot2::element_rect(fill = "white", colour = "black", linewidth = FRAME_LWD),
@@ -609,17 +735,9 @@ if (poster_mode) {
   poster_inset <- agu_poster_scale_ggplot(poster_inset_base)
   poster_inset <- poster_inset + ggplot2::theme(plot.margin = ggplot2::margin(12, 18, 12, 12, "pt"))
 
-  poster_legend <- agu_poster_scale_ggplot(legend_panel(NATURE_BASE_PT))
-  poster_legend <- poster_legend + ggplot2::theme(
-    legend.key.size      = grid::unit(NATURE_BASE_PT * 0.37 * AGU_POSTER_TEXT_SCALE, "mm"),
-    legend.key.spacing.y = grid::unit(NATURE_BASE_PT * 0.37 * 0.15 * AGU_POSTER_TEXT_SCALE, "mm")
-  )
-
-  main_with_inset <- poster_main +
-    patchwork::inset_element(poster_inset, left = INSET_LEFT, bottom = INSET_BOTTOM,
-                              right = INSET_RIGHT, top = INSET_TOP, align_to = "panel")
-  poster_combined <- main_with_inset + poster_legend +
-    patchwork::plot_layout(ncol = 2, widths = c(5.2, 1))
+  poster_combined <- poster_main +
+    patchwork::inset_element(poster_inset, left = inset_npc[["left"]], bottom = inset_npc[["bottom"]],
+                              right = inset_npc[["right"]], top = inset_npc[["top"]], align_to = "panel")
 
   ## ---- Same values as the paper ------------------------------------------
   val_area <- agu_poster_same_layer_data(main_panel, poster_main, 1, 1, c("x", "y", "ymin", "ymax", "fill"))
@@ -629,45 +747,52 @@ if (poster_mode) {
   val_vline <- agu_poster_same_layer_data(paper_inset, poster_inset, 2, 2, c("xintercept"))
   msg("Poster Figure 2 value checks vs manuscript objects: stacked areas=", val_area, ", comparison lines=",
       val_line, ", inset histogram=", val_hist, ", threshold lines=", val_vline,
-      "; end labels at final values: ", paste(sprintf("%s=%s (%s)", end_labels$dataset, end_labels$end_n, end_labels$end_year), collapse = ", "))
+      "; line end values: ", paste(sprintf("%s=%s (%s)", end_labels$dataset, end_labels$end_n, end_labels$end_year), collapse = ", "))
   if (!all(val_area, val_line, val_hist, val_vline)) {
     stop("Poster Figure 2 value check FAILED -- not saving.", call. = FALSE)
+  }
+  legend_guide <- ggplot2::get_guide_data(poster_main, "fill")
+  legend_breaks <- legend_guide$.label
+  if (!identical(as.character(legend_breaks), PAPER_IGBP_ORDER) ||
+      !identical(unname(toupper(legend_guide$fill)), unname(toupper(PAPER_IGBP_COLOURS[PAPER_IGBP_ORDER])))) {
+    stop("Poster Figure 2: legend order or colours differ from PAPER_IGBP_ORDER/COLOURS. Not saving.", call. = FALSE)
   }
 
   sizes_2 <- agu_poster_measure_by_role(poster_combined, W_IN, H_IN)
   size_summ_2 <- agu_poster_check_sizes(sizes_2, "Poster Figure 2")
   if (any(grepl("^n=", sizes_2$label))) stop("Poster Figure 2: an 'n=' count label is still drawn. Not saving.", call. = FALSE)
   if (!all(end_labels$dataset %in% sizes_2$label)) {
-    stop("Poster Figure 2: not every end-of-line label was drawn. Not saving.", call. = FALSE)
+    stop("Poster Figure 2: not every comparison-line label was drawn. Not saving.", call. = FALSE)
   }
+  readr::write_csv(sizes_2, file.path(tempdir(), "fig02_r3_text_sizes.csv"))
 
   saved_poster <- save_agu_poster_figure(poster_combined, POSTER_STEM, width_in = W_IN, height_in = H_IN,
                                           pdf_device = "quartz")
   msg("Saved: ", saved_poster$png, ", ", saved_poster$pdf)
 
   poster_legend_lines <- c(
-    "FIGURE LEGEND -- fig02_poster_cumulative_siteyears_igbp_r2.png (AGU26 poster version, round 2)",
+    "FIGURE LEGEND -- fig02_poster_cumulative_siteyears_igbp_r3.png (AGU26 poster version, round 3)",
     strrep("=", 60), "",
     "Not a numbered manuscript or SI figure. Built for the AGU 2026 poster (10 December 2026);",
-    "see logs/prompts/2026-11-30_agu26_poster_figures_round2.md. Supersedes the 5 November",
-    "fig02_poster_cumulative_siteyears_igbp.* (20 x 15 in), which is kept on disk.", "",
+    "see logs/prompts/2026-11-30_agu26_poster_figures_round3.md. Supersedes round 2",
+    "(fig02_poster_cumulative_siteyears_igbp_r2.*, 16 x 12 in) and the 5 November",
+    "fig02_poster_cumulative_siteyears_igbp.* (20 x 15 in), both kept on disk.", "",
     "TITLE: Cumulative site-years of the FLUXNET Shuttle network through time, by IGBP",
     "land-cover class, with a record-length inset (poster version of manuscript Figure 2).", "",
     "DESCRIPTION:",
     "Same data, gates and processing as manuscript Figure 2 (same snapshot, same IGBP palette and",
     "order from R/plot_constants.R::PAPER_IGBP_ORDER/PAPER_IGBP_COLOURS). Marconi, La Thuile and",
-    "FLUXNET2015 cumulative site-year lines are comparison data only, not primary data (CLAUDE.md",
-    "Hard Rule 1), labelled directly just past the right-hand end of each line. The framed inset",
-    "is the record-length histogram (sites by years with data, stacked by IGBP class) with dashed",
-    "lines at 5, 10 and 20 years; the IGBP legend is a single column at the right. No figure title,",
-    "panel letter, or site/site-year counts are drawn in the image.", "",
+    "FLUXNET2015 cumulative site-year lines are COMPARISON DATA ONLY, not primary data (CLAUDE.md",
+    "Hard Rule 1); each is labelled inside the panel, just left of its 2025 end and just above",
+    "the line, on a white box. The framed inset is the record-length histogram (sites by years",
+    "with data, stacked by IGBP class) with dashed lines at 5, 10 and 20 years. The IGBP legend",
+    paste0("is a ", if (LEGEND_LAYOUT == "bottom") "5-column by 3-row block under the x axis" else "2-column block at the right",
+           ". y axis 0 to ", format(Y_LIM, big.mark = ","), " site-years."),
+    "No figure title, panel letter, or site/site-year counts are drawn in the image.", "",
     paste0("SAME VALUES AS THE PAPER (ggplot2::layer_data() vs the manuscript objects): stacked areas=", val_area,
            ", comparison lines=", val_line, ", inset histogram=", val_hist, ", threshold lines=", val_vline,
-           ". Gate checks (6,200 site-years, 781 inset sites, thresholds 483/225/63) passed above."), "",
-    "DIFFERENCES FROM THE MANUSCRIPT FIGURE: 16 x 12 in print size, text x4.6 and lines x3 from the",
-    "manuscript's sizes; comparison-line labels moved from the line peaks to the right-hand ends,",
-    "outside the panel; inset 'n=' threshold counts removed (counts belong in the poster text);",
-    "IGBP legend moved outside the inset to a column at the right.",
+           ". Gate checks earlier in the script passed."), "",
+    paste0("GEOMETRY CHECK (passed): ", geom_summary, "."), "",
     paste0("Measured text sizes (pt): ", paste(sprintf("%s %s-%s", size_summ_2$role, size_summ_2$min_pt, size_summ_2$max_pt), collapse = "; "), "."), "",
     paste0("DATA: ", SNAP_FILE), "",
     "SOURCE: scripts/generate_fig_cumulative_siteyears.R, FLUXNET_POSTER_MODE=1 block."
@@ -683,11 +808,11 @@ if (poster_mode) {
                        "data/snapshots/sites_la_thuile_clean.csv", "data/snapshots/years_la_thuile.csv",
                        "data/lists/LaThuileList.xlsx",
                        "data/snapshots/sites_fluxnet2015_clean.csv", "data/snapshots/years_fluxnet2015.csv"),
-    notes = paste0("AGU26 poster version of Figure 2, round 2 (16x12in); not a manuscript/SI figure. Snapshot: ",
+    notes = paste0("AGU26 poster version of Figure 2, round 3 (16x10in); not a manuscript/SI figure. Snapshot: ",
                     SNAP_FILE, " (the pin used by the paper's Figure 2). Value checks vs manuscript objects: areas=",
-                    val_area, ", lines=", val_line, ", inset=", val_hist, ". Marconi/La Thuile/FLUXNET2015 are ",
-                    "comparison data (Hard Rule 1). Supersedes fig02_poster_cumulative_siteyears_igbp.* (5 Nov). ",
-                    "See .legend.txt.")
+                    val_area, ", lines=", val_line, ", inset=", val_hist, ". Legend layout: ", LEGEND_LAYOUT,
+                    "; y limit ", Y_LIM, ". Marconi/La Thuile/FLUXNET2015 are comparison data (Hard Rule 1). ",
+                    "Supersedes fig02_poster_cumulative_siteyears_igbp_r2.* (round 2). See .legend.txt.")
   )
 
   msg("=== Poster mode: Figure 2 complete ===")

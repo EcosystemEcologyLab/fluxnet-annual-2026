@@ -4,6 +4,56 @@ A running record of Claude Code investigation reports, audits, and summaries for
 
 Convention: Claude Code prepends new entries at the top of this file (reverse chronological order — most recent first), then commits and pushes immediately. Prompts and back-and-forth are not logged here, only Claude Code's structured outputs (reports, audits, investigation summaries).
 
+## 2026-11-30 — SHUTTLE_MONITOR side project, done
+
+Prompt: `logs/prompts/2026-11-30_shuttle_monitor.md`. Report:
+`SHUTTLE_MONITOR/docs/report_back_2026-11-30.md`. Listings only; no data downloaded.
+
+**Paper pin, reported and not changed.** `FLUXNET_SNAPSHOT_MODE=development` and
+`FLUXNET_SNAPSHOT_FILE` empty, in `.env` and as resolved by `check_pipeline_config()`. The paper is
+not locked to `fluxnet_shuttle_snapshot_20260920T102211.csv` at the config level.
+
+**History** (`code/01_build_history.R`). The 29 listings in `data/snapshots/` and `check_only/`
+were read only: 17 same-day byte-identical files were merged, leaving 12 listings. The 19/20 May
+pair is byte-identical across midnight and was kept separate. Column sets are identical in every
+listing. The 12 April listing has no AmeriFlux rows, so its 393 events are flagged
+`hub_absent_in_pair`. A direct 2 April vs 14 April comparison shows no hidden AmeriFlux update.
+Excluding those events:
+
+| Hub | Added | Removed | Updated |
+|---|---|---|---|
+| AmeriFlux | 42 | 0 | 0 |
+| ICOS | 96 | 0 | 111 |
+| TERN | 43 | 1 (AU-GWW) | 9 |
+
+Update intervals, known only to within the listing gaps:
+- **ICOS:** 26 intervals, median 84.1 days (range 84.1–235.6).
+- **TERN:** 9 intervals, all 9.2 days.
+
+**Monitor** (`code/run_listing.R` via `code/run_listing.sh`, user LaunchAgent
+`org.ecosystemecologylab.shuttle-monitor`, Mondays 06:15). It uses `flux_listall()` with a private
+fresh cache, the hub-drop guard, a Shuttle-log error check, and version checks against `.env` and
+the last accepted version. Each run writes one OK/FAILED line to `logs/run_log.txt`, and writes
+`logs/LAST_RUN_FAILED` on failure.
+
+Tests:
+- **Offline failure path:** FAILED line and marker written, no listing; test files removed.
+- **Scheduled run** (`launchctl list` confirmed the job, then `launchctl kickstart`): exit 0,
+  784 sites (AmeriFlux 381, ICOS 352, TERN 51), 0 changes vs 24 November, listing written, no
+  failure marker, no credential values in the logs.
+
+**Monthly summary.** `code/summarise_month.R` was run for 2026-11 (no changes).
+
+**Committed:** only `SHUTTLE_MONITOR/` and two `.gitignore` lines (listings and logs are
+gitignored).
+
+**Unexpected:**
+- **AU-GWW:** today's Shuttle log shows the TERN plugin skipping it on a metadata validation error.
+- **`flux_listall()` cache:** it reuses any listing cached in the last day; the monitor avoids this
+  with its own cache directory.
+
+---
+
 ## 2026-11-30 — SHUTTLE_MONITOR side project, started
 
 Prompt: `logs/prompts/2026-11-30_shuttle_monitor.md`. New side project `SHUTTLE_MONITOR/`: a change

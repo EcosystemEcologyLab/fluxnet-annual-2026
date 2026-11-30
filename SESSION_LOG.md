@@ -4,6 +4,17 @@ A running record of Claude Code investigation reports, audits, and summaries for
 
 Convention: Claude Code prepends new entries at the top of this file (reverse chronological order — most recent first), then commits and pushes immediately. Prompts and back-and-forth are not logged here, only Claude Code's structured outputs (reports, audits, investigation summaries).
 
+## 2026-11-30 — AGU26 poster figures, round 2, started
+
+Prompt: `logs/prompts/2026-11-30_agu26_poster_figures_round2.md`. Building poster renders of paper
+Fig. 1a (map), Fig. 4a (NEP continuity), Fig. 6b (annual NEE uncertainty), a rebuilt Fig. 2 at
+~16×12 in, and a new four-panel Fig. 7, into `review/figures/poster_agu26/`, through the
+`FLUXNET_POSTER_MODE` pattern and `R/poster_format.R` from `77d537f`. Paper figures,
+`review/figures/draft_manuscript_v1/`, paper defaults, and every snapshot pin stay unchanged; the
+5 November poster files are kept and will be marked superseded in the round-2 report.
+
+---
+
 ## 2026-11-24 — Shuttle listing check, done
 
 Prompt: `logs/prompts/2026-11-24_shuttle_listing_check.md`. Script:

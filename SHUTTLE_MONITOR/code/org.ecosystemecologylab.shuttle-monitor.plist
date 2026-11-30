@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- SHUTTLE_MONITOR weekly listing: Mondays 06:15 local time.
+     Installed copy: ~/Library/LaunchAgents/org.ecosystemecologylab.shuttle-monitor.plist
+     This file is the reference copy kept in the repository. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>org.ecosystemecologylab.shuttle-monitor</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/sh</string>
+    <string>/Users/setanta/Research/R/fluxnet-annual-2026/SHUTTLE_MONITOR/code/run_listing.sh</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>/Users/setanta/Research/R/fluxnet-annual-2026</string>
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Weekday</key>
+    <integer>1</integer>
+    <key>Hour</key>
+    <integer>6</integer>
+    <key>Minute</key>
+    <integer>15</integer>
+  </dict>
+  <key>StandardOutPath</key>
+  <string>/Users/setanta/Research/R/fluxnet-annual-2026/SHUTTLE_MONITOR/logs/launchd_stdout.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/setanta/Research/R/fluxnet-annual-2026/SHUTTLE_MONITOR/logs/launchd_stderr.log</string>
+  <key>RunAtLoad</key>
+  <false/>
+</dict>
+</plist>

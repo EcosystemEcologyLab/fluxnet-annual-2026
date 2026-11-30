@@ -67,3 +67,7 @@ data/hive
 data/duckdb/fluxnet.duckdb
 data/duckdb/fluxnet.duckdb.wal
 *.tmp
+
+# SHUTTLE_MONITOR side project: weekly live listings and run logs stay local
+SHUTTLE_MONITOR/listings/
+SHUTTLE_MONITOR/logs/

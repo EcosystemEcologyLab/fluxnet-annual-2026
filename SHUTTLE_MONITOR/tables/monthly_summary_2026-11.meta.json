@@ -1,0 +1,9 @@
+{
+  "run_datetime_utc": "2026-11-30T18:19:22Z",
+  "pipeline_version": "e5ca0b9",
+  "input_sources": [
+    "SHUTTLE_MONITOR/logs/events_log.csv",
+    "SHUTTLE_MONITOR/logs/run_log.txt"
+  ],
+  "notes": "Changes detected by the weekly Shuttle monitor in 2026-11, by hub and change type. Monitor runs that month: 1 OK, 0 FAILED. No changes were recorded this month. A change is dated by the run that detected it; it happened at some time since the previous listing."
+}

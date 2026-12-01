@@ -4,6 +4,17 @@ A running record of Claude Code investigation reports, audits, and summaries for
 
 Convention: Claude Code prepends new entries at the top of this file (reverse chronological order — most recent first), then commits and pushes immediately. Prompts and back-and-forth are not logged here, only Claude Code's structured outputs (reports, audits, investigation summaries).
 
+## 2026-12-01 — SHUTTLE_MONITOR site and site-year growth, started
+
+Prompt: `logs/prompts/2026-12-01_shuttle_growth.md`. Adds to `SHUTTLE_MONITOR/` a table of sites and
+site-years per listing and hub (`tables/shuttle_growth.csv`) and a two-panel stacked-area figure
+(`figures/fig_shuttle_growth.{pdf,png}`), from the listings in `data/snapshots/`,
+`data/snapshots/check_only/` and `SHUTTLE_MONITOR/listings/` (read only). One listing per day (the
+last file that day); listings with a whole hub missing are left out. Listings only, no data
+downloads; nothing outside `SHUTTLE_MONITOR/` is changed apart from this log and the saved prompt.
+
+---
+
 ## 2026-11-30 — AGU26 poster figures, round 3, done
 
 Prompt: `logs/prompts/2026-11-30_agu26_poster_figures_round3.md`. Report:

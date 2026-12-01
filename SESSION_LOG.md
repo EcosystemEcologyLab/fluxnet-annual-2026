@@ -4,6 +4,52 @@ A running record of Claude Code investigation reports, audits, and summaries for
 
 Convention: Claude Code prepends new entries at the top of this file (reverse chronological order — most recent first), then commits and pushes immediately. Prompts and back-and-forth are not logged here, only Claude Code's structured outputs (reports, audits, investigation summaries).
 
+## 2026-12-01 — SHUTTLE_MONITOR townhall candidate A versions, done
+
+Prompt: `logs/prompts/2026-12-01_shuttle_townhall_A_versions.md`. Report:
+`SHUTTLE_MONITOR/docs/report_back_2026-12-01_A_versions.md`. Commit `1d09c81`. Listings only; no
+downloads.
+
+**Script.** `SHUTTLE_MONITOR/code/04_townhall_A_versions.R` writes three figures to
+`figures/townhall_candidates/`, plus `contact_sheet_A_versions.png`:
+
+| | Figure | Notes |
+|---|---|---|
+| A2 | `cand_A2_siteyears_by_hub` | 2 and 14 April labels merged; y axis to 6,800 (latest total 6,421) |
+| A3 | `cand_A3_siteyears_by_igbp` | Paper IGBP order and colours; each site in its latest-listed class |
+| A4 | `cand_A4_siteyears_by_country` | 8 countries plus grey "Other" |
+
+- **Merged label.** It reads "+355 sites, 2–14 April: 288 AmeriFlux, 43 TERN, 24 ICOS"
+  (2,768 site-years). 355 equals the change in sites listed from 28 March (317) to 14 April (672).
+  The example wording "as AmeriFlux and TERN joined" was not used, because both hubs are already in
+  the 28 March listing (52 and 9 sites).
+- **Countries, site-years at the latest listing:**
+
+| Country | Site-years |
+|---|---|
+| United States | 2,395 |
+| Canada | 418 |
+| Australia | 380 |
+| Germany | 355 |
+| Japan | 354 |
+| China | 301 |
+| Italy | 270 |
+| France | 222 |
+| Other (46 countries) | 1,726 |
+
+- **Country colours.** The dataviz skill's validated 8-slot palette, in stack order (worst
+  neighbouring-band CVD ΔE 11.8). Paul Tol's "muted" scheme failed the validator.
+- **Checks.** 28 programmatic checks pass, including that the stacked top in A2, A3 and A4 equals
+  A's total at all 12 listings.
+- **Fixed after viewing at full size:**
+  - in A3 and A4, a leader crossed the merged label's box (the label now has three lines);
+  - the label boxes were see-through (now opaque);
+  - the contact-sheet thumbnails were cropped.
+- **Scope.** Existing candidate files are byte-identical to before. Only `SHUTTLE_MONITOR/`
+  changed, besides this log and the saved prompt.
+
+---
+
 ## 2026-12-01 — SHUTTLE_MONITOR townhall candidate A versions, started
 
 Prompt: `logs/prompts/2026-12-01_shuttle_townhall_A_versions.md`. Three versions of townhall candidate

@@ -4,6 +4,18 @@ A running record of Claude Code investigation reports, audits, and summaries for
 
 Convention: Claude Code prepends new entries at the top of this file (reverse chronological order — most recent first), then commits and pushes immediately. Prompts and back-and-forth are not logged here, only Claude Code's structured outputs (reports, audits, investigation summaries).
 
+## 2026-12-01 — SHUTTLE_MONITOR townhall A2–A4 labels above the curve, started
+
+Prompt: `logs/prompts/2026-12-01_shuttle_townhall_A_labels.md`.
+- **Labels:** move the step labels in A2, A3 and A4 above the stacked area, with short upward
+  leaders, the same positions in all three, and the y limit raised only as far as needed.
+- **Wording:** the merged label says "2 to 14 April"; A4's "Other" becomes "Other countries".
+- **Rebuild in place:** A2–A4 and `contact_sheet_A_versions.png`. Nothing else changes.
+
+Listings only, no downloads.
+
+---
+
 ## 2026-12-01 — SHUTTLE_MONITOR townhall candidate A versions, done
 
 Prompt: `logs/prompts/2026-12-01_shuttle_townhall_A_versions.md`. Report:

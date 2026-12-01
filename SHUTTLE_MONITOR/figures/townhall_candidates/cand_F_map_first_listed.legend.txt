@@ -1,0 +1,8 @@
+The 784 sites in the latest FLUXNET Shuttle listing (30 November 2026), coloured by the first
+listing in which each appears: 28 March 2026, by 28 April 2026 (2, 14 or 28 April), or after 28
+April 2026; sites first listed after 28 April are drawn on top. Coordinates from the latest
+listing. Sites listed earlier but not in the latest listing (1: AU-GWW) are not shown. Equal Earth
+projection; country outlines from Natural Earth (1:110m, via rnaturalearth), Antarctica omitted.
+Listings: the 12 used by 02_growth.R (one per calendar day, the last file that day), 28 March 2026
+to 30 November 2026; the 12 April 2026 listing (no AmeriFlux rows) is omitted, so 2 April is
+compared directly with 14 April. Site-years per site = last_year - first_year + 1.

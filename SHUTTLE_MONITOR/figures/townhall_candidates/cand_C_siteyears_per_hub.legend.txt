@@ -1,0 +1,9 @@
+Site-years listed on the FLUXNET Shuttle, one panel per hub (data_hub field; each panel has its own
+y axis), 28 March 2026 to 30 November 2026. Steps hold each listing's value until the next; dots
+mark listings; the panel title gives the hub's totals at the first and latest listing (first →
+latest). In each panel, labels name what arrived at that hub's largest steps in site-years (up to
+3): a part is named if it involves at least 10 sites (otherwise the step's largest part(s));
+'extended' means last_year increased. Counts: SHUTTLE_MONITOR/tables/townhall_step_components.csv.
+Listings: the 12 used by 02_growth.R (one per calendar day, the last file that day), 28 March 2026
+to 30 November 2026; the 12 April 2026 listing (no AmeriFlux rows) is omitted, so 2 April is
+compared directly with 14 April. Site-years per site = last_year - first_year + 1.

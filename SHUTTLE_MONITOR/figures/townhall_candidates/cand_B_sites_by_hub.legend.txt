@@ -1,0 +1,10 @@
+Sites listed on the FLUXNET Shuttle, stacked by hub (AmeriFlux, ICOS, TERN; data_hub field), 28
+March 2026 to 30 November 2026. Each listing's value holds until the next listing (steps); dots
+mark the listings; bold numbers are the totals at the first and latest listing. Labels name what
+arrived at the 6 largest steps in sites: a part of a step is named if it involves at least 10 sites
+(otherwise the step's largest part(s)); 'extended' means last_year increased. The counts behind
+every label are in SHUTTLE_MONITOR/tables/townhall_step_components.csv. Only sites added or removed
+change the site count, so only those are named. Listings: the 12 used by 02_growth.R (one per
+calendar day, the last file that day), 28 March 2026 to 30 November 2026; the 12 April 2026 listing
+(no AmeriFlux rows) is omitted, so 2 April is compared directly with 14 April. Site-years per site
+= last_year - first_year + 1.

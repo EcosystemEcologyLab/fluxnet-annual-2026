@@ -63,6 +63,9 @@ listings. That is a listing-level gap, not a site-level change.
 | `code/02_growth.R` | Sites and site-years per listing and hub, table and figure | yes |
 | `tables/shuttle_growth.csv` | One row per listing (one per day, last file) and hub: sites, site-years | yes |
 | `figures/fig_shuttle_growth.{pdf,png}` | Stacked step areas of sites and site-years by hub, with `.legend.txt` and `.meta.json` | yes |
+| `code/03_townhall_candidates.R` | Townhall candidate figures A–F and contact sheet | yes |
+| `figures/townhall_candidates/` | Candidates A–F (`.pdf`, `.png`, `.legend.txt`, `.meta.json`) and `contact_sheet.png` | yes |
+| `tables/townhall_step_components.csv` | Per step, hub and component (added, removed, extended, first-year change): the counts behind the candidates' labels | yes |
 | `tables/shuttle_events.csv` | History: one row per site and change | yes |
 | `tables/shuttle_listing_summary.csv` | History: one row per listing (sites by hub, changes since previous) | yes |
 | `tables/shuttle_update_intervals.csv` | History: per hub, sites updated and intervals between updates | yes |
@@ -156,6 +159,7 @@ Rscript SHUTTLE_MONITOR/code/01_build_history.R       # rebuild the history tabl
 sh SHUTTLE_MONITOR/code/run_listing.sh                # one live listing, same as the scheduled job
 Rscript SHUTTLE_MONITOR/code/summarise_month.R 2026-12
 Rscript SHUTTLE_MONITOR/code/02_growth.R             # growth table and figure
+Rscript SHUTTLE_MONITOR/code/03_townhall_candidates.R # townhall candidates (needs tables/shuttle_growth.csv)
 ```
 
 ## Where it came from

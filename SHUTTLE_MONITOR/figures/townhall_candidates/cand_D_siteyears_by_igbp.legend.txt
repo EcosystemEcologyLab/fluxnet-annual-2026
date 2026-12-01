@@ -1,0 +1,13 @@
+Site-years listed on the FLUXNET Shuttle by IGBP class, as of 30 November 2026. Each bar has three
+segments: site-years listed on 28 March 2026 (light), added by 28 April 2026 (mid), and added after
+28 April 2026 (dark). Each site is counted in one IGBP class throughout, and each segment is the
+change in that group's site-years between listings, so a site that gained years after 28 April
+contributes to the dark segment as well. Numbers give the total at the latest listing. Site-years
+of sites listed on 28 April but absent from the latest listing are not part of the dark segment;
+where a bar has any, they are drawn as a dashed white box at the bar's end (bar minus box = latest
+total) and named in its number. Classes in the paper's IGBP order; the square beside each class is
+its paper colour (PAPER_IGBP_COLOURS, R/plot_constants.R). A site's class is its igbp value in the
+latest listing in which it appears (7 sites change class between listings). Listings: the 12 used
+by 02_growth.R (one per calendar day, the last file that day), 28 March 2026 to 30 November 2026;
+the 12 April 2026 listing (no AmeriFlux rows) is omitted, so 2 April is compared directly with 14
+April. Site-years per site = last_year - first_year + 1.

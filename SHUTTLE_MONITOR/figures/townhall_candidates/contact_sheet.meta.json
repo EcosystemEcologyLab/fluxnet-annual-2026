@@ -1,0 +1,14 @@
+{
+  "run_datetime_utc": "2026-12-01T20:35:18Z",
+  "pipeline_version": "37b21f0",
+  "input_sources": [
+    "SHUTTLE_MONITOR/figures/townhall_candidates/cand_A_siteyears_by_hub.png",
+    "SHUTTLE_MONITOR/figures/townhall_candidates/cand_B_sites_by_hub.png",
+    "SHUTTLE_MONITOR/figures/townhall_candidates/cand_C_siteyears_per_hub.png",
+    "SHUTTLE_MONITOR/figures/townhall_candidates/cand_D_siteyears_by_igbp.png",
+    "SHUTTLE_MONITOR/figures/townhall_candidates/cand_E_siteyears_by_continent.png",
+    "SHUTTLE_MONITOR/figures/townhall_candidates/cand_F_map_first_listed.png",
+    "SHUTTLE_MONITOR/code/03_townhall_candidates.R"
+  ],
+  "notes": "Contact sheet of townhall candidates A-F (thumbnails of the PNGs)."
+}

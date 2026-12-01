@@ -4,6 +4,49 @@ A running record of Claude Code investigation reports, audits, and summaries for
 
 Convention: Claude Code prepends new entries at the top of this file (reverse chronological order — most recent first), then commits and pushes immediately. Prompts and back-and-forth are not logged here, only Claude Code's structured outputs (reports, audits, investigation summaries).
 
+## 2026-12-01 — SHUTTLE_MONITOR townhall candidate figures, done
+
+Prompt: `logs/prompts/2026-12-01_shuttle_townhall_candidates.md`. Report:
+`SHUTTLE_MONITOR/docs/report_back_2026-12-01_townhall_candidates.md`. The suffix is because
+`report_back_2026-12-01.md` already held the growth report. Commit `e3da39b`. Listings only; no
+downloads.
+
+**Script.** `SHUTTLE_MONITOR/code/03_townhall_candidates.R` writes six 10 × 5.6 in candidates to
+`SHUTTLE_MONITOR/figures/townhall_candidates/`, plus `contact_sheet.png`. It uses the 12 listings
+from `02_growth.R`; 2 April is compared directly with 14 April.
+
+| | Candidate | Shows |
+|---|---|---|
+| A | site-years by hub | 2,661 → 6,421, with 6 step labels |
+| B | sites by hub | 317 → 784, with 6 step labels |
+| C | per-hub panels | 3 labels per hub at most; first → latest totals in the panel titles |
+| D | IGBP bars | 3 grey segments; paper IGBP order and colours, read from `R/plot_constants.R`, since `CLAUDE.md` has none |
+| E | continent bars | country from the `site_id` prefix; `UK` → GB assigned by hand |
+| F | map | 317 / 398 / 69 sites first listed 28 Mar / by 28 Apr / after 28 Apr |
+
+- **Labels.** They are built from `tables/townhall_step_components.csv`: added, removed,
+  extended (`last_year` up) and first-year changes per step and hub.
+  - A part is named if it has at least 10 sites.
+  - Examples: "+287 AmeriFlux sites / +43 TERN sites" (14 Apr), "42 ICOS sites extended to 2025"
+    (1 Sep), "56 ICOS sites extended to 2025 or 2026" (24 Nov).
+- **Negative segment.** AU-GWW was removed on 24 Nov (−13 site-years). Oceania's after-April
+  segment nets −13, and EBF's nets +20. Both bars draw the loss as a dashed box and say so in
+  their number.
+- **Checks.** 32 programmatic checks pass: the parts sum to the hub totals, counts agree with
+  `compare_listings()`, totals match `shuttle_growth.csv`, segment sums match the 28 Mar, 28 Apr
+  and latest totals, and the drawn labels match. Each PNG was viewed at full size.
+- **Fixed after viewing:**
+  - label overlaps in A and B;
+  - clipped end totals in C (moved into the panel titles);
+  - a dropped ENF number and a clipped tick in D (axis widened, and an anchor check added).
+- **Unexpected:**
+  - 7 sites change IGBP class between listings;
+  - 24 sites change coordinates;
+  - DE-RuW's first year changed twice.
+- **Scope.** Only `SHUTTLE_MONITOR/` changed, besides this log and the saved prompt.
+
+---
+
 ## 2026-12-01 — SHUTTLE_MONITOR townhall candidate figures, started
 
 Prompt: `logs/prompts/2026-12-01_shuttle_townhall_candidates.md`. Six candidate figures (A–F) and a

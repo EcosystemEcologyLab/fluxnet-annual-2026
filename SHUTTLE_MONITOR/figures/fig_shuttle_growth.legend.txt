@@ -1,0 +1,10 @@
+Sites and site-years listed on the FLUXNET Shuttle, by hub, 28 March 2026 to 30 November 2026. (a)
+Number of sites listed. (b) Number of site-years listed, where a site's site-years are last_year -
+first_year + 1 as given in the listing. Areas are stacked by hub (AmeriFlux, ICOS, TERN; data_hub
+field) and drawn as steps: each listing's value holds until the next listing. Dots mark the 12
+listings used (one per calendar day, the last file that day); numbers give the totals at the first
+and latest listing. Listings in which a whole hub had no rows are omitted (12 April 2026, AmeriFlux
+missing). The listing dates are irregular, so a change can have happened at any time between two
+dots. Source: fluxnet_shuttle_snapshot_*.csv listings in data/snapshots/,
+data/snapshots/check_only/ and SHUTTLE_MONITOR/listings/; table:
+SHUTTLE_MONITOR/tables/shuttle_growth.csv.

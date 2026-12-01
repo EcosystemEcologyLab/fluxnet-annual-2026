@@ -60,6 +60,9 @@ listings. That is a listing-level gap, not a site-level change.
 | `code/run_listing.sh` | Wrapper launchd calls; writes a failure marker even if R cannot start | yes |
 | `code/org.ecosystemecologylab.shuttle-monitor.plist` | Reference copy of the LaunchAgent | yes |
 | `code/summarise_month.R` | Monthly summary | yes |
+| `code/02_growth.R` | Sites and site-years per listing and hub, table and figure | yes |
+| `tables/shuttle_growth.csv` | One row per listing (one per day, last file) and hub: sites, site-years | yes |
+| `figures/fig_shuttle_growth.{pdf,png}` | Stacked step areas of sites and site-years by hub, with `.legend.txt` and `.meta.json` | yes |
 | `tables/shuttle_events.csv` | History: one row per site and change | yes |
 | `tables/shuttle_listing_summary.csv` | History: one row per listing (sites by hub, changes since previous) | yes |
 | `tables/shuttle_update_intervals.csv` | History: per hub, sites updated and intervals between updates | yes |
@@ -152,6 +155,7 @@ switched off at 06:15. The run log shows any gaps.
 Rscript SHUTTLE_MONITOR/code/01_build_history.R       # rebuild the history tables
 sh SHUTTLE_MONITOR/code/run_listing.sh                # one live listing, same as the scheduled job
 Rscript SHUTTLE_MONITOR/code/summarise_month.R 2026-12
+Rscript SHUTTLE_MONITOR/code/02_growth.R             # growth table and figure
 ```
 
 ## Where it came from

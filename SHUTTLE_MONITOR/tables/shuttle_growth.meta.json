@@ -1,0 +1,19 @@
+{
+  "run_datetime_utc": "2026-12-01T20:07:13Z",
+  "pipeline_version": "e1a73f1",
+  "input_sources": [
+    "data/snapshots/fluxnet_shuttle_snapshot_20260328T191413.csv",
+    "data/snapshots/fluxnet_shuttle_snapshot_20260402T231017.csv",
+    "data/snapshots/fluxnet_shuttle_snapshot_20260414T154430.csv",
+    "data/snapshots/fluxnet_shuttle_snapshot_20260428T231049.csv",
+    "data/snapshots/fluxnet_shuttle_snapshot_20260519T235757.csv",
+    "data/snapshots/fluxnet_shuttle_snapshot_20260520T000609.csv",
+    "data/snapshots/fluxnet_shuttle_snapshot_20260601T224043.csv",
+    "data/snapshots/fluxnet_shuttle_snapshot_20260624T095651.csv",
+    "data/snapshots/fluxnet_shuttle_snapshot_20260901T094522.csv",
+    "data/snapshots/fluxnet_shuttle_snapshot_20260920T102211.csv",
+    "data/snapshots/check_only/fluxnet_shuttle_snapshot_20261124T125845.csv",
+    "SHUTTLE_MONITOR/listings/fluxnet_shuttle_snapshot_20261130T111830.csv"
+  ],
+  "notes": "One listing per calendar day (the last file that day). site-years = last_year - first_year + 1, summed per data_hub. Listings omitted because a whole hub had no rows: data/snapshots/fluxnet_shuttle_snapshot_20260412T024606.csv (AmeriFlux missing). Same-day files not used (an earlier file the same day): data/snapshots/fluxnet_shuttle_snapshot_20260328T153608.csv; data/snapshots/fluxnet_shuttle_snapshot_20260402T230904.csv; data/snapshots/fluxnet_shuttle_snapshot_20260414T143139.csv; data/snapshots/fluxnet_shuttle_snapshot_20260414T145034.csv; data/snapshots/fluxnet_shuttle_snapshot_20260414T145338.csv; data/snapshots/fluxnet_shuttle_snapshot_20260414T145510.csv; data/snapshots/fluxnet_shuttle_snapshot_20260414T145717.csv; data/snapshots/fluxnet_shuttle_snapshot_20260414T150017.csv; data/snapshots/fluxnet_shuttle_snapshot_20260414T150728.csv; data/snapshots/fluxnet_shuttle_snapshot_20260414T151025.csv; data/snapshots/fluxnet_shuttle_snapshot_20260414T151206.csv; data/snapshots/fluxnet_shuttle_snapshot_20260414T151342.csv; data/snapshots/fluxnet_shuttle_snapshot_20260414T151604.csv; data/snapshots/fluxnet_shuttle_snapshot_20260414T151725.csv; data/snapshots/fluxnet_shuttle_snapshot_20260414T151918.csv; data/snapshots/fluxnet_shuttle_snapshot_20260414T153635.csv; data/snapshots/fluxnet_shuttle_snapshot_20260414T153648.csv."
+}

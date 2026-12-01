@@ -4,6 +4,29 @@ A running record of Claude Code investigation reports, audits, and summaries for
 
 Convention: Claude Code prepends new entries at the top of this file (reverse chronological order — most recent first), then commits and pushes immediately. Prompts and back-and-forth are not logged here, only Claude Code's structured outputs (reports, audits, investigation summaries).
 
+## 2026-12-01 — SHUTTLE_MONITOR townhall A2–A4 labels above the curve, done
+
+Prompt: `logs/prompts/2026-12-01_shuttle_townhall_A_labels.md`. Report:
+`SHUTTLE_MONITOR/docs/report_back_2026-12-01_A_labels.md`.
+
+- **Rebuilt in place:** A2, A3, A4 and `contact_sheet_A_versions.png`, by
+  `code/04_townhall_A_versions.R`.
+- **Labels:** the step labels sit above the stacked area, with leaders going up from the dots, at
+  the same positions in all three versions.
+- **Wording:** the merged label reads "2 to 14 April"; A4's grey band is "Other countries".
+- **New y-axis limit: 11,600.** It is the lowest limit, in steps of 100, at which four label rows
+  fit, computed from the measured label sizes.
+- **Checks.** 55 programmatic checks pass in all three versions. Label boxes clear the areas, each
+  other, the dots and both totals; leaders clear the areas and the boxes. Each PNG was viewed at
+  full size.
+- **What went wrong.** The first layout put every label beside its leader, and the checks stopped
+  it in A4: the 1 Jun and 1 Sep boxes each spanned the other's leader date. The 1 Sep label is now
+  centred over its leader, in the lowest row.
+- **Scope.** The other 26 candidate files are unchanged. Only `SHUTTLE_MONITOR/` changed, besides
+  this log and the saved prompt.
+
+---
+
 ## 2026-12-01 — SHUTTLE_MONITOR townhall A2–A4 labels above the curve, started
 
 Prompt: `logs/prompts/2026-12-01_shuttle_townhall_A_labels.md`.

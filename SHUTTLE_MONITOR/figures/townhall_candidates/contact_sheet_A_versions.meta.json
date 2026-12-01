@@ -1,0 +1,11 @@
+{
+  "run_datetime_utc": "2026-12-01T20:46:53Z",
+  "pipeline_version": "2db417c",
+  "input_sources": [
+    "SHUTTLE_MONITOR/figures/townhall_candidates/cand_A2_siteyears_by_hub.png",
+    "SHUTTLE_MONITOR/figures/townhall_candidates/cand_A3_siteyears_by_igbp.png",
+    "SHUTTLE_MONITOR/figures/townhall_candidates/cand_A4_siteyears_by_country.png",
+    "SHUTTLE_MONITOR/code/04_townhall_A_versions.R"
+  ],
+  "notes": "Contact sheet of candidate A versions A2-A4."
+}

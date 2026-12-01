@@ -1,0 +1,23 @@
+{
+  "run_datetime_utc": "2026-12-01T20:46:52Z",
+  "pipeline_version": "2db417c",
+  "input_sources": [
+    "data/snapshots/fluxnet_shuttle_snapshot_20260328T191413.csv",
+    "data/snapshots/fluxnet_shuttle_snapshot_20260402T231017.csv",
+    "data/snapshots/fluxnet_shuttle_snapshot_20260414T154430.csv",
+    "data/snapshots/fluxnet_shuttle_snapshot_20260428T231049.csv",
+    "data/snapshots/fluxnet_shuttle_snapshot_20260519T235757.csv",
+    "data/snapshots/fluxnet_shuttle_snapshot_20260520T000609.csv",
+    "data/snapshots/fluxnet_shuttle_snapshot_20260601T224043.csv",
+    "data/snapshots/fluxnet_shuttle_snapshot_20260624T095651.csv",
+    "data/snapshots/fluxnet_shuttle_snapshot_20260901T094522.csv",
+    "data/snapshots/fluxnet_shuttle_snapshot_20260920T102211.csv",
+    "data/snapshots/check_only/fluxnet_shuttle_snapshot_20261124T125845.csv",
+    "SHUTTLE_MONITOR/listings/fluxnet_shuttle_snapshot_20261130T111830.csv",
+    "SHUTTLE_MONITOR/tables/shuttle_growth.csv",
+    "SHUTTLE_MONITOR/tables/townhall_step_components.csv",
+    "R/plot_constants.R",
+    "SHUTTLE_MONITOR/code/04_townhall_A_versions.R"
+  ],
+  "notes": "Candidate A3. IGBP order and colours parsed from R/plot_constants.R. Site class = igbp in the latest listing that includes the site."
+}

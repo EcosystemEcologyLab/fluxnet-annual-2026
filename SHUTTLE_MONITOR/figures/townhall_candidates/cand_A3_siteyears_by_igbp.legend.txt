@@ -1,0 +1,11 @@
+Site-years listed on the FLUXNET Shuttle, stacked by IGBP class, 28 March 2026 to 30 November 2026.
+Classes in the paper's IGBP order (ENF at the bottom) and colours (PAPER_IGBP_ORDER,
+PAPER_IGBP_COLOURS, R/plot_constants.R); the legend lists the bands top to bottom. Each site is
+counted in its IGBP class in the latest listing in which it appears, at every date. Dots mark the
+12 listings used (one per calendar day, the last file that day; the 12 April 2026 listing, which
+has no AmeriFlux rows, is omitted, so 2 April is compared directly with 14 April); each listing's
+value holds until the next (steps). Bold numbers are the totals at the first and latest listing. A
+site's site-years are last_year - first_year + 1. Labels name what arrived at the largest steps
+(counts in SHUTTLE_MONITOR/tables/townhall_step_components.csv): the 2 and 14 April steps share one
+label giving all sites added across both (355), by hub; at the other steps a part is named if it
+involves at least 10 sites, and 'extended' means last_year increased.

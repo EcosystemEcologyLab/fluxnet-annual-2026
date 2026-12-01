@@ -1,6 +1,6 @@
 {
-  "run_datetime_utc": "2026-12-01T20:46:53Z",
-  "pipeline_version": "2db417c",
+  "run_datetime_utc": "2026-12-01T21:00:01Z",
+  "pipeline_version": "d63c645",
   "input_sources": [
     "SHUTTLE_MONITOR/figures/townhall_candidates/cand_A2_siteyears_by_hub.png",
     "SHUTTLE_MONITOR/figures/townhall_candidates/cand_A3_siteyears_by_igbp.png",

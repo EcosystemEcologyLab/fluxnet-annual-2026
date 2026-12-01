@@ -1,12 +1,13 @@
 Site-years listed on the FLUXNET Shuttle, stacked by country, 28 March 2026 to 30 November 2026.
 The 8 countries with the most site-years in the latest listing (United States 2,395, Canada 418,
 Australia 380, Germany 355, Japan 354, China 301, Italy 270, France 222) each have a band, largest
-at the bottom; all 46 other countries are combined in the grey band at the top (1,726 site-years at
-the latest listing). Country from the ISO 3166-1 alpha-2 code in the site_id prefix ('UK' read as
-GB, United Kingdom). Dots mark the 12 listings used (one per calendar day, the last file that day;
-the 12 April 2026 listing, which has no AmeriFlux rows, is omitted, so 2 April is compared directly
-with 14 April); each listing's value holds until the next (steps). Bold numbers are the totals at
-the first and latest listing. A site's site-years are last_year - first_year + 1. Labels name what
-arrived at the largest steps (counts in SHUTTLE_MONITOR/tables/townhall_step_components.csv): the 2
-and 14 April steps share one label giving all sites added across both (355), by hub; at the other
-steps a part is named if it involves at least 10 sites, and 'extended' means last_year increased.
+at the bottom; all 46 other countries are combined in the grey band 'Other countries' at the top
+(1,726 site-years at the latest listing). Country from the ISO 3166-1 alpha-2 code in the site_id
+prefix ('UK' read as GB, United Kingdom). Dots mark the 12 listings used (one per calendar day, the
+last file that day; the 12 April 2026 listing, which has no AmeriFlux rows, is omitted, so 2 April
+is compared directly with 14 April); each listing's value holds until the next (steps). Bold
+numbers are the totals at the first and latest listing. A site's site-years are last_year -
+first_year + 1. Labels name what arrived at the largest steps (counts in
+SHUTTLE_MONITOR/tables/townhall_step_components.csv): the 2 and 14 April steps share one label
+giving all sites added across both (355), by hub; at the other steps a part is named if it involves
+at least 10 sites, and 'extended' means last_year increased.

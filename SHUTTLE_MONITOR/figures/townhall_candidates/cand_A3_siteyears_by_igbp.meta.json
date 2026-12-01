@@ -1,6 +1,6 @@
 {
-  "run_datetime_utc": "2026-12-01T20:46:52Z",
-  "pipeline_version": "2db417c",
+  "run_datetime_utc": "2026-12-01T21:00:00Z",
+  "pipeline_version": "d63c645",
   "input_sources": [
     "data/snapshots/fluxnet_shuttle_snapshot_20260328T191413.csv",
     "data/snapshots/fluxnet_shuttle_snapshot_20260402T231017.csv",
@@ -19,5 +19,5 @@
     "R/plot_constants.R",
     "SHUTTLE_MONITOR/code/04_townhall_A_versions.R"
   ],
-  "notes": "Candidate A3. IGBP order and colours parsed from R/plot_constants.R. Site class = igbp in the latest listing that includes the site."
+  "notes": "Candidate A3. IGBP order and colours parsed from R/plot_constants.R. Site class = igbp in the latest listing that includes the site. Step labels sit above the stacked area, joined to their dots by vertical leaders; label rows and the y-axis limit (11,600) are computed from the measured label sizes."
 }

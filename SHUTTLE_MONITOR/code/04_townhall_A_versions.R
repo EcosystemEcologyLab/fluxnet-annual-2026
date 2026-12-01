@@ -137,12 +137,7 @@ merged_added <- merged_parts |> dplyr::filter(component == "added") |>
 record_check("merged_steps_have_no_removals", !any(merged_parts$component == "removed"))
 N_MERGED <- sum(merged_added$n)
 hub_parts <- sprintf("%s %s", fmt_n(merged_added$n), merged_added$data_hub)
-## Three lines (break after the second hub) so the box stays narrow enough for the
-## leaders of later steps to pass to its right.
-merged_text <- sprintf("+%s sites, 2\u201314 April:\n%s", fmt_n(N_MERGED),
-                       paste(c(paste(utils::head(hub_parts, 2), collapse = ", "),
-                               if (length(hub_parts) > 2) paste(hub_parts[-(1:2)], collapse = ", ")),
-                             collapse = ",\n"))
+merged_text <- sprintf("+%s sites, 2 to 14 April:\n%s", fmt_n(N_MERGED), paste(hub_parts, collapse = ", "))
 
 labels <- dplyr::bind_rows(
   tibble::tibble(step_date = D_APR14, text = merged_text),
@@ -156,19 +151,24 @@ record_check("merged_count_equals_site_count_change",
              N_MERGED == sum(growth$n_sites[growth$listing_date == D_APR14]) -
                sum(growth$n_sites[growth$listing_date == as.Date("2026-03-28")]))
 
-## Label placement (positions only, set by eye). Labels sit in white boxes inside
-## the stacked area, below their dots, so the y axis can stop just above the
-## latest total. "r" = box to the right of the leader, "l" = to the left.
-Y_TOP <- 6800
-PLACE <- tibble::tribble(
-  ~step_date,             ~y_lab, ~side,
-  as.Date("2026-04-14"),   3480,  "r",
-  as.Date("2026-04-28"),   4680,  "r",
-  as.Date("2026-06-01"),   5420,  "r",
-  as.Date("2026-09-01"),   2250,  "l",
-  as.Date("2026-11-24"),   1050,  "l")
-labels <- dplyr::left_join(labels, PLACE, by = "step_date")
-stopifnot(!anyNA(labels$y_lab))
+## Label placement. Labels sit above the stacked area, as in candidate A, each
+## joined to its dot by a vertical leader going up. Rows are fixed here (bottom
+## row 1); their heights, and the y-axis limit, are computed further down from
+## the measured label sizes. "r" = box to the right of the leader, "l" = to the left.
+## "c" = box centred on the leader, which runs into the box from below. Row order
+## follows from the leaders: a leader may only pass rows whose boxes do not span its
+## date. In the narrowest panel (A4) the 1 June box (right) reaches past 1 September
+## and a left-hand 1 September box would reach back past 1 June, so 1 September is
+## centred and sits lowest.
+ROWS <- tibble::tribble(
+  ~step_date,             ~side, ~row,
+  as.Date("2026-09-01"),  "c",   1,
+  as.Date("2026-06-01"),  "r",   2,
+  as.Date("2026-04-28"),  "r",   3,
+  as.Date("2026-11-24"),  "l",   3,
+  as.Date("2026-04-14"),  "r",   4)
+labels <- dplyr::left_join(labels, ROWS, by = "step_date")
+stopifnot(!anyNA(labels$row))
 
 ## ---- Shared plot builder ------------------------------------------------------------
 step_frame <- function(d, levels) {      # d: listing_date, group, value
@@ -184,15 +184,18 @@ step_frame <- function(d, levels) {      # d: listing_date, group, value
       start = rep(c(TRUE, FALSE), dplyr::n())[-(2 * dplyr::n())])
 }
 X_LIM <- c(as.Date("2026-02-20"), as.Date("2026-12-31"))
+X_OFF <- 2       # days between a leader and its label anchor
 
-build_a <- function(d, levels, colours, legend = c("bottom", "right"), legend_reverse = FALSE, fill_labels = NULL) {
+build_a <- function(d, levels, colours, legend = c("bottom", "right"), legend_reverse = FALSE, fill_labels = NULL,
+                    lab_pos, y_top) {
   legend <- match.arg(legend)
   st <- step_frame(d, levels)
   totals <- d |> dplyr::group_by(listing_date) |> dplyr::summarise(total = sum(value), .groups = "drop")
   ends <- totals |> dplyr::filter(listing_date %in% range(listing_date)) |>
     dplyr::mutate(first = listing_date == min(listing_date), hj = ifelse(first, 1, 0),
                   x = listing_date + ifelse(first, -3, 3), label = fmt_n(total))
-  lab <- labels |> dplyr::mutate(x_txt = step_date + ifelse(side == "r", 2, -2), hj = ifelse(side == "r", 0, 1))
+  lab <- lab_pos |> dplyr::mutate(x_txt = step_date + dplyr::case_when(side == "r" ~ X_OFF, side == "l" ~ -X_OFF, TRUE ~ 0),
+                                  hj = dplyr::case_when(side == "r" ~ 0, side == "l" ~ 1, TRUE ~ 0.5))
   p <- ggplot() +
     geom_ribbon(data = st, aes(x, ymin = ymin, ymax = ymax, fill = group),
                 colour = "white", linewidth = 0.35, outline.type = "upper") +
@@ -207,7 +210,7 @@ build_a <- function(d, levels, colours, legend = c("bottom", "right"), legend_re
     scale_fill_manual(values = colours, breaks = if (legend_reverse) rev(levels) else levels, name = NULL,
                       labels = if (is.null(fill_labels)) ggplot2::waiver() else fill_labels[if (legend_reverse) rev(levels) else levels]) +
     scale_x_date(limits = X_LIM, date_breaks = "2 months", date_labels = "%b", expand = expansion(0)) +
-    scale_y_continuous(labels = fmt_n, limits = c(0, Y_TOP), breaks = seq(0, 6000, 2000), expand = expansion(0)) +
+    scale_y_continuous(labels = fmt_n, limits = c(0, y_top), breaks = seq(0, 6000, 2000), expand = expansion(0)) +
     labs(x = NULL, y = "Site-years listed") +
     theme_townhall() +
     theme(plot.margin = margin(10, 14, 6, 8))
@@ -237,7 +240,11 @@ check_version <- function(V, nm) {
   record_check(paste0(nm, "_labels_drawn"), setequal(b$data[[3]]$label, labels$text) && nrow(b$data[[3]]) == nrow(labels))
   record_check(paste0(nm, "_end_totals_drawn"), setequal(b$data[[5]]$label, fmt_n(A_TOTALS$total[c(1, nrow(A_TOTALS))])))
   record_check(paste0(nm, "_latest_total_under_y_top"), max(A_TOTALS$total) < Y_TOP)
-  record_check(paste0(nm, "_labels_below_their_dots"), all(labels$y_lab < labels$y_dot))
+  record_check(paste0(nm, "_labels_above_their_dots"), all(LAB$y_lab > LAB$y_dot))
+  record_check(paste0(nm, "_labels_drawn_at_layout_positions"), {
+    d3 <- b$data[[3]] |> dplyr::arrange(x); l3 <- LAB |> dplyr::mutate(x = as.numeric(step_date) + dplyr::case_when(side == "r" ~ X_OFF, side == "l" ~ -X_OFF, TRUE ~ 0)) |> dplyr::arrange(x)
+    isTRUE(all.equal(as.numeric(d3$x), l3$x)) && isTRUE(all.equal(as.numeric(d3$y), l3$y_lab))
+  })
 }
 
 save_fig <- function(p, base, inputs, legend_text, notes) {
@@ -261,41 +268,17 @@ common <- paste0(
   "across both (", fmt_n(N_MERGED), "), by hub; at the other steps a part is named if it involves at least 10 sites, and ",
   "'extended' means last_year increased. ")
 
-## ---- A2: by hub ---------------------------------------------------------------------
-A2 <- build_a(tot_hub |> dplyr::rename(group = data_hub), HUBS, HUB_COLOURS, "bottom")
-check_version(A2, "A2")
-record_check("A2_hub_bands_equal_shuttle_growth", {
-  s <- A2$st |> dplyr::filter(start) |> dplyr::mutate(v = ymax - ymin)
-  g <- growth |> dplyr::transmute(x = listing_date, group = data_hub, n_site_years)
-  m <- dplyr::inner_join(s, g, by = c("x", "group")); nrow(m) == nrow(g) && all(m$v == m$n_site_years)
-})
-save_fig(A2$p, "cand_A2_siteyears_by_hub", c(FILES, GROWTH, COMP),
-  paste0("Site-years listed on the FLUXNET Shuttle, stacked by hub (AmeriFlux, ICOS, TERN; data_hub field), ",
-         day_text(min(DATES)), " to ", day_text(LATEST), ". ", common),
-  notes = "Candidate A2: A with the 2 and 14 April labels merged and the y axis stopping at 6,800. Label positions set by hand; texts and counts computed.")
-
-## ---- A3: by IGBP class ----------------------------------------------------------------
+## ---- Data for A3 (IGBP) and A4 (country) ------------------------------------------
 latest_class <- long_sites |> dplyr::group_by(site_id) |> dplyr::filter(k == max(k)) |> dplyr::ungroup() |>
   dplyr::select(site_id, class = igbp)
 stopifnot(all(latest_class$class %in% IGBP_ORDER))
 tot_igbp <- long_sites |> dplyr::left_join(latest_class, by = "site_id") |>
   dplyr::count(listing_date, group = class, wt = sy, name = "value")
 igbp_levels <- IGBP_ORDER[IGBP_ORDER %in% tot_igbp$group]
-## Bands stack in paper order from the bottom (ENF lowest); the legend lists them
-## top to bottom in the same order as the bands.
-A3 <- build_a(tot_igbp, igbp_levels, IGBP_COLOURS, "right", legend_reverse = TRUE)
-check_version(A3, "A3")
 own_igbp <- long_sites |> dplyr::count(listing_date, igbp, wt = sy, name = "sy_own")
 igbp_diff <- dplyr::full_join(own_igbp, tot_igbp, by = c("listing_date", "igbp" = "group")) |>
   dplyr::mutate(dplyr::across(c(sy_own, value), ~ tidyr::replace_na(.x, 0L))) |> dplyr::filter(sy_own != value)
-save_fig(A3$p, "cand_A3_siteyears_by_igbp", c(FILES, GROWTH, COMP, "R/plot_constants.R"),
-  paste0("Site-years listed on the FLUXNET Shuttle, stacked by IGBP class, ", day_text(min(DATES)), " to ",
-         day_text(LATEST), ". Classes in the paper's IGBP order (ENF at the bottom) and colours (PAPER_IGBP_ORDER, ",
-         "PAPER_IGBP_COLOURS, R/plot_constants.R); the legend lists the bands top to bottom. Each site is counted in its ",
-         "IGBP class in the latest listing in which it appears, at every date. ", common),
-  notes = "Candidate A3. IGBP order and colours parsed from R/plot_constants.R. Site class = igbp in the latest listing that includes the site.")
 
-## ---- A4: by country -------------------------------------------------------------------
 prefix <- sub("-.*$", "", long_sites$site_id)
 long_sites$country <- ifelse(prefix %in% names(HAND_COUNTRY), HAND_COUNTRY[prefix], prefix)
 latest_country <- long_sites |> dplyr::filter(listing_date == LATEST) |>
@@ -304,25 +287,158 @@ stopifnot(latest_country$sy[8] > latest_country$sy[9])       # no tie at the cut
 TOP8 <- latest_country$country[1:8]
 country_name <- countrycode::countrycode(TOP8, "iso2c", "country.name")
 country_name[TOP8 == "US"] <- "United States"
-COUNTRY_LABEL <- setNames(c(sprintf("%s", country_name), "Other"), c(TOP8, "Other"))
+COUNTRY_LABEL <- setNames(c(sprintf("%s", country_name), "Other countries"), c(TOP8, "Other"))
 country_levels <- c(TOP8, "Other")                           # largest at the bottom, Other on top
 COUNTRY_COLOURS <- setNames(c(COUNTRY_SLOTS, OTHER_GREY), country_levels)
 tot_country <- long_sites |>
   dplyr::mutate(group = ifelse(country %in% TOP8, country, "Other")) |>
   dplyr::count(listing_date, group, wt = sy, name = "value")
-A4 <- build_a(tot_country, country_levels, COUNTRY_COLOURS, "right", legend_reverse = TRUE, fill_labels = COUNTRY_LABEL)
-check_version(A4, "A4")
 other_n <- dplyr::n_distinct(long_sites$country[long_sites$listing_date == LATEST & !long_sites$country %in% TOP8])
+
+VERSIONS <- list(
+  A2 = list(d = tot_hub |> dplyr::rename(group = data_hub), levels = HUBS, colours = HUB_COLOURS,
+            legend = "bottom", rev = FALSE, fill_labels = NULL),
+  A3 = list(d = tot_igbp, levels = igbp_levels, colours = IGBP_COLOURS, legend = "right", rev = TRUE, fill_labels = NULL),
+  A4 = list(d = tot_country, levels = country_levels, colours = COUNTRY_COLOURS, legend = "right", rev = TRUE,
+            fill_labels = COUNTRY_LABEL))
+build_version <- function(v, lab_pos, y_top) {
+  V <- VERSIONS[[v]]
+  build_a(V$d, V$levels, V$colours, V$legend, legend_reverse = V$rev, fill_labels = V$fill_labels,
+          lab_pos = lab_pos, y_top = y_top)
+}
+
+## ---- Label geometry -------------------------------------------------------------------
+## Sizes are measured on a null PDF device at the figure size (Helvetica). The
+## PNG device's font metrics differ slightly, so text sizes get a 6% (width) and
+## 4% (height) margin; label boxes add geom_label's 3 pt padding on each side.
+PAD_IN <- 3 / 72; GAP_IN <- 0.08; DOT_R_IN <- 0.035
+measure_text <- function(txt, bold = FALSE) {
+  g <- grid::textGrob(txt, gp = grid::gpar(fontsize = PT_TEXT, lineheight = 0.9, fontface = if (bold) 2 else 1))
+  c(w = grid::convertWidth(grid::grobWidth(g), "in", TRUE) * 1.06,
+    h = grid::convertHeight(grid::grobHeight(g), "in", TRUE) * 1.04)
+}
+panel_inches <- function(p) {
+  ## One panel with null (flexible) width and height: its size is the figure size
+  ## minus every fixed row and column of the gtable (null units convert to 0).
+  g <- ggplotGrob(p)
+  stopifnot(sum(grepl("^panel", g$layout$name)) == 1)
+  c(w = FIG_W - sum(grid::convertWidth(g$widths, "in", valueOnly = TRUE)),
+    h = FIG_H - sum(grid::convertHeight(g$heights, "in", valueOnly = TRUE)))
+}
+grDevices::pdf(NULL, width = FIG_W, height = FIG_H)
+lab0 <- labels |> dplyr::mutate(y_lab = y_dot + 1)
+PANEL <- do.call(rbind, lapply(names(VERSIONS), function(v) panel_inches(build_version(v, lab0, 7000)$p)))
+rownames(PANEL) <- names(VERSIONS)
+TXT <- do.call(rbind, lapply(labels$text, measure_text))
+END_TXT <- do.call(rbind, lapply(fmt_n(A_TOTALS$total[c(1, nrow(A_TOTALS))]), measure_text, bold = TRUE))
+invisible(grDevices::dev.off())
+labels$w_in <- TXT[, "w"] + 2 * PAD_IN; labels$h_in <- TXT[, "h"] + 2 * PAD_IN
+X_DAYS <- as.numeric(diff(X_LIM))
+
+## Highest stacked total over [x0, x1] (days); there is no area after the latest listing.
+curve_top <- function(x0, x1) {
+  t <- as.numeric(A_TOTALS$listing_date)
+  if (x1 < min(t) || x0 > max(t)) return(0)
+  max(c(utils::tail(A_TOTALS$total[t <= x0], 1), A_TOTALS$total[t >= x0 & t <= x1], 0))
+}
+## Label boxes in data units for given scales (days and site-years per inch).
+boxes <- function(lab, dx, dy) {
+  lab |> dplyr::mutate(
+    s = as.numeric(step_date),
+    x0 = dplyr::case_when(side == "r" ~ s + X_OFF - PAD_IN * dx,
+                          side == "l" ~ s - X_OFF + PAD_IN * dx - w_in * dx,
+                          TRUE ~ s - w_in * dx / 2),
+    x1 = x0 + w_in * dx, y0 = y_lab - h_in * dy / 2, y1 = y_lab + h_in * dy / 2)
+}
+## Rows bottom-up: each row sits GAP_IN above the curve under its boxes and above
+## the row below. Uses the largest box size over the three versions (the same
+## positions are used in all of them).
+layout_rows <- function(y_top) {
+  dx <- max(X_DAYS / PANEL[, "w"]); dy <- max(y_top / PANEL[, "h"])
+  lab <- labels; lab$y_lab <- NA_real_; prev_top <- -Inf
+  for (r in sort(unique(lab$row))) {
+    k <- which(lab$row == r)
+    bx <- boxes(lab[k, ] |> dplyr::mutate(y_lab = 0), dx, dy)
+    bottom <- max(vapply(seq_along(k), function(q) curve_top(bx$x0[q], bx$x1[q]), 0) + GAP_IN * dy, prev_top + GAP_IN * dy)
+    lab$y_lab[k] <- bottom + lab$h_in[k] * dy / 2
+    prev_top <- max(bottom + lab$h_in[k] * dy)
+  }
+  list(lab = lab, top = prev_top + GAP_IN * dy)
+}
+## Lowest y-axis limit (steps of 100 from 6,800) at which the top row fits.
+for (Y_TOP in seq(6800, 30000, by = 100)) {
+  LAY <- layout_rows(Y_TOP)
+  if (LAY$top <= Y_TOP) break
+}
+LAB <- LAY$lab
+message("Y-axis upper limit: ", fmt_n(Y_TOP))
+
+## Geometry checks in each version's own scale: label boxes clear the stacked
+## area, each other, the dots and both end totals; leaders start at their dot,
+## go up, stay clear of the area and of the other boxes; boxes inside the panel.
+rect_hit <- function(a, b) a[1] < b[2] && b[1] < a[2] && a[3] < b[4] && b[3] < a[4]   # x0,x1,y0,y1
+check_geometry <- function(nm) {
+  dx <- X_DAYS / PANEL[nm, "w"]; dy <- Y_TOP / PANEL[nm, "h"]
+  bx <- boxes(LAB, dx, dy)
+  R <- lapply(seq_len(nrow(bx)), function(q) c(bx$x0[q], bx$x1[q], bx$y0[q], bx$y1[q]))
+  ends <- A_TOTALS[c(1, nrow(A_TOTALS)), ]
+  E <- lapply(1:2, function(q) {
+    x <- as.numeric(ends$listing_date[q]) + ifelse(q == 1, -3, 3); w <- END_TXT[q, "w"] * dx; h <- END_TXT[q, "h"] * dy
+    c(if (q == 1) x - w else x, if (q == 1) x else x + w, ends$total[q] - h / 2, ends$total[q] + h / 2)
+  })
+  D <- lapply(seq_len(nrow(A_TOTALS)), function(q) {
+    x <- as.numeric(A_TOTALS$listing_date[q]); y <- A_TOTALS$total[q]
+    c(x - DOT_R_IN * dx, x + DOT_R_IN * dx, y - DOT_R_IN * dy, y + DOT_R_IN * dy)
+  })
+  n <- length(R); pairs <- utils::combn(n, 2)
+  record_check(paste0(nm, "_boxes_clear_stacked_area"),
+               all(vapply(seq_len(n), function(q) bx$y0[q] > curve_top(bx$x0[q], bx$x1[q]), TRUE)))
+  record_check(paste0(nm, "_boxes_clear_each_other"), !any(apply(pairs, 2, function(pq) rect_hit(R[[pq[1]]], R[[pq[2]]]))))
+  record_check(paste0(nm, "_boxes_clear_end_totals"), !any(vapply(R, function(r) rect_hit(r, E[[1]]) || rect_hit(r, E[[2]]), TRUE)))
+  record_check(paste0(nm, "_boxes_clear_dots"), !any(vapply(R, function(r) any(vapply(D, function(d) rect_hit(r, d), TRUE)), TRUE)))
+  record_check(paste0(nm, "_boxes_inside_panel"),
+               all(bx$x0 >= as.numeric(X_LIM[1]) & bx$x1 <= as.numeric(X_LIM[2]) & bx$y1 <= Y_TOP))
+  record_check(paste0(nm, "_leaders_go_up_from_dot_clear_of_area"),
+               all(bx$y_lab > bx$y_dot) && all(vapply(bx$s, function(s) curve_top(s - 0.5, s + 0.5), 0) <= bx$y_dot))
+  record_check(paste0(nm, "_leaders_clear_other_boxes"), !any(vapply(seq_len(n), function(q) any(vapply(setdiff(seq_len(n), q), function(o)
+    bx$s[q] > R[[o]][1] && bx$s[q] < R[[o]][2] && bx$y_dot[q] < R[[o]][4] && bx$y_lab[q] > R[[o]][3], TRUE)), TRUE)))
+  record_check(paste0(nm, "_leaders_clear_end_totals"), !any(vapply(seq_len(n), function(q) any(vapply(E, function(e)
+    bx$s[q] > e[1] && bx$s[q] < e[2] && bx$y_dot[q] < e[4] && bx$y_lab[q] > e[3], TRUE)), TRUE)))
+  bx |> dplyr::mutate(version = nm, clearance_above_area = y0 - mapply(curve_top, x0, x1))
+}
+
+## ---- Build, check and save A2, A3, A4 -----------------------------------------------------
+GEOM <- list()
+A2 <- build_version("A2", LAB, Y_TOP); A3 <- build_version("A3", LAB, Y_TOP); A4 <- build_version("A4", LAB, Y_TOP)
+for (nm in names(VERSIONS)) { check_version(get(nm), nm); GEOM[[nm]] <- check_geometry(nm) }
+record_check("A2_hub_bands_equal_shuttle_growth", {
+  s <- A2$st |> dplyr::filter(start) |> dplyr::mutate(v = ymax - ymin)
+  g <- growth |> dplyr::transmute(x = listing_date, group = data_hub, n_site_years)
+  m <- dplyr::inner_join(s, g, by = c("x", "group")); nrow(m) == nrow(g) && all(m$v == m$n_site_years)
+})
 record_check("A4_top8_and_other_sum_to_latest_total",
              sum(latest_country$sy) == A_TOTALS$total[A_TOTALS$listing_date == LATEST])
+
+lab_note <- paste0("Step labels sit above the stacked area, joined to their dots by vertical leaders; label rows and the ",
+                   "y-axis limit (", fmt_n(Y_TOP), ") are computed from the measured label sizes.")
+save_fig(A2$p, "cand_A2_siteyears_by_hub", c(FILES, GROWTH, COMP),
+  paste0("Site-years listed on the FLUXNET Shuttle, stacked by hub (AmeriFlux, ICOS, TERN; data_hub field), ",
+         day_text(min(DATES)), " to ", day_text(LATEST), ". ", common),
+  notes = paste("Candidate A2: A with the 2 and 14 April labels merged.", lab_note))
+save_fig(A3$p, "cand_A3_siteyears_by_igbp", c(FILES, GROWTH, COMP, "R/plot_constants.R"),
+  paste0("Site-years listed on the FLUXNET Shuttle, stacked by IGBP class, ", day_text(min(DATES)), " to ",
+         day_text(LATEST), ". Classes in the paper's IGBP order (ENF at the bottom) and colours (PAPER_IGBP_ORDER, ",
+         "PAPER_IGBP_COLOURS, R/plot_constants.R); the legend lists the bands top to bottom. Each site is counted in its ",
+         "IGBP class in the latest listing in which it appears, at every date. ", common),
+  notes = paste("Candidate A3. IGBP order and colours parsed from R/plot_constants.R. Site class = igbp in the latest listing that includes the site.", lab_note))
 save_fig(A4$p, "cand_A4_siteyears_by_country", c(FILES, GROWTH, COMP),
   paste0("Site-years listed on the FLUXNET Shuttle, stacked by country, ", day_text(min(DATES)), " to ",
          day_text(LATEST), ". The 8 countries with the most site-years in the latest listing (",
          paste(sprintf("%s %s", COUNTRY_LABEL[TOP8], fmt_n(latest_country$sy[1:8])), collapse = ", "),
-         ") each have a band, largest at the bottom; all ", other_n, " other countries are combined in the grey band at ",
-         "the top (", fmt_n(sum(latest_country$sy[-(1:8)])), " site-years at the latest listing). Country from the ",
-         "ISO 3166-1 alpha-2 code in the site_id prefix ('UK' read as GB, United Kingdom). ", common),
-  notes = "Candidate A4. Country colours: dataviz skill's validated 8-slot categorical palette in stack order (adjacent CVD dE >= 11.8); Other = #BDBDBD.")
+         ") each have a band, largest at the bottom; all ", other_n, " other countries are combined in the grey band ",
+         "'Other countries' at the top (", fmt_n(sum(latest_country$sy[-(1:8)])), " site-years at the latest listing). ",
+         "Country from the ISO 3166-1 alpha-2 code in the site_id prefix ('UK' read as GB, United Kingdom). ", common),
+  notes = paste("Candidate A4. Country colours: dataviz skill's validated 8-slot categorical palette in stack order (adjacent CVD dE >= 11.8); Other countries = #BDBDBD.", lab_note))
 
 ## ---- Contact sheet --------------------------------------------------------------------
 cands <- c(A2 = "cand_A2_siteyears_by_hub", A3 = "cand_A3_siteyears_by_igbp", A4 = "cand_A4_siteyears_by_country")
@@ -348,6 +464,9 @@ write_meta(cs_path, c(file.path(OUT, paste0(cands, ".png")), SCRIPT), notes = "C
 ## ---- Report helpers ----------------------------------------------------------------------
 cat("\n==== CHECKS ====\n"); print(unlist(checks))
 cat("\n==== LABELS ====\n"); for (k in seq_len(nrow(labels))) cat(format(labels$step_date[k]), "|", gsub("\n", " / ", labels$text[k]), "\n")
+cat("\n==== LAYOUT ====\nY_TOP =", Y_TOP, "\n"); print(PANEL)
+print(as.data.frame(dplyr::bind_rows(GEOM) |> dplyr::transmute(version, step = format(step_date), row, side, y_dot, y_lab = round(y_lab),
+  x0 = format(as.Date(x0)), x1 = format(as.Date(x1)), y0 = round(y0), y1 = round(y1), clearance_above_area = round(clearance_above_area))))
 cat("\n==== MERGED PARTS ====\n"); print(as.data.frame(merged_parts |> dplyr::select(step_date, data_hub, component, n_sites, d_sites, d_site_years)))
 print(as.data.frame(merged_added))
 cat("\n==== COUNTRIES (latest) ====\n"); print(as.data.frame(head(latest_country, 12)))

@@ -1,6 +1,6 @@
 {
-  "run_datetime_utc": "2026-12-01T20:46:52Z",
-  "pipeline_version": "2db417c",
+  "run_datetime_utc": "2026-12-01T21:00:00Z",
+  "pipeline_version": "d63c645",
   "input_sources": [
     "data/snapshots/fluxnet_shuttle_snapshot_20260328T191413.csv",
     "data/snapshots/fluxnet_shuttle_snapshot_20260402T231017.csv",
@@ -18,5 +18,5 @@
     "SHUTTLE_MONITOR/tables/townhall_step_components.csv",
     "SHUTTLE_MONITOR/code/04_townhall_A_versions.R"
   ],
-  "notes": "Candidate A4. Country colours: dataviz skill's validated 8-slot categorical palette in stack order (adjacent CVD dE >= 11.8); Other = #BDBDBD."
+  "notes": "Candidate A4. Country colours: dataviz skill's validated 8-slot categorical palette in stack order (adjacent CVD dE >= 11.8); Other countries = #BDBDBD. Step labels sit above the stacked area, joined to their dots by vertical leaders; label rows and the y-axis limit (11,600) are computed from the measured label sizes."
 }

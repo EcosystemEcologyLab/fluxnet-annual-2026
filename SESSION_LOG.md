@@ -4,6 +4,39 @@ A running record of Claude Code investigation reports, audits, and summaries for
 
 Convention: Claude Code prepends new entries at the top of this file (reverse chronological order — most recent first), then commits and pushes immediately. Prompts and back-and-forth are not logged here, only Claude Code's structured outputs (reports, audits, investigation summaries).
 
+## 2026-12-01 — SHUTTLE_MONITOR site and site-year growth, done
+
+Prompt: `logs/prompts/2026-12-01_shuttle_growth.md`. Report:
+`SHUTTLE_MONITOR/docs/report_back_2026-12-01.md`. Commit `f7aaf68`. Listings only; no data
+downloaded.
+
+- **Script.** `SHUTTLE_MONITOR/code/02_growth.R` read 30 listing files (28 in `data/snapshots/`, 1 in
+  `check_only/`, 1 in `SHUTTLE_MONITOR/listings/`), all read only. It kept the last file of each
+  day, which left 13 listings.
+- **Omitted.** 12 April 2026 (`…20260412T024606.csv`) has no AmeriFlux rows. The other **12
+  listings were used**, 28 March to 30 November 2026.
+- **Table.** `tables/shuttle_growth.csv` has one row per listing and hub with sites and site-years
+  (`last_year - first_year + 1`). No years are missing, and no site has `last_year < first_year`.
+- **Totals, first → latest listing:**
+
+| Hub | Sites | Site-years |
+|---|---|---|
+| AmeriFlux | 52 → 381 | 368 → 2,958 |
+| ICOS | 256 → 352 | 2,217 → 3,039 |
+| TERN | 9 → 51 | 76 → 424 |
+| **Total** | **317 → 784** | **2,661 → 6,421** |
+
+- **Figure.** `figures/fig_shuttle_growth.{pdf,png}` is 7 × 3 in with two panels of stacked step
+  areas by hub (Okabe–Ito colours), with `.legend.txt` and `.meta.json`.
+  - **Checked programmatically:** dots, end labels and area tops match the table (6/6 checks).
+  - **Checked at full size:** the first render had "317" and "2,661" over the 2 April dot. The
+    labels were moved beside their dots and no longer overlap anything.
+- **Unexpected.** The 24 and 30 November listings differ in bytes but not in counts. Only the
+  contact and citation fields differ, at 1–3 sites.
+- **Scope.** Only `SHUTTLE_MONITOR/` changed, besides this log and the saved prompt.
+
+---
+
 ## 2026-12-01 — SHUTTLE_MONITOR site and site-year growth, started
 
 Prompt: `logs/prompts/2026-12-01_shuttle_growth.md`. Adds to `SHUTTLE_MONITOR/` a table of sites and

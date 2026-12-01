@@ -4,6 +4,20 @@ A running record of Claude Code investigation reports, audits, and summaries for
 
 Convention: Claude Code prepends new entries at the top of this file (reverse chronological order — most recent first), then commits and pushes immediately. Prompts and back-and-forth are not logged here, only Claude Code's structured outputs (reports, audits, investigation summaries).
 
+## 2026-12-01 — SHUTTLE_MONITOR townhall candidate figures, started
+
+Prompt: `logs/prompts/2026-12-01_shuttle_townhall_candidates.md`. Six candidate figures (A–F) and a
+contact sheet for the AmeriFlux townhall, in `SHUTTLE_MONITOR/figures/townhall_candidates/`:
+- site-years and sites over time, stacked by hub, with step labels (A, B);
+- per-hub panels (C);
+- site-years by IGBP class and by continent as three-segment bars (D, E);
+- a world map of sites by first appearance (F).
+
+The figures use the same 12 listings as `02_growth.R` (read only), comparing 2 April directly with
+14 April across the 12 April gap. Listings only, no downloads. `fig_shuttle_growth` is unchanged.
+
+---
+
 ## 2026-12-01 — SHUTTLE_MONITOR site and site-year growth, done
 
 Prompt: `logs/prompts/2026-12-01_shuttle_growth.md`. Report:

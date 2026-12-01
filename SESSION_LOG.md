@@ -4,6 +4,19 @@ A running record of Claude Code investigation reports, audits, and summaries for
 
 Convention: Claude Code prepends new entries at the top of this file (reverse chronological order — most recent first), then commits and pushes immediately. Prompts and back-and-forth are not logged here, only Claude Code's structured outputs (reports, audits, investigation summaries).
 
+## 2026-12-01 — SHUTTLE_MONITOR townhall candidate A versions, started
+
+Prompt: `logs/prompts/2026-12-01_shuttle_townhall_A_versions.md`. Three versions of townhall candidate
+A in `SHUTTLE_MONITOR/figures/townhall_candidates/`:
+- **A2:** by hub, with the 2 and 14 April labels merged and a lower y limit.
+- **A3:** stacked by IGBP class.
+- **A4:** stacked by country (top 8 plus "Other").
+
+There is also a contact sheet `contact_sheet_A_versions.png`. The figures use the same 12 listings
+(read only) and the existing candidate files are unchanged. Listings only, no downloads.
+
+---
+
 ## 2026-12-01 — SHUTTLE_MONITOR townhall candidate figures, done
 
 Prompt: `logs/prompts/2026-12-01_shuttle_townhall_candidates.md`. Report:

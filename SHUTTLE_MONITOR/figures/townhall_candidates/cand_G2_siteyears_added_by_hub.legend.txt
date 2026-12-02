@@ -1,0 +1,19 @@
+Site-years added to the FLUXNET Shuttle since 14 April 2026, cumulative, stacked by hub, from 0 on
+14 April: each hub's site-years listed minus its site-years on 14 April. This counts the site-years
+of new sites, extended records ('extended' means last_year increased) and changes in first_year (1
+September 2026, earlier first_year for DE-Hzd, DE-RuW (+19 site-years); 1 September 2026, later
+first_year for FI-Let (−1 site-year); 20 September 2026, earlier first_year for GF-Guy (+13
+site-years); 24 November 2026, earlier first_year for DE-Kli, SE-Deg (+19 site-years); 24 November
+2026, later first_year for DE-RuW (−8 site-years)). Labels name the sites added and the sites
+extended at every step at which site-years changed; first_year changes are not named in the labels.
+Labels at steps that are close together would overlap with the y-axis limit at most 2 times the
+latest total, so 2 pairs of steps share one label, headed by its dates and drawn at the later step
+(19 May to 1 June; 1 to 20 September); a merged label counts each site once. The total at the
+latest listing equals the change in site-years listed since 14 April (994); the bold number is that
+total. Dots mark the 10 listings from 14 April 2026 to 30 November 2026 (one per calendar day, the
+last file that day); each listing's value holds until the next (steps). Stacked by hub (data_hub
+field). A site's site-years are last_year - first_year + 1. AU-GWW (TERN) is absent from the 24 and
+30 November 2026 listings because the Shuttle's TERN plugin skipped it (metadata validation error
+in BadmSiteGeneralInfo: empty site_name), not because TERN withdrew it; in this figure it is
+carried forward from its last listing (20 September 2026, 2013-2025, 13 site-years) as still
+present on 24 and 30 November.

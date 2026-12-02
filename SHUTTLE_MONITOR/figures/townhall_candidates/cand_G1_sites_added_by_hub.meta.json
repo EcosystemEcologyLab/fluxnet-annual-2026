@@ -1,0 +1,20 @@
+{
+  "run_datetime_utc": "2026-12-02T12:44:51Z",
+  "pipeline_version": "9ce2819",
+  "input_sources": [
+    "data/snapshots/fluxnet_shuttle_snapshot_20260414T154430.csv",
+    "data/snapshots/fluxnet_shuttle_snapshot_20260428T231049.csv",
+    "data/snapshots/fluxnet_shuttle_snapshot_20260519T235757.csv",
+    "data/snapshots/fluxnet_shuttle_snapshot_20260520T000609.csv",
+    "data/snapshots/fluxnet_shuttle_snapshot_20260601T224043.csv",
+    "data/snapshots/fluxnet_shuttle_snapshot_20260624T095651.csv",
+    "data/snapshots/fluxnet_shuttle_snapshot_20260901T094522.csv",
+    "data/snapshots/fluxnet_shuttle_snapshot_20260920T102211.csv",
+    "data/snapshots/check_only/fluxnet_shuttle_snapshot_20261124T125845.csv",
+    "SHUTTLE_MONITOR/listings/fluxnet_shuttle_snapshot_20261130T111830.csv",
+    "SHUTTLE_MONITOR/tables/shuttle_growth.csv",
+    "SHUTTLE_MONITOR/tables/townhall_step_components.csv",
+    "SHUTTLE_MONITOR/code/05_townhall_dario.R"
+  ],
+  "notes": "Candidate G1 (after Dario's comments). AU-GWW carried forward from the 20 September 2026 listing into the 24 and 30 November listings (skipped by the Shuttle TERN plugin; see SHUTTLE_MONITOR/logs/shuttle_listall_20261130T111830.log). Label positions from a search over label sides and stacking order on measured label sizes; y-axis limit 150. "
+}

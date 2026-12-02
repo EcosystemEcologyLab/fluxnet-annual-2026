@@ -1,0 +1,10 @@
+Sites listed on the FLUXNET Shuttle, stacked by hub, 14 April 2026 to 30 November 2026. As G3, for
+sites. Bold numbers are the totals at the 14 April listing (joined to its dot by a leader) and at
+the latest listing. Labels give the sites added at every step at which sites were added, by hub.
+Dots mark the 10 listings from 14 April 2026 to 30 November 2026 (one per calendar day, the last
+file that day); each listing's value holds until the next (steps). Stacked by hub (data_hub field).
+A site's site-years are last_year - first_year + 1. AU-GWW (TERN) is absent from the 24 and 30
+November 2026 listings because the Shuttle's TERN plugin skipped it (metadata validation error in
+BadmSiteGeneralInfo: empty site_name), not because TERN withdrew it; in this figure it is carried
+forward from its last listing (20 September 2026, 2013-2025, 13 site-years) as still present on 24
+and 30 November.

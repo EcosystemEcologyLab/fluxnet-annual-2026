@@ -1,0 +1,12 @@
+{
+  "run_datetime_utc": "2026-12-02T12:44:52Z",
+  "pipeline_version": "9ce2819",
+  "input_sources": [
+    "SHUTTLE_MONITOR/figures/townhall_candidates/cand_G1_sites_added_by_hub.png",
+    "SHUTTLE_MONITOR/figures/townhall_candidates/cand_G2_siteyears_added_by_hub.png",
+    "SHUTTLE_MONITOR/figures/townhall_candidates/cand_G3_siteyears_by_hub_from_14apr.png",
+    "SHUTTLE_MONITOR/figures/townhall_candidates/cand_G4_sites_by_hub_from_14apr.png",
+    "SHUTTLE_MONITOR/code/05_townhall_dario.R"
+  ],
+  "notes": "Contact sheet of candidates G1-G4."
+}

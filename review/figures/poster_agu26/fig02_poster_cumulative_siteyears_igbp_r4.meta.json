@@ -1,0 +1,16 @@
+{
+  "run_datetime_utc": "2026-12-02T15:06:45Z",
+  "pipeline_version": "42372c5",
+  "input_sources": [
+    "data/snapshots/fluxnet_shuttle_snapshot_20260920T102211.csv",
+    "data/snapshots/site_year_data_presence.csv",
+    "data/snapshots/sites_marconi_clean.csv",
+    "data/snapshots/years_marconi.csv",
+    "data/snapshots/sites_la_thuile_clean.csv",
+    "data/snapshots/years_la_thuile.csv",
+    "data/lists/LaThuileList.xlsx",
+    "data/snapshots/sites_fluxnet2015_clean.csv",
+    "data/snapshots/years_fluxnet2015.csv"
+  ],
+  "notes": "AGU26 poster version of Figure 2, round 4 (16x10in); not a manuscript/SI figure. Snapshot: data/snapshots/fluxnet_shuttle_snapshot_20260920T102211.csv (the pin used by the paper's Figure 2). Value checks vs manuscript objects: areas=TRUE, lines=TRUE, inset=TRUE. Legend layout: bottom; y limit 6500. Marconi/La Thuile/FLUXNET2015 are comparison data (Hard Rule 1). Round 4: inset frame removed; comparison-line labels below the inset with leaders. Supersedes ..._r3.* (round 3). See .legend.txt."
+}

@@ -1,0 +1,30 @@
+item,listing,hub,value,definition,note
+latest_complete_listing,fluxnet_shuttle_snapshot_20261130T111830.csv,all,2026-11-30,,today's (2026-12-02) live listing failed: ICOS plugin HTTP response could not be parsed (two runs); no listing saved
+sites,fluxnet_shuttle_snapshot_20261130T111830.csv,all,784,,as listed (AU-GWW not listed)
+sites_with_AU-GWW,fluxnet_shuttle_snapshot_20261130T111830.csv,all,785,,AU-GWW carried forward from 20 Sep 2026
+igbp_classes_present_n,fluxnet_shuttle_snapshot_20261130T111830.csv,all,15,,
+igbp_classes_present,fluxnet_shuttle_snapshot_20261130T111830.csv,all,ENF;EBF;DNF;DBF;MF;CSH;OSH;WSA;SAV;GRA;WET;CRO;CVM;BSV;SNO,,PAPER_IGBP_ORDER
+site_years_span,fluxnet_shuttle_snapshot_20261130T111830.csv,all,6421,"last_year - first_year + 1 per site, from the listing's first_year and last_year (gap years inside the span count)",as listed (AU-GWW not listed)
+site_years_span_with_AU-GWW,fluxnet_shuttle_snapshot_20261130T111830.csv,all,6434,"last_year - first_year + 1 per site, from the listing's first_year and last_year (gap years inside the span count)",AU-GWW carried forward from 20 Sep 2026
+site_years_paper,fluxnet_shuttle_snapshot_20260920T102211.csv,all,6200,"paper's count (Fig. 2 and collection_sites_siteyears.csv 'Current'): site-years with at least one month of non-NA NEE, GPP, RECO, LE or H (VUT or CUT) in the monthly data (site_year_data_presence.csv, has_data), for the sites in the 20 September 2026 snapshot, years 1991-2025",781 sites
+site_years_span_same_snapshot,fluxnet_shuttle_snapshot_20260920T102211.csv,all,6333,"last_year - first_year + 1 per site, from the listing's first_year and last_year (gap years inside the span count)","same snapshot as the paper's count, for comparison"
+sites_listed_with_AU-GWW,fluxnet_shuttle_snapshot_20260414T154430.csv,AmeriFlux,340,,AU-GWW listed on 14 Apr
+sites_listed_with_AU-GWW,fluxnet_shuttle_snapshot_20260414T154430.csv,ICOS,280,,AU-GWW listed on 14 Apr
+sites_listed_with_AU-GWW,fluxnet_shuttle_snapshot_20260414T154430.csv,TERN,52,,AU-GWW listed on 14 Apr
+sites_listed_with_AU-GWW,fluxnet_shuttle_snapshot_20260414T154430.csv,all,672,,AU-GWW listed on 14 Apr
+sites_listed_without_AU-GWW,fluxnet_shuttle_snapshot_20260414T154430.csv,AmeriFlux,340,,
+sites_listed_without_AU-GWW,fluxnet_shuttle_snapshot_20260414T154430.csv,ICOS,280,,
+sites_listed_without_AU-GWW,fluxnet_shuttle_snapshot_20260414T154430.csv,TERN,51,,
+sites_listed_without_AU-GWW,fluxnet_shuttle_snapshot_20260414T154430.csv,all,671,,
+sites_listed_with_AU-GWW,fluxnet_shuttle_snapshot_20261130T111830.csv,AmeriFlux,381,,AU-GWW carried forward from 20 Sep 2026
+sites_listed_with_AU-GWW,fluxnet_shuttle_snapshot_20261130T111830.csv,ICOS,352,,AU-GWW carried forward from 20 Sep 2026
+sites_listed_with_AU-GWW,fluxnet_shuttle_snapshot_20261130T111830.csv,TERN,52,,AU-GWW carried forward from 20 Sep 2026
+sites_listed_with_AU-GWW,fluxnet_shuttle_snapshot_20261130T111830.csv,all,785,,AU-GWW carried forward from 20 Sep 2026
+sites_listed_without_AU-GWW,fluxnet_shuttle_snapshot_20261130T111830.csv,AmeriFlux,381,,as listed
+sites_listed_without_AU-GWW,fluxnet_shuttle_snapshot_20261130T111830.csv,ICOS,352,,as listed
+sites_listed_without_AU-GWW,fluxnet_shuttle_snapshot_20261130T111830.csv,TERN,51,,as listed
+sites_listed_without_AU-GWW,fluxnet_shuttle_snapshot_20261130T111830.csv,all,784,,as listed
+sites_returned_today_without_AU-GWW,shuttle_listall_20261202T080012.log;shuttle_listall_20261202T080057.log,AmeriFlux,381,,from the Shuttle log 'Data hub counts' line; listing not saved (ICOS failed)
+sites_returned_today_without_AU-GWW,shuttle_listall_20261202T080012.log;shuttle_listall_20261202T080057.log,TERN,51,,from the Shuttle log 'Data hub counts' line; listing not saved (ICOS failed)
+sites_returned_today_without_AU-GWW,shuttle_listall_20261202T080012.log;shuttle_listall_20261202T080057.log,ICOS,NA,,ICOS plugin error: Expecting ':' delimiter: line 179815 column 1 (char 5967124)
+AU-GWW_skipped_today,shuttle_listall_20261202T080012.log;shuttle_listall_20261202T080057.log,TERN,yes,,TERN plugin: 'Error processing site AU-GWW: 1 validation error for BadmSiteGeneralInfo' (site_name empty) in both runs

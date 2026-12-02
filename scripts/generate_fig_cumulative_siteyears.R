@@ -553,9 +553,14 @@ if (presentation_mode) {
 ## =============================================================================
 poster_mode <- identical(Sys.getenv("FLUXNET_POSTER_MODE"), "1")
 if (poster_mode) {
-  msg("--- Poster mode: building AGU26 poster Figure 2 (round 3, 16 x 10 in) ---")
+  msg("--- Poster mode: building AGU26 poster Figure 2 (round 4, 16 x 10 in) ---")
+  ## Round 4 (logs/prompts/2026-12-02_agu26_poster_figures_round4.md) replaces the
+  ## round-3 block (commit 92b825e): the inset frame is removed, and the
+  ## Marconi / La Thuile / FLUXNET2015 labels move into the white space under the
+  ## inset, each joined to its own line by a thin leader in its colour. All else
+  ## as round 3. Round-3 files (..._r3.*) are kept on disk.
   POSTER_DIR  <- file.path("review", "figures", "poster_agu26")
-  POSTER_STEM <- file.path(POSTER_DIR, "fig02_poster_cumulative_siteyears_igbp_r3")
+  POSTER_STEM <- file.path(POSTER_DIR, "fig02_poster_cumulative_siteyears_igbp_r4")
   W_IN <- 16; H_IN <- 10
   LABEL_PT <- 30
   fs::dir_create(POSTER_DIR)
@@ -635,8 +640,19 @@ if (poster_mode) {
   y_in <- function(n) n / Y_LIM * PANEL[["height"]]
   line_lwd_in <- max(ggplot2::layer_data(poster_main, 2)$linewidth) * ggplot2::.pt / 72   # linewidth (mm) -> pt -> in
 
-  ## ---- Label boxes, in inches from the panel's lower-left corner
-  LAB_GAP_X <- 0.12; LAB_GAP_Y <- 0.06; LAB_PAD <- 0.07
+  ## ---- Comparison-line labels under the inset (round 4) -----------------------
+  ## Each label is bold, in its line's colour, with no box, in the white space
+  ## between the inset's bottom edge and the curves. A thin vertical leader in the
+  ## same colour runs from the label's bottom edge at the anchor year straight
+  ## down to the label's own line.
+  ## Anchor years are where the target line is at least LINE_SEP_IN from the other
+  ## two comparison lines (so the leader visibly ends on its own line):
+  ##   Marconi 2001.5 (96; the line runs inside the stacked areas from 2000 on, so
+  ##   its leader crosses La Thuile, FLUXNET2015 and the top of the stacked areas),
+  ##   FLUXNET2015 2003.5 (its leader crosses La Thuile, which lies above it there),
+  ##   La Thuile 2006 (the topmost line; its leader crosses nothing).
+  ## Labels form a staircase: Marconi lowest at left, FLUXNET2015 above it, La Thuile
+  ## to the right; each sits LAB_GAP_IN above everything under its x span.
   text_size_in <- function(lbl) {
     tmp <- tempfile(fileext = ".png")
     ragg::agg_png(tmp, width = 4, height = 4, units = "in", res = 72)
@@ -645,39 +661,55 @@ if (poster_mode) {
     c(w = grid::convertWidth(grid::grobWidth(tg), "in", valueOnly = TRUE),
       h = grid::convertHeight(grid::grobHeight(tg), "in", valueOnly = TRUE))
   }
-  boxes <- end_labels |>
-    dplyr::rowwise() |>
-    dplyr::mutate(tw = text_size_in(dataset)[["w"]], th = text_size_in(dataset)[["h"]]) |>
-    dplyr::ungroup() |>
-    dplyr::mutate(xmax = x_in(end_year) - LAB_GAP_X,
-                  xmin = xmax - tw - 2 * LAB_PAD,
-                  ymin = y_in(end_n) + line_lwd_in / 2 + LAB_GAP_Y,
-                  ymax = ymin + th + 2 * LAB_PAD)
-
-  label_layer <- lapply(seq_len(nrow(boxes)), function(i) {
-    b <- boxes[i, ]
-    ## Zero-size viewport at (2025, end_n); offsets in absolute units.
-    rx <- grid::unit(0, "npc") - grid::unit(LAB_GAP_X, "in")
-    by <- grid::unit(0, "npc") + grid::unit(line_lwd_in / 2 + LAB_GAP_Y, "in")
-    tg <- grid::textGrob(b$dataset, x = rx - grid::unit(LAB_PAD, "in"), y = by + grid::unit(LAB_PAD, "in"),
-                         hjust = 1, vjust = 0,
-                         gp = grid::gpar(col = b$colour, fontsize = LABEL_PT, fontface = "bold", fontfamily = NATURE_FONT))
-    rg <- grid::rectGrob(x = rx, y = by, width = grid::unit(b$tw + 2 * LAB_PAD, "in"),
-                         height = grid::unit(b$th + 2 * LAB_PAD, "in"), just = c("right", "bottom"),
-                         gp = grid::gpar(fill = "white", col = NA))
-    ggplot2::annotation_custom(grid::grobTree(rg, tg),
-                               xmin = b$end_year, xmax = b$end_year, ymin = b$end_n, ymax = b$end_n)
-  })
-  poster_main <- poster_main + label_layer
-
-  ## ---- Inset footprint (data units -> npc of the poster panel). Clear of
-  ## the stacked areas and lines by construction, checked below.
   INSET_X <- c(1992, 2012); INSET_Y <- c(2300, Y_LIM - 120)
   inset_npc <- c(left = (INSET_X[1] - x_lo3) / (x_hi3 - x_lo3), right = (INSET_X[2] - x_lo3) / (x_hi3 - x_lo3),
                  bottom = INSET_Y[1] / Y_LIM, top = INSET_Y[2] / Y_LIM)
   inset_box <- c(xmin = x_in(INSET_X[1]), xmax = x_in(INSET_X[2]), ymin = y_in(INSET_Y[1]), ymax = y_in(INSET_Y[2]))
+  yr_per_in <- (x_hi3 - x_lo3) / PANEL[["width"]]; n_per_in <- Y_LIM / PANEL[["height"]]
+  LAB_GAP_IN <- 0.20; LINE_SEP_IN <- 0.08; LEADER_LWD <- 0.9   # leader linewidth (mm), about half the comparison lines
+  ANCHOR <- c(Marconi = 2001.5, FLUXNET2015 = 2003.5, `La Thuile` = 2006)
+  ## box offsets from the anchor (in): left edge = anchor - frac * width
+  ANCHOR_FRAC <- c(Marconi = 0.90, FLUXNET2015 = 0.85, `La Thuile` = 0.20)
+  stopifnot(setequal(names(ANCHOR), end_labels$dataset))
+  line_y <- function(cl, x) { d <- hist_line[hist_line$colour == cl, ]; stats::approx(d$x, d$y, xout = x, rule = 2)$y }
+  stack_y <- function(x) stats::approx(stack_total$x, stack_total$total, xout = x, rule = 2)$y
+  top_under <- function(x0, x1) {        # highest curve (stack or any comparison line) over [x0, x1], data units
+    xs <- seq(x0, x1, length.out = 400)
+    max(stack_y(xs), vapply(unique(hist_line$colour), function(cl) max(line_y(cl, xs)), numeric(1)))
+  }
+  end_labels$dataset <- as.character(end_labels$dataset)   # a factor in layer_data(); index by name
+  labs4 <- end_labels |> dplyr::mutate(anchor = unname(ANCHOR[dataset]), frac = unname(ANCHOR_FRAC[dataset])) |>
+    dplyr::rowwise() |> dplyr::mutate(tw = text_size_in(dataset)[["w"]], th = text_size_in(dataset)[["h"]]) |>
+    dplyr::ungroup() |>
+    dplyr::mutate(anchor_y = mapply(line_y, colour, anchor),
+                  x0 = anchor - frac * tw * yr_per_in, x1 = x0 + tw * yr_per_in, y0 = NA_real_, y1 = NA_real_)
+  ## anchor separation from the other two comparison lines
+  sep_in <- vapply(seq_len(nrow(labs4)), function(i) {
+    others <- setdiff(unique(hist_line$colour), labs4$colour[i])
+    min(abs(vapply(others, function(cl) line_y(cl, labs4$anchor[i]), numeric(1)) - labs4$anchor_y[i])) / n_per_in
+  }, numeric(1))
+  ## place: Marconi, then FLUXNET2015 (above Marconi where they overlap in x), then La Thuile
+  for (nm in c("Marconi", "FLUXNET2015", "La Thuile")) {
+    i <- which(labs4$dataset == nm)
+    floor_n <- top_under(labs4$x0[i], labs4$x1[i]) + LAB_GAP_IN * n_per_in
+    placed <- which(!is.na(labs4$y0))
+    for (j in placed) if (labs4$x0[i] < labs4$x1[j] && labs4$x0[j] < labs4$x1[i])
+      floor_n <- max(floor_n, labs4$y1[j] + LAB_GAP_IN * n_per_in)
+    labs4$y0[i] <- floor_n; labs4$y1[i] <- floor_n + labs4$th[i] * n_per_in
+  }
+  boxes <- labs4 |> dplyr::transmute(dataset, colour, anchor, anchor_y, xmin = x_in(x0), xmax = x_in(x1),
+                                     ymin = y_in(y0), ymax = y_in(y1))
+  label_df <- labs4 |> dplyr::transmute(dataset, colour, x = x0, y = y0)
+  LEADER_GAP_IN <- 0.06   # leaders stop just below their label
+  leader_df <- labs4 |> dplyr::transmute(dataset, colour, x = anchor, xend = anchor, y = y0 - LEADER_GAP_IN * n_per_in, yend = anchor_y)
+  poster_main <- poster_main +
+    ggplot2::geom_segment(data = leader_df, ggplot2::aes(x = x, xend = xend, y = y, yend = yend),
+                          colour = leader_df$colour, linewidth = LEADER_LWD, lineend = "butt", inherit.aes = FALSE) +
+    ggplot2::geom_text(data = label_df, ggplot2::aes(x = x, y = y, label = dataset), colour = label_df$colour,
+                       hjust = 0, vjust = 0, size = LABEL_PT / ggplot2::.pt, fontface = "bold", family = NATURE_FONT,
+                       inherit.aes = FALSE)
 
-  ## ---- Geometry checks (inches within the panel)
+  ## ---- Geometry checks (inches within the panel) ---------------------------------
   overlap <- function(a, b) a[["xmin"]] < b[["xmax"]] && b[["xmin"]] < a[["xmax"]] &&
     a[["ymin"]] < b[["ymax"]] && b[["ymin"]] < a[["ymax"]]
   geom_fail <- character()
@@ -685,21 +717,25 @@ if (poster_mode) {
     bi <- unlist(boxes[i, c("xmin", "xmax", "ymin", "ymax")])
     if (bi[["xmin"]] < 0 || bi[["xmax"]] > PANEL[["width"]] || bi[["ymin"]] < 0 || bi[["ymax"]] > PANEL[["height"]])
       geom_fail <- c(geom_fail, paste(boxes$dataset[i], "outside the panel"))
+    if (bi[["ymax"]] > inset_box[["ymin"]] - LAB_GAP_IN / 2) geom_fail <- c(geom_fail, paste(boxes$dataset[i], "not below the inset"))
     if (overlap(bi, inset_box)) geom_fail <- c(geom_fail, paste(boxes$dataset[i], "overlaps the inset"))
-    for (j in seq_len(nrow(boxes))) if (j > i) {
+    if (bi[["xmin"]] < inset_box[["xmin"]] || bi[["xmax"]] > inset_box[["xmax"]])
+      geom_fail <- c(geom_fail, paste(boxes$dataset[i], "not under the inset's x span"))
+    if (labs4$y0[i] <= top_under(labs4$x0[i], labs4$x1[i])) geom_fail <- c(geom_fail, paste(boxes$dataset[i], "touches a curve"))
+    if (x_in(boxes$anchor[i]) <= bi[["xmin"]] || x_in(boxes$anchor[i]) >= bi[["xmax"]])
+      geom_fail <- c(geom_fail, paste(boxes$dataset[i], "leader not under its label"))
+    if (sep_in[i] < LINE_SEP_IN) geom_fail <- c(geom_fail, paste(boxes$dataset[i], "anchor too close to another line"))
+    for (j in seq_len(nrow(boxes))) if (j != i) {
       bj <- unlist(boxes[j, c("xmin", "xmax", "ymin", "ymax")])
-      if (overlap(bi, bj)) geom_fail <- c(geom_fail, paste(boxes$dataset[i], "overlaps", boxes$dataset[j]))
+      if (j > i && overlap(bi, bj)) geom_fail <- c(geom_fail, paste(boxes$dataset[i], "overlaps", boxes$dataset[j]))
+      ## leader i (vertical, from its label down to its line) must not pass through label j
+      lx <- x_in(boxes$anchor[i])
+      if (lx > bj[["xmin"]] && lx < bj[["xmax"]] && y_in(boxes$anchor_y[i]) < bj[["ymax"]] && bi[["ymin"]] > bj[["ymin"]])
+        geom_fail <- c(geom_fail, paste(boxes$dataset[i], "leader passes through", boxes$dataset[j]))
+      if (abs(x_in(boxes$anchor[i]) - x_in(boxes$anchor[j])) < 0.05) geom_fail <- c(geom_fail, "two leaders at the same x")
     }
-    ## no comparison line (own or other) passes through the box over its x span
-    yrs <- seq(window$first_year, window$last_year, by = 0.05)
-    for (cl in unique(hist_line$colour)) {
-      d <- hist_line[hist_line$colour == cl, ]
-      yy <- y_in(stats::approx(d$x, d$y, xout = yrs, rule = 2)$y)
-      xx <- x_in(yrs)
-      inside <- xx >= bi[["xmin"]] & xx <= bi[["xmax"]] &
-        (yy + line_lwd_in / 2) > bi[["ymin"]] & (yy - line_lwd_in / 2) < bi[["ymax"]]
-      if (any(inside)) geom_fail <- c(geom_fail, paste(boxes$dataset[i], "box crosses a comparison line", cl))
-    }
+    ## leaders are vertical and below their labels, so they cannot reach the inset
+    if (y_in(labs4$y0[i]) > inset_box[["ymin"]]) geom_fail <- c(geom_fail, paste(boxes$dataset[i], "leader reaches the inset"))
   }
   ## Inset clear of stacked areas and comparison lines over its x span
   yrs_in <- seq(INSET_X[1], INSET_X[2], by = 0.05)
@@ -708,14 +744,22 @@ if (poster_mode) {
                      function(d) max(stats::approx(d$x, d$y, xout = yrs_in, rule = 2)$y), numeric(1))
   if (max(stack_in) >= INSET_Y[1]) geom_fail <- c(geom_fail, "inset overlaps the stacked areas")
   if (max(lines_in) >= INSET_Y[1]) geom_fail <- c(geom_fail, "inset overlaps a comparison line")
-  ## Marconi label clear of the x axis
-  marc <- boxes[boxes$dataset == "Marconi", ]
+  ## What each leader crosses (reported, not a failure)
+  crossings <- vapply(seq_len(nrow(labs4)), function(i) {
+    x <- labs4$anchor[i]; lo <- labs4$anchor_y[i]; hi <- labs4$y0[i]
+    others <- setdiff(unique(hist_line$colour), labs4$colour[i])
+    crossed <- end_labels$dataset[match(others, end_labels$colour)][vapply(others, function(cl) { y <- line_y(cl, x); y > lo && y < hi }, TRUE)]
+    if (stack_y(x) > lo) crossed <- c(crossed, sprintf("stacked areas (%.0f to %.0f)", lo, stack_y(x)))
+    if (length(crossed)) paste(crossed, collapse = ", ") else "nothing"
+  }, "")
   geom_summary <- sprintf(
-    "panel %.2f x %.2f in; label boxes (in): %s; inset %.2f-%.2f x %.2f-%.2f in; max stacked total under inset %.0f (inset bottom %d); max comparison line under inset %.0f; Marconi box bottom %.2f in above the x axis",
+    "panel %.2f x %.2f in; labels (in): %s; leaders: %s; inset %.2f-%.2f x %.2f-%.2f in, frame removed; max stacked total under inset %.0f (inset bottom %d); max comparison line under inset %.0f",
     PANEL[["width"]], PANEL[["height"]],
     paste(sprintf("%s x %.2f-%.2f y %.2f-%.2f", boxes$dataset, boxes$xmin, boxes$xmax, boxes$ymin, boxes$ymax), collapse = "; "),
+    paste(sprintf("%s at %.1f from %.0f down to its line at %.0f (anchor %.2f in from the other lines; crosses %s)",
+                  labs4$dataset, labs4$anchor, labs4$y0, labs4$anchor_y, sep_in, crossings), collapse = "; "),
     inset_box[["xmin"]], inset_box[["xmax"]], inset_box[["ymin"]], inset_box[["ymax"]],
-    max(stack_in), INSET_Y[1], max(lines_in), marc$ymin)
+    max(stack_in), INSET_Y[1], max(lines_in))
   msg("Geometry: ", geom_summary)
   if (length(geom_fail)) stop("Poster Figure 2 geometry check FAILED: ", paste(geom_fail, collapse = "; "), ". Not saving.", call. = FALSE)
 
@@ -726,7 +770,7 @@ if (poster_mode) {
     x_label = "Record length (years)", y_label = "Number of sites"
   )$plot +
     ggplot2::theme(
-      plot.background  = ggplot2::element_rect(fill = "white", colour = "black", linewidth = FRAME_LWD),
+      plot.background  = ggplot2::element_rect(fill = "white", colour = NA),   # round 4: no frame
       panel.border     = ggplot2::element_blank(),
       plot.margin      = ggplot2::margin(t = 3, r = 3, b = 3, l = 3, unit = "pt"),
       axis.title       = ggplot2::element_text(size = NATURE_BASE_PT),
@@ -761,30 +805,32 @@ if (poster_mode) {
   sizes_2 <- agu_poster_measure_by_role(poster_combined, W_IN, H_IN)
   size_summ_2 <- agu_poster_check_sizes(sizes_2, "Poster Figure 2")
   if (any(grepl("^n=", sizes_2$label))) stop("Poster Figure 2: an 'n=' count label is still drawn. Not saving.", call. = FALSE)
-  if (!all(end_labels$dataset %in% sizes_2$label)) {
+  ## agu_poster_measure_by_role() joins the labels of one text grob into one string, so match within strings
+  if (!all(vapply(end_labels$dataset, function(l) any(grepl(l, sizes_2$label, fixed = TRUE)), TRUE))) {
     stop("Poster Figure 2: not every comparison-line label was drawn. Not saving.", call. = FALSE)
   }
-  readr::write_csv(sizes_2, file.path(tempdir(), "fig02_r3_text_sizes.csv"))
+  readr::write_csv(sizes_2, file.path(tempdir(), "fig02_r4_text_sizes.csv"))
 
   saved_poster <- save_agu_poster_figure(poster_combined, POSTER_STEM, width_in = W_IN, height_in = H_IN,
                                           pdf_device = "quartz")
   msg("Saved: ", saved_poster$png, ", ", saved_poster$pdf)
 
   poster_legend_lines <- c(
-    "FIGURE LEGEND -- fig02_poster_cumulative_siteyears_igbp_r3.png (AGU26 poster version, round 3)",
+    "FIGURE LEGEND -- fig02_poster_cumulative_siteyears_igbp_r4.png (AGU26 poster version, round 4)",
     strrep("=", 60), "",
     "Not a numbered manuscript or SI figure. Built for the AGU 2026 poster (10 December 2026);",
-    "see logs/prompts/2026-11-30_agu26_poster_figures_round3.md. Supersedes round 2",
-    "(fig02_poster_cumulative_siteyears_igbp_r2.*, 16 x 12 in) and the 5 November",
-    "fig02_poster_cumulative_siteyears_igbp.* (20 x 15 in), both kept on disk.", "",
+    "see logs/prompts/2026-12-02_agu26_poster_figures_round4.md. Supersedes round 3",
+    "(fig02_poster_cumulative_siteyears_igbp_r3.*), kept on disk with the earlier rounds.", "",
     "TITLE: Cumulative site-years of the FLUXNET Shuttle network through time, by IGBP",
     "land-cover class, with a record-length inset (poster version of manuscript Figure 2).", "",
     "DESCRIPTION:",
     "Same data, gates and processing as manuscript Figure 2 (same snapshot, same IGBP palette and",
     "order from R/plot_constants.R::PAPER_IGBP_ORDER/PAPER_IGBP_COLOURS). Marconi, La Thuile and",
     "FLUXNET2015 cumulative site-year lines are COMPARISON DATA ONLY, not primary data (CLAUDE.md",
-    "Hard Rule 1); each is labelled inside the panel, just left of its 2025 end and just above",
-    "the line, on a white box. The framed inset is the record-length histogram (sites by years",
+    "Hard Rule 1); each is labelled in bold in its line's colour in the white space below the",
+    "inset, joined to its own line by a thin vertical leader in the same colour. The Marconi and",
+    "FLUXNET2015 leaders cross other comparison lines (and Marconi's the top of the stacked areas)",
+    "on the way down; see GEOMETRY CHECK. The inset (no frame) is the record-length histogram (sites by years",
     "with data, stacked by IGBP class) with dashed lines at 5, 10 and 20 years. The IGBP legend",
     paste0("is a ", if (LEGEND_LAYOUT == "bottom") "5-column by 3-row block under the x axis" else "2-column block at the right",
            ". y axis 0 to ", format(Y_LIM, big.mark = ","), " site-years."),
@@ -808,11 +854,11 @@ if (poster_mode) {
                        "data/snapshots/sites_la_thuile_clean.csv", "data/snapshots/years_la_thuile.csv",
                        "data/lists/LaThuileList.xlsx",
                        "data/snapshots/sites_fluxnet2015_clean.csv", "data/snapshots/years_fluxnet2015.csv"),
-    notes = paste0("AGU26 poster version of Figure 2, round 3 (16x10in); not a manuscript/SI figure. Snapshot: ",
+    notes = paste0("AGU26 poster version of Figure 2, round 4 (16x10in); not a manuscript/SI figure. Snapshot: ",
                     SNAP_FILE, " (the pin used by the paper's Figure 2). Value checks vs manuscript objects: areas=",
                     val_area, ", lines=", val_line, ", inset=", val_hist, ". Legend layout: ", LEGEND_LAYOUT,
                     "; y limit ", Y_LIM, ". Marconi/La Thuile/FLUXNET2015 are comparison data (Hard Rule 1). ",
-                    "Supersedes fig02_poster_cumulative_siteyears_igbp_r2.* (round 2). See .legend.txt.")
+                    "Round 4: inset frame removed; comparison-line labels below the inset with leaders. Supersedes ..._r3.* (round 3). See .legend.txt.")
   )
 
   msg("=== Poster mode: Figure 2 complete ===")

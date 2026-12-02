@@ -1,0 +1,13 @@
+{
+  "run_datetime_utc": "2026-12-02T15:02:17Z",
+  "pipeline_version": "42372c5",
+  "input_sources": [
+    "SHUTTLE_MONITOR/listings/fluxnet_shuttle_snapshot_20261130T111830.csv",
+    "data/snapshots/fluxnet_shuttle_snapshot_20260414T154430.csv",
+    "data/snapshots/fluxnet_shuttle_snapshot_20260920T102211.csv",
+    "data/snapshots/site_year_data_presence.csv",
+    "SHUTTLE_MONITOR/logs/shuttle_listall_20261202T080012.log",
+    "SHUTTLE_MONITOR/logs/shuttle_listall_20261202T080057.log"
+  ],
+  "notes": "AGU26 poster round 4 step 1 numbers. Today's live listing failed for ICOS (two runs), so site, IGBP and site-year numbers use the 30 Nov 2026 listing; today's AmeriFlux/TERN counts and the AU-GWW status are from today's Shuttle logs. Two site-year definitions: see the definition column."
+}

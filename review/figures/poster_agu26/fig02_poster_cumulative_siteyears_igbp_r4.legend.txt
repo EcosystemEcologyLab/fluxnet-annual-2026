@@ -1,0 +1,31 @@
+FIGURE LEGEND -- fig02_poster_cumulative_siteyears_igbp_r4.png (AGU26 poster version, round 4)
+============================================================
+
+Not a numbered manuscript or SI figure. Built for the AGU 2026 poster (10 December 2026);
+see logs/prompts/2026-12-02_agu26_poster_figures_round4.md. Supersedes round 3
+(fig02_poster_cumulative_siteyears_igbp_r3.*), kept on disk with the earlier rounds.
+
+TITLE: Cumulative site-years of the FLUXNET Shuttle network through time, by IGBP
+land-cover class, with a record-length inset (poster version of manuscript Figure 2).
+
+DESCRIPTION:
+Same data, gates and processing as manuscript Figure 2 (same snapshot, same IGBP palette and
+order from R/plot_constants.R::PAPER_IGBP_ORDER/PAPER_IGBP_COLOURS). Marconi, La Thuile and
+FLUXNET2015 cumulative site-year lines are COMPARISON DATA ONLY, not primary data (CLAUDE.md
+Hard Rule 1); each is labelled in bold in its line's colour in the white space below the
+inset, joined to its own line by a thin vertical leader in the same colour. The Marconi and
+FLUXNET2015 leaders cross other comparison lines (and Marconi's the top of the stacked areas)
+on the way down; see GEOMETRY CHECK. The inset (no frame) is the record-length histogram (sites by years
+with data, stacked by IGBP class) with dashed lines at 5, 10 and 20 years. The IGBP legend
+is a 5-column by 3-row block under the x axis. y axis 0 to 6,500 site-years.
+No figure title, panel letter, or site/site-year counts are drawn in the image.
+
+SAME VALUES AS THE PAPER (ggplot2::layer_data() vs the manuscript objects): stacked areas=TRUE, comparison lines=TRUE, inset histogram=TRUE, threshold lines=TRUE. Gate checks earlier in the script passed.
+
+GEOMETRY CHECK (passed): panel 13.65 x 7.07 in; labels (in): Marconi x 2.83-4.43 y 0.59-0.89; La Thuile x 5.67-7.50 y 1.79-2.09; FLUXNET2015 x 2.63-5.48 y 1.09-1.40; leaders: Marconi at 2001.5 from 540 down to its line at 96 (anchor 0.13 in from the other lines; crosses La Thuile, FLUXNET2015, stacked areas (96 to 219)); La Thuile at 2006.0 from 1644 down to its line at 958 (anchor 0.32 in from the other lines; crosses nothing); FLUXNET2015 at 2003.5 from 1005 down to its line at 397 (anchor 0.19 in from the other lines; crosses La Thuile, stacked areas (397 to 425)); inset 0.53-8.40 x 2.50-6.94 in, frame removed; max stacked total under inset 1968 (inset bottom 2300); max comparison line under inset 1327.
+
+Measured text sizes (pt): axis_title 32.2-32.2; legend 28-28; other 30-30; tick 32.2-32.2.
+
+DATA: data/snapshots/fluxnet_shuttle_snapshot_20260920T102211.csv
+
+SOURCE: scripts/generate_fig_cumulative_siteyears.R, FLUXNET_POSTER_MODE=1 block.

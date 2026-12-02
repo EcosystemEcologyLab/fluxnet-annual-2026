@@ -1,0 +1,12 @@
+{
+  "run_datetime_utc": "2026-12-02T15:12:19Z",
+  "pipeline_version": "43cd9f9",
+  "input_sources": [
+    "data/snapshots/fluxnet_shuttle_snapshot_20260901T094522.csv",
+    "data/snapshots/representativeness_metrics_fig4.csv",
+    "review/figures/draft_manuscript_v1/SupTables/supplementary_data_2_sampling_ratios.csv",
+    "review/figures/draft_manuscript_v1/fig_07_network_sampling.legend.txt",
+    "review/figures/draft_manuscript_v1/SupFigs/figS7_sampling_gridded_at_tower.legend.txt"
+  ],
+  "notes": "AGU26 poster version of Figure 7, round 4 (three panels: Jaccard, Koppen-Geiger, biomass); not a manuscript/SI figure. Snapshot: data/snapshots/fluxnet_shuttle_snapshot_20260901T094522.csv (the pin used by the paper's Figure 7). Jaccard values and per-class bars verified against the paper's outputs (all match). 12.5x16in. Supersedes fig07_poster_network_completeness_r3.* (round 3). See .legend.txt."
+}

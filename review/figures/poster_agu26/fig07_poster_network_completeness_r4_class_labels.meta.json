@@ -1,0 +1,8 @@
+{
+  "run_datetime_utc": "2026-12-02T15:12:18Z",
+  "pipeline_version": "43cd9f9",
+  "input_sources": [
+    "data/snapshots/fluxnet_shuttle_snapshot_20260901T094522.csv"
+  ],
+  "notes": "Class code -> AGU26 poster label map for fig07_poster_network_completeness_r4 (Koppen-Geiger and biomass panels)."
+}

@@ -2769,15 +2769,22 @@ if (presentation_mode) {
 ## on the three-decimal string), written with an _r3 suffix; round 2
 ## (fig07_poster_network_completeness.*) is kept on disk and reproducible from
 ## commit d887f73. Task: logs/prompts/2026-11-30_agu26_poster_figures_round3.md.
+## Round 4 (2026-12-02): three panels -- (1) the Jaccard dot panel, taller, with
+## larger markers and text; (2) Koppen-Geiger and (3) biomass sampling-ratio bars
+## (biomass replaces aridity; NEE dropped), 12.5 x 16 in, _r4 suffix. Round 3
+## (..._r3.*) is kept on disk and reproducible from commit 92b825e. Task:
+## logs/prompts/2026-12-02_agu26_poster_figures_round4.md.
 ## =============================================================================
 poster_mode <- identical(Sys.getenv("FLUXNET_POSTER_MODE"), "1")
 if (poster_mode) {
-  msg("\n=== Poster mode: building AGU26 poster Figure 7 (round 3, four panels, J to 2 decimals) ===")
-  POSTER_STEM <- file.path("review", "figures", "poster_agu26", "fig07_poster_network_completeness_r3")
+  msg("\n=== Poster mode: building AGU26 poster Figure 7 (round 4, three panels) ===")
+  POSTER_STEM <- file.path("review", "figures", "poster_agu26", "fig07_poster_network_completeness_r4")
   fs::dir_create(dirname(POSTER_STEM))
-  W_IN <- 12.5; H_IN <- 20
+  W_IN <- 12.5; H_IN <- 16
   BAR_HEX <- "#0072B2"          # Okabe-Ito blue, one colour for every bar and marker
-  CLASS_PT <- 26; VALUE_PT <- 26; HEADER_PT <- 32; AXIS_TITLE_PT <- 34; TICK_PT <- 28; KEY_PT <- 26
+  CLASS_PT <- 26; VALUE_PT <- 34; HEADER_PT <- 32; AXIS_TITLE_PT <- 34; TICK_PT <- 28; KEY_PT <- 30
+  P1_CLASS_PT <- 34; P1_PT_SIZE <- 10; P1_STROKE <- 3    # round 4: panel 1 reads from about 2 m
+  P1_HEIGHT_WEIGHT <- 16                                 # panel 1 height, in bar-row units (bars: 13 + 7 rows)
   J_FMT <- function(j) sprintf("%.2f", j)   # from the stored double, never from a 3-decimal string
   ## Values the round-3 brief expects (site's own value; gridded value at the site for land cover and NEE).
   J_EXPECTED <- c(aridity = "0.67", biomass = "0.64", et = "0.48", koppen = "0.40", igbp = "0.35", nee = "0.16")
@@ -2854,7 +2861,7 @@ if (poster_mode) {
   P1_XLIM <- c(0, 1)
   p1_base <- function(lbl = NULL) {
     p <- ggplot2::ggplot(p1_pts, ggplot2::aes(x = j, y = axis_label)) +
-      ggplot2::geom_point(ggplot2::aes(shape = type, fill = type), size = 7, stroke = 2.2, colour = BAR_HEX) +
+      ggplot2::geom_point(ggplot2::aes(shape = type, fill = type), size = P1_PT_SIZE, stroke = P1_STROKE, colour = BAR_HEX) +
       ggplot2::scale_shape_manual(values = c(21, 21), name = NULL) +
       ggplot2::scale_fill_manual(values = setNames(c(BAR_HEX, "white"), c(KEY_SITE, KEY_GRID)), name = NULL) +
       ggplot2::scale_x_continuous(limits = P1_XLIM, breaks = seq(0, 1, 0.25), labels = c("0", "0.25", "0.5", "0.75", "1"),
@@ -2862,13 +2869,13 @@ if (poster_mode) {
       ggplot2::labs(x = "Weighted Jaccard overlap", y = NULL) +
       agu_poster_theme(axis_title_pt = AXIS_TITLE_PT, tick_pt = TICK_PT, legend_pt = KEY_PT) +
       ggplot2::theme(
-        axis.text.y = ggplot2::element_text(size = CLASS_PT, margin = ggplot2::margin(r = 6)),
+        axis.text.y = ggplot2::element_text(size = P1_CLASS_PT, margin = ggplot2::margin(r = 6)),
         axis.text.x = ggplot2::element_text(margin = ggplot2::margin(t = 6)),
         axis.ticks.length = grid::unit(10, "pt"),   # outward, so no tick runs into a value label
         panel.grid.major.y = ggplot2::element_line(colour = "grey90", linewidth = nature_lwd(0.3 * AGU_POSTER_LINE_SCALE)),
         legend.position = "top", legend.justification = c(0, 1), legend.location = "plot",
         legend.margin = ggplot2::margin(0, 0, 4, 0), legend.key.spacing.x = grid::unit(0.4, "in"),
-        legend.key.size = grid::unit(0.4, "in")
+        legend.key.size = grid::unit(0.55, "in")
       )
     if (!is.null(lbl)) {
       p <- p + ggplot2::geom_text(data = lbl, ggplot2::aes(x = lx, y = axis_label, label = label, hjust = hj),
@@ -2878,7 +2885,7 @@ if (poster_mode) {
   }
   p1_w_in <- agu_poster_panel_size_in(p1_base(), W_IN, 4)[["width"]]
   in_per_unit <- p1_w_in / (diff(P1_XLIM) * 1.03)
-  pt_r_in <- (7 * ggplot2::.pt + 2.2 * ggplot2::.stroke / 2) / 72 / 2
+  pt_r_in <- (P1_PT_SIZE * ggplot2::.pt + P1_STROKE * ggplot2::.stroke / 2) / 72 / 2
   GAP_IN <- 0.12
   lab_w_in <- function(s) systemfonts::string_width(s, family = AGU_POSTER_FONT, size = VALUE_PT, res = 72) / 72
   p1_lbl <- p1_pts |> dplyr::group_by(axis) |> dplyr::mutate(
@@ -2905,29 +2912,23 @@ if (poster_mode) {
   }
   panel1 <- p1_base(p1_lbl)
 
-  ## ---- Panels 2-4: sampling-ratio bars -------------------------------------
-  stopifnot(identical(PANEL_SPECS[["E"]]$axis, "nee"))
-  e <- nee_result$edges
-  if (length(e) != 5 || e[5] != 0) stop("NEE bin edges are not the expected 5 edges ending at 0: ", paste(e, collapse = ", "), call. = FALSE)
-  mm <- function(x) gsub("-", "−", as.character(x), fixed = TRUE)
-  POSTER_NEE_LABELS <- setNames(c(
-    "Unvegetated", sprintf("Sink, below %s", mm(e[1])),
-    sprintf("Sink, %s to %s", mm(e[1]), mm(e[2])), sprintf("Sink, %s to %s", mm(e[2]), mm(e[3])),
-    sprintf("Sink, %s to %s", mm(e[3]), mm(e[4])), sprintf("Sink, %s to %s", mm(e[4]), mm(e[5])),
-    sprintf("Source, above %s", mm(e[5]))), as.character(1:7))
+  ## ---- Panels 2-3: sampling-ratio bars (Koppen-Geiger, biomass) -------------
   POSTER_KG_LABELS <- setNames(c(
     "Tropical rainforest (Af)", "Tropical monsoon (Am)", "Tropical savanna (Aw)",
     "Steppe (BS)", "Desert (BW)",
     "Temperate, humid (Cf)", "Mediterranean (Cs)", "Temperate, dry winter (Cw)",
     "Continental, humid (Df)", "Continental, dry summer (Ds)", "Continental, dry winter (Dw)",
     "Ice cap (EF)", "Tundra (ET)"), TL_ORDER)
-  POSTER_ARIDITY_LABELS <- setNames(c("Hyper-arid", "Arid", "Semi-arid", "Dry sub-humid",
-                                      "Humid (low)", "Humid (moderate)", "Hyper-humid"), ARIDITY_ORDER)
+  ## Biomass: the paper's bins (BIOMASS_LABEL_MAP, Fig. 7 panel d), with the unit on
+  ## each label because the poster header is "Biomass, J = ..." without a unit.
+  POSTER_BIOMASS_LABELS <- setNames(paste0(gsub("-", "\u2013", BIOMASS_LABEL_MAP, fixed = TRUE), " Mg ha\u207b\u00b9"),
+                                    names(BIOMASS_LABEL_MAP))
+  msg("Poster biomass class labels: ", paste(sprintf("%s=%s", names(POSTER_BIOMASS_LABELS), POSTER_BIOMASS_LABELS), collapse = "; "))
   BAR_PANELS <- list(
-    list(letter = "C", axis = "aridity", head = "Aridity", labels = POSTER_ARIDITY_LABELS),
-    list(letter = "A", axis = "koppen",  head = "Köppen-Geiger", labels = POSTER_KG_LABELS),
-    list(letter = "E", axis = "nee",     head = "NEE (g C m⁻² yr⁻¹)", labels = POSTER_NEE_LABELS)
+    list(letter = "A", axis = "koppen",  head = "K\u00f6ppen-Geiger", labels = POSTER_KG_LABELS),
+    list(letter = "D", axis = "biomass", head = "Biomass",       labels = POSTER_BIOMASS_LABELS)
   )
+  HEADER_EXPECTED <- c(koppen = "K\u00f6ppen-Geiger, J = 0.40", biomass = "Biomass, J = 0.64")
   bar_lwd <- nature_lwd(NATURE_LINEWIDTH_MIN * AGU_POSTER_LINE_SCALE)
   build_poster_bars <- function(bp, bottom) {
     spec <- PANEL_SPECS[[bp$letter]]
@@ -2994,7 +2995,7 @@ if (poster_mode) {
   if (!all(hdr_vs_p1)) stop("Poster Figure 7: header J differs from panel 1. Not saving.", call. = FALSE)
 
   ## Strings actually drawn in the built plots: panel 1 point labels and the
-  ## panel 2-4 headers, against the expected two-decimal values.
+  ## panel 2-3 headers, against the expected two-decimal values and header text.
   exp_p1 <- dplyr::bind_rows(
     tibble::tibble(axis = names(J_EXPECTED), expected = unname(J_EXPECTED), type = KEY_SITE),
     tibble::tibble(axis = names(J_EXPECTED_GRID), expected = unname(J_EXPECTED_GRID), type = KEY_GRID))
@@ -3003,7 +3004,7 @@ if (poster_mode) {
     dplyr::mutate(ok = !is.na(drawn) & drawn == expected)
   hdr_drawn <- vapply(names(bars), function(ax) bars[[ax]]$plot$labels$title, "")
   hdr_drawn_j <- sub(".*, J = ", "", hdr_drawn)
-  hdr_ok <- hdr_drawn_j == J_EXPECTED[names(bars)] &
+  hdr_ok <- hdr_drawn == HEADER_EXPECTED[names(bars)] & hdr_drawn_j == J_EXPECTED[names(bars)] &
     hdr_drawn_j == p1_lbl$label[match(paste(names(bars), KEY_SITE), paste(p1_lbl$axis, p1_lbl$type))]
   all_layer_labels <- as.character(ggplot2::layer_data(panel1, 2)$label)
   fmt_ok <- all(grepl("^[01]\\.[0-9]{2}$", c(all_layer_labels, hdr_drawn_j)))
@@ -3018,8 +3019,8 @@ if (poster_mode) {
 
   ## ---- Compose ------------------------------------------------------------
   n_rows <- vapply(bars, `[[`, integer(1), "n_rows")
-  poster_7 <- patchwork::wrap_elements(full = panel1) / bars$aridity$plot / bars$koppen$plot / bars$nee$plot +
-    patchwork::plot_layout(heights = c(10.3, n_rows))
+  poster_7 <- patchwork::wrap_elements(full = panel1) / bars$koppen$plot / bars$biomass$plot +
+    patchwork::plot_layout(heights = c(P1_HEIGHT_WEIGHT, n_rows))
 
   sizes_7 <- agu_poster_measure_by_role(poster_7, W_IN, H_IN)
   size_summ_7 <- agu_poster_check_sizes(sizes_7, "Poster Figure 7")
@@ -3047,8 +3048,8 @@ if (poster_mode) {
   grob_vals <- sort(all_text_labels[grepl("^0\\.[0-9]+$", all_text_labels)])
   grob_hdr  <- all_text_labels[grepl(", J = ", all_text_labels)]
   msg("Value strings in the rendered grob tree: ", paste(grob_vals, collapse = ", "), "; headers: ", paste(grob_hdr, collapse = " | "))
-  if (!identical(grob_vals, sort(c(unname(J_EXPECTED), unname(J_EXPECTED_GRID)))) || length(grob_hdr) != 3 ||
-      !all(sub(".*, J = ", "", grob_hdr) %in% J_EXPECTED[c("aridity", "koppen", "nee")])) {
+  if (!identical(grob_vals, sort(c(unname(J_EXPECTED), unname(J_EXPECTED_GRID)))) || length(grob_hdr) != 2 ||
+      !setequal(grob_hdr, HEADER_EXPECTED)) {
     stop("Poster Figure 7: rendered value strings differ from the expected set. Not saving.", call. = FALSE)
   }
 
@@ -3056,42 +3057,42 @@ if (poster_mode) {
   msg("Saved: ", saved_7$png, ", ", saved_7$pdf)
 
   label_table <- dplyr::bind_rows(
-    tibble::tibble(panel = "Aridity", code = names(POSTER_ARIDITY_LABELS), label = unname(POSTER_ARIDITY_LABELS)),
     tibble::tibble(panel = "Koppen-Geiger", code = names(POSTER_KG_LABELS), label = unname(POSTER_KG_LABELS)),
-    tibble::tibble(panel = "NEE", code = unname(NEE_LABEL_MAP), label = unname(POSTER_NEE_LABELS))
+    tibble::tibble(panel = "Biomass", code = names(POSTER_BIOMASS_LABELS), label = unname(POSTER_BIOMASS_LABELS),
+                   paper_label = unname(BIOMASS_LABEL_MAP[names(POSTER_BIOMASS_LABELS)]))
   )
   readr::write_csv(label_table, paste0(POSTER_STEM, "_class_labels.csv"))
   write_output_metadata(paste0(POSTER_STEM, "_class_labels.csv"), input_sources = c(CURRENT_SNAPSHOT),
-                        notes = "Class code -> AGU26 poster label map for fig07_poster_network_completeness_r3 (aridity, Koppen-Geiger, NEE panels).")
+                        notes = "Class code -> AGU26 poster label map for fig07_poster_network_completeness_r4 (Koppen-Geiger and biomass panels).")
   readr::write_csv(j_check, paste0(POSTER_STEM, "_jaccard_check.csv"))
   write_output_metadata(paste0(POSTER_STEM, "_jaccard_check.csv"),
                         input_sources = c(metrics_fig4_path, sampling_csv_path,
                                           "review/figures/draft_manuscript_v1/fig_07_network_sampling.legend.txt",
                                           "review/figures/draft_manuscript_v1/SupFigs/figS7_sampling_gridded_at_tower.legend.txt"),
-                        notes = "Weighted Jaccard values shown (2 decimals, column shown) in the AGU26 poster Figure 7 round 3, compared with the paper's metrics CSV, figure legends and a recomputation from the sampling-ratio table.")
+                        notes = "Weighted Jaccard values shown (2 decimals, column shown) in the AGU26 poster Figure 7 round 4, compared with the paper's metrics CSV, figure legends and a recomputation from the sampling-ratio table.")
 
   writeLines(c(
-    "FIGURE LEGEND -- fig07_poster_network_completeness_r3.png (AGU26 poster version of Figure 7, round 3)",
+    "FIGURE LEGEND -- fig07_poster_network_completeness_r4.png (AGU26 poster version of Figure 7, round 4)",
     strrep("=", 60), "",
     "Not a numbered manuscript or SI figure. Built for the AGU 2026 poster (10 December 2026);",
-    "see logs/prompts/2026-11-30_agu26_poster_figures_round3.md (layout from round 2,",
-    "logs/prompts/2026-11-30_agu26_poster_figures_round2.md). Supersedes round 2",
-    "(fig07_poster_network_completeness.*) and the 5 November fig07_poster_koppen_aridity.*,",
-    "both kept on disk. Only change from round 2: Jaccard values printed to two decimals.", "",
+    "see logs/prompts/2026-12-02_agu26_poster_figures_round4.md. Supersedes round 3",
+    "(fig07_poster_network_completeness_r3.*), kept on disk with the earlier rounds. Changes from",
+    "round 3: three panels instead of four (biomass replaces aridity; NEE dropped); the Jaccard",
+    "panel is taller, with larger markers and text.", "",
     "TITLE: Network sampling of the FLUXNET Shuttle snapshot, several ways.", "",
     "DESCRIPTION:",
     "Top panel: weighted Jaccard overlap between the global land distribution and the network's",
     "distribution for each of the paper's six axes (Koppen-Geiger, land cover, aridity, biomass,",
     "NEE, ET), one row per axis, sorted by value, value printed beside each marker (2 decimals,",
-    "rounded from the stored values, not from the paper legends' 3-decimal strings). Filled markers: each site's own value (main Figure 7, 'Geo vs",
+    "rounded from the stored values). Filled markers: each site's own value (main Figure 7, 'Geo vs",
     "Data'). Open markers, land cover and NEE only: the gridded value at the site's coordinates",
     "(Supplementary Figure S7, 'Geo vs Geo').",
-    "Lower three panels: per-class sampling ratio (share of sites in a class / share of land area",
-    "in that class) for aridity, Koppen-Geiger and NEE, site's own value (as main Figure 7), log2",
-    "axis, reference line at 1x, faint lines at 1/5x, 1/2x, 2x, 5x; bars truncated at 1/5x and 5x",
-    "with the exact ratio written inside the bar end; a class with land but no sites is an empty",
-    "dashed bar marked 'none'. Each panel header gives the axis and its weighted Jaccard value.",
-    "One bar colour (#0072B2); no tower counts or land percentages are drawn.", "",
+    "Lower two panels: per-class sampling ratio (share of sites in a class / share of land area",
+    "in that class) for Koppen-Geiger and above-ground biomass (the paper's seven biomass bins, Mg ha-1),",
+    "site's own value (as main Figure 7), log2 axis, reference line at 1x, faint lines at 1/5x, 1/2x,",
+    "2x, 5x; bars truncated at 1/5x and 5x with the exact ratio written inside the bar end; a class",
+    "with land but no sites is an empty dashed bar marked 'none'. Each panel header gives the axis",
+    "and its weighted Jaccard value. One bar colour (#0072B2); no tower counts or land percentages.", "",
     "JACCARD VALUES SHOWN (site's own value / gridded value at the site):",
     paste0("  ", AXES$axis_label, ": ", J_FMT(AXES$j_site),
            ifelse(AXES$axis %in% GRID_AXES, paste0(" / ", J_FMT(AXES$j_grid)), "")),
@@ -3103,9 +3104,9 @@ if (poster_mode) {
     "and against each other, in the built plots and in the rendered grob tree.", "",
     "BAR VALUES: land share, tower count, 'none' classes, clipped bar length and clip annotations",
     "checked class by class against supplementary_data_2_sampling_ratios.csv (geo_vs_data): all match.", "",
-    "CLASS LABELS: see fig07_poster_network_completeness_class_labels.csv (code -> poster label).",
-    "Koppen-Geiger labels reuse the 5 November poster labels; aridity uses the CGIAR/UNEP class",
-    "names in sentence case; NEE bins are labelled by sign and range, units in the panel header.", "",
+    "CLASS LABELS: see fig07_poster_network_completeness_r4_class_labels.csv (code -> poster label).",
+    "Koppen-Geiger labels reuse the earlier poster labels; biomass labels are the paper's bin",
+    "labels (BIOMASS_LABEL_MAP) with the unit added.", "",
     paste0("Measured text sizes (pt): ", paste(sprintf("%s %s-%s", size_summ_7$role, size_summ_7$min_pt, size_summ_7$max_pt), collapse = "; "), "."),
     paste0("Print size: ", W_IN, " x ", H_IN, " in."), "",
     paste0("DATA: ", CURRENT_SNAPSHOT, " (the pin this script, and the paper's Figure 7, use)."), "",
@@ -3117,10 +3118,10 @@ if (poster_mode) {
     input_sources = c(CURRENT_SNAPSHOT, metrics_fig4_path, sampling_csv_path,
                       "review/figures/draft_manuscript_v1/fig_07_network_sampling.legend.txt",
                       "review/figures/draft_manuscript_v1/SupFigs/figS7_sampling_gridded_at_tower.legend.txt"),
-    notes = paste0("AGU26 poster version of Figure 7, round 3 (four panels, J to 2 decimals); not a manuscript/SI figure. Snapshot: ",
+    notes = paste0("AGU26 poster version of Figure 7, round 4 (three panels: Jaccard, Koppen-Geiger, biomass); not a manuscript/SI figure. Snapshot: ",
                    CURRENT_SNAPSHOT, " (the pin used by the paper's Figure 7). Jaccard values and per-class bars ",
                    "verified against the paper's outputs (all match). ", W_IN, "x", H_IN, "in. Supersedes ",
-                   "fig07_poster_network_completeness.* (round 2). See .legend.txt.")
+                   "fig07_poster_network_completeness_r3.* (round 3). See .legend.txt.")
   )
   msg("=== Poster mode: Figure 7 complete ===")
 }

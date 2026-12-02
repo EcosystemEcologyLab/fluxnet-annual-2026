@@ -1,0 +1,21 @@
+panel,code,label,paper_label
+Koppen-Geiger,Af,Tropical rainforest (Af),NA
+Koppen-Geiger,Am,Tropical monsoon (Am),NA
+Koppen-Geiger,Aw,Tropical savanna (Aw),NA
+Koppen-Geiger,BS,Steppe (BS),NA
+Koppen-Geiger,BW,Desert (BW),NA
+Koppen-Geiger,Cf,"Temperate, humid (Cf)",NA
+Koppen-Geiger,Cs,Mediterranean (Cs),NA
+Koppen-Geiger,Cw,"Temperate, dry winter (Cw)",NA
+Koppen-Geiger,Df,"Continental, humid (Df)",NA
+Koppen-Geiger,Ds,"Continental, dry summer (Ds)",NA
+Koppen-Geiger,Dw,"Continental, dry winter (Dw)",NA
+Koppen-Geiger,EF,Ice cap (EF),NA
+Koppen-Geiger,ET,Tundra (ET),NA
+Biomass,1,0–5 Mg ha⁻¹,0–5
+Biomass,2,5–13 Mg ha⁻¹,5–13
+Biomass,3,13–27 Mg ha⁻¹,13–27
+Biomass,4,27–51 Mg ha⁻¹,27–51
+Biomass,5,51–94 Mg ha⁻¹,51–94
+Biomass,6,94–171 Mg ha⁻¹,94–171
+Biomass,7,>171 Mg ha⁻¹,>171

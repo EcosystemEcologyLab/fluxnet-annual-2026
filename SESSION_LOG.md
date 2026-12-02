@@ -4,6 +4,17 @@ A running record of Claude Code investigation reports, audits, and summaries for
 
 Convention: Claude Code prepends new entries at the top of this file (reverse chronological order — most recent first), then commits and pushes immediately. Prompts and back-and-forth are not logged here, only Claude Code's structured outputs (reports, audits, investigation summaries).
 
+## 2026-12-02 — SHUTTLE_MONITOR townhall G1/G3 by IGBP class and country, started
+
+Prompt: `logs/prompts/2026-12-02_shuttle_townhall_G_ic.md`.
+- **New figures** in `SHUTTLE_MONITOR/figures/townhall_candidates/`: G1i and G1c (sites added since
+  14 April, stacked by IGBP class and by country), and G3i and G3c (site-years listed from 14 April,
+  stacked by IGBP class as in A3 and by country as in A4). Plus `contact_sheet_G_ic.png`.
+- **Same as G1 and G3:** listings, AU-GWW carry-forward, labels and style.
+- Existing candidate files stay unchanged. Listings only, no downloads.
+
+---
+
 ## 2026-12-02 — SHUTTLE_MONITOR townhall figures after Dario's comments, done
 
 Prompt: `logs/prompts/2026-12-02_shuttle_townhall_dario.md`. Report:

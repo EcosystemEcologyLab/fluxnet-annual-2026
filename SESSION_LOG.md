@@ -4,6 +4,31 @@ A running record of Claude Code investigation reports, audits, and summaries for
 
 Convention: Claude Code prepends new entries at the top of this file (reverse chronological order — most recent first), then commits and pushes immediately. Prompts and back-and-forth are not logged here, only Claude Code's structured outputs (reports, audits, investigation summaries).
 
+## 2026-12-02 — AGU26 poster round 5 (NEE by IGBP, clipped axis), done
+
+Prompt: `logs/prompts/2026-12-02_agu26_poster_figures_round5.md`. Report:
+`review/figures/poster_agu26/report_2026-12-02_r5.md`. Commits `7b6d8be` (figure, script) and `97a864f`
+(report).
+
+- **New figure.** `fig_poster_nee_by_igbp_r5`, made by `scripts/poster_agu26_r5_nee_clip.R`. It is r4 with the
+  y axis set to ±1,000 g C m⁻² yr⁻¹. The size, data, colours and type sizes are as r4, and the r4 files are
+  unchanged.
+- **Boxes.** They are computed from all 656 sites and equal r4's statistics. The EBF and MF lower whiskers are
+  drawn only to the edge.
+- **Clipped sites.** 13 sites fall outside the range: 12 below (IT-Lav, CN-Sb2, KR-TwC, US-Dk3, CN-Ash, BR-Ji3,
+  AU-Wom, TH-Kog, CN-Sb1, CN-Mxn, CR-Fsc, BJ-Db1) and 1 above (US-Bi2, CRO, +1,677.8). Each is a triangle just
+  outside the axis edge at its class. They sit outside because dots just inside ±1,000 and the inward ticks
+  leave no room inside.
+- **Checks.** All 19 checks pass, including box statistics equal to r4 and 13 triangles for 13 clipped sites.
+  The PNG was viewed at full size.
+- **Scope.** `git status` shows only the r5 files, so the paper is unchanged.
+- **Messaging.** "claude-ea" was not reachable (no other session running; Remote Control off), so no message
+  was sent.
+- **Fixed before committing:** triangles overlapping inside the panel, boxes against the panel edges, and
+  whiskers through the class labels.
+
+---
+
 ## 2026-12-02 — AGU26 poster round 5 (NEE by IGBP, clipped axis), started
 
 Prompt: `logs/prompts/2026-12-02_agu26_poster_figures_round5.md`.

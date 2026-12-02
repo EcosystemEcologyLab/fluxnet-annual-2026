@@ -4,6 +4,17 @@ A running record of Claude Code investigation reports, audits, and summaries for
 
 Convention: Claude Code prepends new entries at the top of this file (reverse chronological order — most recent first), then commits and pushes immediately. Prompts and back-and-forth are not logged here, only Claude Code's structured outputs (reports, audits, investigation summaries).
 
+## 2026-12-02 — AGU26 poster round 5 (NEE by IGBP, clipped axis), started
+
+Prompt: `logs/prompts/2026-12-02_agu26_poster_figures_round5.md`.
+- **New figure.** `fig_poster_nee_by_igbp_r5` is made from r4 with the y axis set to ±1,000 g C m⁻² yr⁻¹.
+- **Clipped sites.** Sites outside that range are drawn as edge triangles, and they are listed in the
+  legend and the report.
+- **Boxes.** They are computed from all sites and checked against r4.
+- **Scope.** The r4 files are kept, and the paper's outputs stay unchanged.
+
+---
+
 ## 2026-12-02 — AGU26 poster round 4 (figures and numbers), done
 
 Prompt: `logs/prompts/2026-12-02_agu26_poster_figures_round4.md`. Report:

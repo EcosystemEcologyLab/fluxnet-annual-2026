@@ -4,6 +4,31 @@ A running record of Claude Code investigation reports, audits, and summaries for
 
 Convention: Claude Code prepends new entries at the top of this file (reverse chronological order — most recent first), then commits and pushes immediately. Prompts and back-and-forth are not logged here, only Claude Code's structured outputs (reports, audits, investigation summaries).
 
+## 2026-12-02 — SHUTTLE_MONITOR figure tidy, done
+
+Prompt: `logs/prompts/2026-12-02_shuttle_monitor_tidy.md`. Report:
+`SHUTTLE_MONITOR/docs/report_back_2026-12-02_tidy.md` (lists every file moved). Commit `cc0e58e`.
+
+- **Kept.** The eight AGU townhall figures (32 files) moved to `SHUTTLE_MONITOR/figures/agu26_townhall/`.
+  That folder also has a new `contact_sheet_agu26_townhall.png` (+ meta), tiled from the existing PNGs by the
+  new `code/07_agu26_contact_sheet.R`.
+- **Archived.** The other 48 figure files (`fig_shuttle_growth`, A–F, A2–A4 and four contact sheets) moved to
+  `figures/archive/2026-12-02/`. The empty `figures/townhall_candidates/` was removed.
+- **Code.**
+  - 05 writes to `agu26_townhall/`. 06 takes `OUT` from 05, so it does too.
+  - 06's A4-legend check now reads the archived A4 legend; without that, a rerun would stop.
+  - 02–04 have an archive note at the top; their paths are unchanged.
+  - Nothing was rerun except the new contact-sheet script.
+- **README.** It has a new Figures section, and the figure rows in its Files table are updated.
+- **Checks.**
+  - All 80 moved files are byte-identical (SHA-256 before and after), including the eight kept PNGs.
+  - No file is left directly in `figures/`.
+  - Only `SHUTTLE_MONITOR/` changed, plus this log and the saved prompt.
+- **What went wrong.** The first move loop ran under zsh, which did not split the list of names, so it failed
+  before moving anything (confirmed with `git status`). It was rerun under bash.
+
+---
+
 ## 2026-12-02 — SHUTTLE_MONITOR figure tidy, started
 
 Prompt: `logs/prompts/2026-12-02_shuttle_monitor_tidy.md`.

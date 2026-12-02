@@ -4,6 +4,31 @@ A running record of Claude Code investigation reports, audits, and summaries for
 
 Convention: Claude Code prepends new entries at the top of this file (reverse chronological order — most recent first), then commits and pushes immediately. Prompts and back-and-forth are not logged here, only Claude Code's structured outputs (reports, audits, investigation summaries).
 
+## 2026-12-02 — SHUTTLE_MONITOR townhall G1/G3 by IGBP class and country, done
+
+Prompt: `logs/prompts/2026-12-02_shuttle_townhall_G_ic.md`. Report:
+`SHUTTLE_MONITOR/docs/report_back_2026-12-02_G_ic.md`. Commit `7b6f0de`. Listings only, no downloads.
+
+**Script.** `SHUTTLE_MONITOR/code/06_townhall_G_ic.R` reuses the data, labels, layout and checks of
+`05_townhall_dario.R` (05's outputs are not rewritten). It writes four figures, plus `contact_sheet_G_ic.png`:
+
+| | Figure | Stacked by | y-axis limit |
+|---|---|---|---|
+| G1i | `cand_G1i_sites_added_by_igbp` | the 13 IGBP classes with added sites | 160 |
+| G1c | `cand_G1c_sites_added_by_country` | 7 of A4's countries + Other countries (Australia has none added) | 160 |
+| G3i | `cand_G3i_siteyears_by_igbp_from_14apr` | IGBP class, as A3 | 9,100 |
+| G3c | `cand_G3c_siteyears_by_country_from_14apr` | country, as A4 | 9,100 |
+
+- **Labels.** As in G1 and G3; no labels were merged.
+- **Added sites, 113 in total.**
+  - By IGBP class: GRA 26, WET 24, ENF 16, CRO 15, DBF 9, OSH 7, EBF 4, BSV 4, SAV 3, MF 2, DNF 1, CSH 1, WSA 1.
+  - By country: Other countries 40, United States 31, China 15, Italy 9, Canada 8, Germany 7, Japan 2, France 1.
+- **Checks.** All 90 programmatic checks pass. The stacked totals equal G1 or G3 at every listing. Each PNG and
+  the contact sheet were viewed at full size, with no overlaps.
+- **Scope.** Only `SHUTTLE_MONITOR/` changed, plus this log and the saved prompt.
+
+---
+
 ## 2026-12-02 — SHUTTLE_MONITOR townhall G1/G3 by IGBP class and country, started
 
 Prompt: `logs/prompts/2026-12-02_shuttle_townhall_G_ic.md`.

@@ -4,6 +4,48 @@ A running record of Claude Code investigation reports, audits, and summaries for
 
 Convention: Claude Code prepends new entries at the top of this file (reverse chronological order — most recent first), then commits and pushes immediately. Prompts and back-and-forth are not logged here, only Claude Code's structured outputs (reports, audits, investigation summaries).
 
+## 2026-12-02 — AGU26 poster round 4 (figures and numbers), done
+
+Prompt: `logs/prompts/2026-12-02_agu26_poster_figures_round4.md`. Report:
+`review/figures/poster_agu26/report_2026-12-02_r4.md`. Commits `43cd9f9`, `5b0f0d7`, `107879a`, `ed303c4`.
+
+- **Poster numbers** (`poster_numbers_r4.csv`). Today's live listing failed for ICOS (see the problem entry),
+  so the numbers use the 30 November listing:
+  - 784 sites (785 with AU-GWW) in 15 IGBP classes.
+  - Site-years by the span definition: 6,421 (6,434 with AU-GWW).
+  - The paper's site-year count (has_data, 20 September snapshot): 6,200; the span definition gives 6,333 on
+    the same snapshot.
+  - Sites by hub, with / without AU-GWW: 672 / 671 on 14 April; 785 / 784 on 30 November.
+  - Today's logs show AmeriFlux 381 and TERN 51, and AU-GWW is still skipped (empty site_name).
+- **Fig. 2 r4** (16 × 10 in). The inset frame is removed. The labels are in the white space under the inset,
+  with vertical leaders in the line colours. The Marconi and FLUXNET2015 leaders cross other lines; that
+  can't be avoided, and the report records it.
+- **Fig. 7 r4** (12.5 × 16 in). Three panels: a taller Jaccard panel (34 pt), then Köppen-Geiger
+  (J = 0.40) and biomass (J = 0.64) bars.
+- **NEE by IGBP.** 656 site medians from `site_flux_medians_shuttle.csv`.
+- **Quality candidates** (exploratory, from the paper's Fig. 6 inputs):
+  - A: median |VUT − CUT| = 4.94 g C m⁻² yr⁻¹ over 3,960 site-years.
+  - B: 82.25% of 3,956 site-years lie below the 1:1 line (4 skipped for missing NEE_VUT_16/84).
+  - C: DK-Sor 2022, ranked first of 750 forest site-years.
+- **Unexpected.** For candidate C, the daily REF and percentile values don't sum to the annual ones,
+  because ONEFlux picks them per resolution. The ribbon's year-end half-range is 40.8, against 14.6
+  annual.
+- **Checks.** The printed numbers, annotation placement, legend clearance, text sizes and fonts were checked
+  programmatically. Each PNG was viewed at full size.
+- **Paper outputs.** The outputs rewritten by the poster-mode runs were restored, so the paper's figures are
+  unchanged.
+- **Messaging.** "claude-ea" was not reachable (ListAgents: no other session running; Remote Control off),
+  so no message was sent.
+- **What went wrong** (beyond the ICOS listing):
+  - The first Fig. 2 run indexed anchor years by a factor, which assigned the wrong anchors; the geometry
+    check stopped it.
+  - The first Fig. 7 r4 render had overlapping panel-1 row labels.
+  - The first step 4/5 renders had overlapping class labels, clipped annotations and a legend over the
+    curve.
+  - All were fixed and re-checked before committing.
+
+---
+
 ## 2026-12-02 — AGU26 poster round 4, problem: today's Shuttle listing fails for ICOS
 
 - **Two runs failed.** `SHUTTLE_MONITOR/code/run_listing.R` was run at 08:00 and once more at 08:01. Both

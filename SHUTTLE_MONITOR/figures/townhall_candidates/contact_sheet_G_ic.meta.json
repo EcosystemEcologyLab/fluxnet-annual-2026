@@ -1,0 +1,12 @@
+{
+  "run_datetime_utc": "2026-12-02T13:51:23Z",
+  "pipeline_version": "2b327fe",
+  "input_sources": [
+    "SHUTTLE_MONITOR/figures/townhall_candidates/cand_G1i_sites_added_by_igbp.png",
+    "SHUTTLE_MONITOR/figures/townhall_candidates/cand_G1c_sites_added_by_country.png",
+    "SHUTTLE_MONITOR/figures/townhall_candidates/cand_G3i_siteyears_by_igbp_from_14apr.png",
+    "SHUTTLE_MONITOR/figures/townhall_candidates/cand_G3c_siteyears_by_country_from_14apr.png",
+    "SHUTTLE_MONITOR/code/06_townhall_G_ic.R"
+  ],
+  "notes": "Contact sheet of candidates G1i, G1c, G3i, G3c."
+}

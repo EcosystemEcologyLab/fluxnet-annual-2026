@@ -1,0 +1,15 @@
+Sites added to the FLUXNET Shuttle since 14 April 2026, cumulative, stacked by country, from 0 on
+14 April (as candidate G1). A site counts from the first listing that includes it if it was not in
+the 14 April listing. The total equals G1 at every listing (113 at the latest listing, the bold
+number). Labels as in G1: the sites added at every step at which sites were added, by hub.
+Countries as in candidate A4: the 8 countries with the most site-years in the 30 November 2026
+listing (United States, Canada, Australia, Germany, Japan, China, Italy, France) each have a
+colour; all other countries are combined in the grey 'Other countries'. Country from the ISO 3166-1
+alpha-2 code in the site_id prefix ('UK' read as GB, United Kingdom); the legend lists the bands
+top to bottom. Only the 8 country groups with at least one added site are shown. Dots mark the 10
+listings from 14 April 2026 to 30 November 2026 (one per calendar day, the last file that day);
+each listing's value holds until the next (steps). A site's site-years are last_year - first_year +
+1. AU-GWW (TERN) is absent from the 24 and 30 November 2026 listings because the Shuttle's TERN
+plugin skipped it (metadata validation error in BadmSiteGeneralInfo: empty site_name), not because
+TERN withdrew it; in this figure it is carried forward from its last listing (20 September 2026,
+2013-2025, 13 site-years, IGBP EBF) as still present on 24 and 30 November.

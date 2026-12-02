@@ -1,0 +1,14 @@
+Sites added to the FLUXNET Shuttle since 14 April 2026, cumulative, stacked by IGBP class, from 0
+on 14 April (as candidate G1). A site counts from the first listing that includes it if it was not
+in the 14 April listing. The total equals G1 at every listing (113 at the latest listing, the bold
+number). Labels as in G1: the sites added at every step at which sites were added, by hub. Classes
+in the paper's IGBP order (ENF at the bottom) and colours (PAPER_IGBP_ORDER, PAPER_IGBP_COLOURS,
+R/plot_constants.R); the legend lists the bands top to bottom. Each site is counted in its IGBP
+class in the latest listing in which it appears, at every date. Only the 13 IGBP classes with at
+least one added site are shown. Dots mark the 10 listings from 14 April 2026 to 30 November 2026
+(one per calendar day, the last file that day); each listing's value holds until the next (steps).
+A site's site-years are last_year - first_year + 1. AU-GWW (TERN) is absent from the 24 and 30
+November 2026 listings because the Shuttle's TERN plugin skipped it (metadata validation error in
+BadmSiteGeneralInfo: empty site_name), not because TERN withdrew it; in this figure it is carried
+forward from its last listing (20 September 2026, 2013-2025, 13 site-years, IGBP EBF) as still
+present on 24 and 30 November.

@@ -1,0 +1,22 @@
+{
+  "run_datetime_utc": "2026-12-02T13:51:22Z",
+  "pipeline_version": "2b327fe",
+  "input_sources": [
+    "data/snapshots/fluxnet_shuttle_snapshot_20260414T154430.csv",
+    "data/snapshots/fluxnet_shuttle_snapshot_20260428T231049.csv",
+    "data/snapshots/fluxnet_shuttle_snapshot_20260519T235757.csv",
+    "data/snapshots/fluxnet_shuttle_snapshot_20260520T000609.csv",
+    "data/snapshots/fluxnet_shuttle_snapshot_20260601T224043.csv",
+    "data/snapshots/fluxnet_shuttle_snapshot_20260624T095651.csv",
+    "data/snapshots/fluxnet_shuttle_snapshot_20260901T094522.csv",
+    "data/snapshots/fluxnet_shuttle_snapshot_20260920T102211.csv",
+    "data/snapshots/check_only/fluxnet_shuttle_snapshot_20261124T125845.csv",
+    "SHUTTLE_MONITOR/listings/fluxnet_shuttle_snapshot_20261130T111830.csv",
+    "SHUTTLE_MONITOR/tables/shuttle_growth.csv",
+    "SHUTTLE_MONITOR/tables/townhall_step_components.csv",
+    "R/plot_constants.R",
+    "SHUTTLE_MONITOR/code/05_townhall_dario.R",
+    "SHUTTLE_MONITOR/code/06_townhall_G_ic.R"
+  ],
+  "notes": "Candidate G3i: G3 stacked by IGBP class. AU-GWW carried forward from the 20 September 2026 listing into the 24 and 30 November listings (skipped by the Shuttle TERN plugin; see SHUTTLE_MONITOR/logs/shuttle_listall_20261130T111830.log). Labels and layout method from 05_townhall_dario.R; y-axis limit 9,100."
+}

@@ -4,6 +4,19 @@ A running record of Claude Code investigation reports, audits, and summaries for
 
 Convention: Claude Code prepends new entries at the top of this file (reverse chronological order — most recent first), then commits and pushes immediately. Prompts and back-and-forth are not logged here, only Claude Code's structured outputs (reports, audits, investigation summaries).
 
+## 2026-12-02 — SHUTTLE_MONITOR figure tidy, started
+
+Prompt: `logs/prompts/2026-12-02_shuttle_monitor_tidy.md`.
+- **Keep.** Move the eight G figures (G1–G4, G1i, G1c, G3i, G3c), with all their companions, to
+  `SHUTTLE_MONITOR/figures/agu26_townhall/`, and add a contact sheet built from the existing PNGs.
+- **Archive.** Move every other figure file to `figures/archive/2026-12-02/` with `git mv`, keeping the file
+  names.
+- **Code and README.** Point the output paths in 05 and 06 at `agu26_townhall/`. Add an archive note to the
+  other figure scripts, and a Figures section to the README.
+- File moves and path updates only: no reruns, no figure changes, no deletions.
+
+---
+
 ## 2026-12-02 — SHUTTLE_MONITOR townhall G1/G3 by IGBP class and country, done
 
 Prompt: `logs/prompts/2026-12-02_shuttle_townhall_G_ic.md`. Report:

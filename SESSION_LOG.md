@@ -4,6 +4,19 @@ A running record of Claude Code investigation reports, audits, and summaries for
 
 Convention: Claude Code prepends new entries at the top of this file (reverse chronological order — most recent first), then commits and pushes immediately. Prompts and back-and-forth are not logged here, only Claude Code's structured outputs (reports, audits, investigation summaries).
 
+## 2026-12-02 — SHUTTLE_MONITOR townhall figures after Dario's comments, problem: G2 labels do not fit
+
+- **Fitter.** A first label fitter that placed labels one at a time failed in G1 and G2: a box placed early
+  covered the leader of a later label (for example, 28 April over 19 May). It was replaced by a search over
+  label sides with a stacking order in which a box that spans another label's leader sits above that label.
+- **G2 still did not fit.** Its seven separate labels did not fit at any y-axis limit tried, up to 9,000 (9 × the
+  latest total, 994).
+- **Merges.** Following the prompt's merge rule, the script now merges the two adjacent labels closest in time
+  whenever no limit up to 2 × the latest total fits. G2 merges 19 May + 1 June and 1 + 20 September. G1, G3 and
+  G4 need no merges.
+
+---
+
 ## 2026-12-02 — SHUTTLE_MONITOR townhall figures after Dario's comments, started
 
 Prompt: `logs/prompts/2026-12-02_shuttle_townhall_dario.md`.

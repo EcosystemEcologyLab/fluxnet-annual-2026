@@ -4,6 +4,24 @@ A running record of Claude Code investigation reports, audits, and summaries for
 
 Convention: Claude Code prepends new entries at the top of this file (reverse chronological order — most recent first), then commits and pushes immediately. Prompts and back-and-forth are not logged here, only Claude Code's structured outputs (reports, audits, investigation summaries).
 
+## 2026-12-02 — AGU26 poster round 4 (figures and numbers), started
+
+Prompt: `logs/prompts/2026-12-02_agu26_poster_figures_round4.md`. Builds on round 3 (`92b825e`).
+1. **Poster numbers.** One live Shuttle listing via `SHUTTLE_MONITOR/code/run_listing.R`, giving
+   `poster_numbers_r4.csv`: sites, IGBP classes, site-years under both definitions, sites by hub on 14 April
+   and today with and without AU-GWW, and whether AU-GWW is still skipped.
+2. **Fig. 2 r4.** No frame around the inset; comparison-line labels moved below it, with leaders in the line
+   colours.
+3. **Fig. 7 r4.** Three panels: Jaccard dots, Köppen-Geiger bars and biomass bars.
+4. **New figure.** Site-median annual NEE by IGBP class.
+5. **Data-quality candidates A, B and C (exploratory).** VUT vs CUT; |VUT − CUT| vs u* range; one site's
+   cumulative daily NEE.
+
+All outputs go to `review/figures/poster_agu26/` with an `_r4` suffix. The paper's figures, the default
+outputs and the snapshot pins stay unchanged. No data downloads.
+
+---
+
 ## 2026-12-02 — SHUTTLE_MONITOR figure tidy, done
 
 Prompt: `logs/prompts/2026-12-02_shuttle_monitor_tidy.md`. Report:

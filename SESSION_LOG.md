@@ -4,6 +4,22 @@ A running record of Claude Code investigation reports, audits, and summaries for
 
 Convention: Claude Code prepends new entries at the top of this file (reverse chronological order — most recent first), then commits and pushes immediately. Prompts and back-and-forth are not logged here, only Claude Code's structured outputs (reports, audits, investigation summaries).
 
+## 2026-12-02 — AGU26 poster round 4, problem: today's Shuttle listing fails for ICOS
+
+- **Two runs failed.** `SHUTTLE_MONITOR/code/run_listing.R` was run at 08:00 and once more at 08:01. Both
+  runs FAILED the hub guard: "hub(s) missing from the live listing: ICOS".
+- **Cause in the Shuttle logs.** In both runs, the ICOS plugin's HTTP response did not parse:
+  "Expecting ':' delimiter: line 179815 column 1 (char 5967124)", the same position both times. The logs are
+  `SHUTTLE_MONITOR/logs/shuttle_listall_20261202T080012.log` and `…T080057.log`.
+- **No listing saved.** Following the guard, no listing was saved, and `LAST_RUN_FAILED` is set.
+- **What the same runs show.** AmeriFlux returned 381 sites and TERN 51. AU-GWW is still skipped (empty
+  site_name).
+- **Plan.** The step 1 numbers use the latest complete listing (30 November 2026,
+  `SHUTTLE_MONITOR/listings/fluxnet_shuttle_snapshot_20261130T111830.csv`), labelled as such. Today's
+  AmeriFlux and TERN counts and the AU-GWW status come from today's logs. No further retries.
+
+---
+
 ## 2026-12-02 — AGU26 poster round 4 (figures and numbers), started
 
 Prompt: `logs/prompts/2026-12-02_agu26_poster_figures_round4.md`. Builds on round 3 (`92b825e`).

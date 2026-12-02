@@ -4,6 +4,42 @@ A running record of Claude Code investigation reports, audits, and summaries for
 
 Convention: Claude Code prepends new entries at the top of this file (reverse chronological order — most recent first), then commits and pushes immediately. Prompts and back-and-forth are not logged here, only Claude Code's structured outputs (reports, audits, investigation summaries).
 
+## 2026-12-02 — SHUTTLE_MONITOR townhall figures after Dario's comments, done
+
+Prompt: `logs/prompts/2026-12-02_shuttle_townhall_dario.md`. Report:
+`SHUTTLE_MONITOR/docs/report_back_2026-12-02_dario.md`. Commit `6bc8be3`. Listings only, no downloads.
+
+**Script.** `SHUTTLE_MONITOR/code/05_townhall_dario.R` writes four figures to
+`figures/townhall_candidates/` (each as png, pdf, legend and meta), plus `contact_sheet_G.png`:
+
+| | Figure | Latest total | y-axis limit |
+|---|---|---|---|
+| G1 | `cand_G1_sites_added_by_hub` | 113 | 150 |
+| G2 | `cand_G2_siteyears_added_by_hub` | 994 | 1,740 |
+| G3 | `cand_G3_siteyears_by_hub_from_14apr` | 6,434 (14 April: 5,440) | 8,700 |
+| G4 | `cand_G4_sites_by_hub_from_14apr` | 785 (14 April: 672) | 1,360 |
+
+- **AU-GWW.** It is carried forward from 20 September (13 site-years) into 24 and 30 November in G1–G4 only,
+  and each legend says so.
+  - The skip line is in `SHUTTLE_MONITOR/logs/shuttle_listall_20261130T111830.log`.
+  - No log for the 24 November listing was found in the repository.
+  - `shuttle_events.csv` and the other tables are unchanged.
+- **Labels.**
+  - G1 and G4 label all six addition steps, with no merges. The label counts sum to 113.
+  - G2 has five labels: two pairs of steps were merged (19 May + 1 June; 1 + 20 September).
+  - G3 has A2's four kept labels.
+- **Not named in G2's labels.** G2 includes first_year changes, a net +42 site-years at 1 Sep, 20 Sep and
+  24 Nov. They are listed in the legend, not the labels.
+- **Checks.** All 79 programmatic checks pass:
+  - The G1 total (113) and G2 total (994) equal the change in sites and site-years from 14 April.
+  - Every label count matches a direct comparison of the listings.
+  - Label boxes and leaders clear the area, the dots, the totals and each other.
+  - Each PNG was viewed at full size, along with the contact sheet and the G2 PDF.
+- **Scope.** Only `SHUTTLE_MONITOR/` changed, plus this log and the saved prompt. Existing candidate files are
+  unchanged.
+
+---
+
 ## 2026-12-02 — SHUTTLE_MONITOR townhall figures after Dario's comments, problem: G2 labels do not fit
 
 - **Fitter.** A first label fitter that placed labels one at a time failed in G1 and G2: a box placed early

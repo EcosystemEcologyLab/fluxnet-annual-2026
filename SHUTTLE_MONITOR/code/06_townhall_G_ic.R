@@ -13,7 +13,9 @@
 ##        legend lists only countries with at least one added site
 ##   G3i  G3 (site-years listed from 14 April, from 0) stacked by IGBP class as in A3
 ##   G3c  G3 stacked by country as in A4
-## plus contact_sheet_G_ic.png, all in figures/townhall_candidates/.
+## plus contact_sheet_G_ic.png, all in figures/agu26_townhall/ (OUT, set in 05;
+## written to figures/townhall_candidates/ until 2026-12-02; contact_sheet_G_ic.png
+## from that run is in figures/archive/2026-12-02/).
 ##
 ## Run from the repo root: Rscript SHUTTLE_MONITOR/code/06_townhall_G_ic.R
 
@@ -58,7 +60,8 @@ TOP8 <- a4_latest$country[1:8]
 country_name <- countrycode::countrycode(TOP8, "iso2c", "country.name"); country_name[TOP8 == "US"] <- "United States"
 COUNTRY_LABEL <- setNames(c(country_name, "Other countries"), c(TOP8, "Other"))
 COUNTRY_LEVELS <- c(TOP8, "Other"); COUNTRY_COLOURS <- setNames(c(COUNTRY_SLOTS, OTHER_GREY), COUNTRY_LEVELS)
-a4_leg <- paste(readLines(file.path(OUT, "cand_A4_siteyears_by_country.legend.txt")), collapse = " ")
+a4_leg <- paste(readLines(file.path(SM_ROOT, "figures", "archive", "2026-12-02", "cand_A4_siteyears_by_country.legend.txt")),
+                collapse = " ")   # A4 is archived
 record_check("countries_and_order_as_in_A4", grepl(paste(sprintf("%s %s", COUNTRY_LABEL[TOP8], fmt_n(a4_latest$sy[1:8])),
                                                       collapse = ", "), a4_leg, fixed = TRUE))
 

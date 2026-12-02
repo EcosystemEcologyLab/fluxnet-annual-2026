@@ -1,3 +1,7 @@
+## NOTE (2026-12-02): the figures this script made are archived in
+## SHUTTLE_MONITOR/figures/archive/2026-12-02/. Its output path is unchanged, so a
+## rerun would write new copies to figures/townhall_candidates/.
+##
 ## 04_townhall_A_versions.R -- versions of townhall candidate A
 ##
 ## Side project, NOT part of the paper pipeline. Builds on

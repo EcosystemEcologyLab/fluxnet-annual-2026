@@ -1,3 +1,7 @@
+## NOTE (2026-12-02): the figures this script made are archived in
+## SHUTTLE_MONITOR/figures/archive/2026-12-02/. Its output path is unchanged, so a
+## rerun would write new copies to figures/townhall_candidates/.
+##
 ## 03_townhall_candidates.R -- candidate figures for the AmeriFlux townhall
 ##
 ## Side project, NOT part of the paper pipeline. Message: "the FLUXNET Shuttle

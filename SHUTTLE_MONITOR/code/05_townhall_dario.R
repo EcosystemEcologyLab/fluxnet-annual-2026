@@ -19,14 +19,16 @@
 ##   G3  A2 (site-years stacked by hub from 0) with the axis starting on 14 April
 ##       and no merged April label
 ##   G4  as G3 for sites, with G1's labels
-## plus contact_sheet_G.png, all in figures/townhall_candidates/.
+## plus contact_sheet_G.png, all in figures/agu26_townhall/ (written to
+## figures/townhall_candidates/ until 2026-12-02; those first outputs are now in
+## figures/agu26_townhall/, and contact_sheet_G.png in figures/archive/2026-12-02/).
 ##
 ## Run from the repo root: Rscript SHUTTLE_MONITOR/code/05_townhall_dario.R
 
 source("SHUTTLE_MONITOR/code/00_config.R")
 suppressPackageStartupMessages(library(ggplot2))
 
-OUT    <- file.path(SM_ROOT, "figures", "townhall_candidates")
+OUT    <- file.path(SM_ROOT, "figures", "agu26_townhall")
 SCRIPT <- "SHUTTLE_MONITOR/code/05_townhall_dario.R"
 GROWTH <- file.path(SM_TABLES, "shuttle_growth.csv")
 COMP   <- file.path(SM_TABLES, "townhall_step_components.csv")

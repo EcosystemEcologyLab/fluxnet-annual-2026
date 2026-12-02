@@ -1,3 +1,7 @@
+## NOTE (2026-12-02): the figures this script made are archived in
+## SHUTTLE_MONITOR/figures/archive/2026-12-02/. Its output path is unchanged, so a
+## rerun would write new copies to figures/.
+##
 ## 02_growth.R -- sites and site-years listed on the FLUXNET Shuttle over time
 ##
 ## Side project, NOT part of the paper pipeline. Reads (never modifies) the

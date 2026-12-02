@@ -1,0 +1,16 @@
+{
+  "run_datetime_utc": "2026-12-02T14:10:28Z",
+  "pipeline_version": "8370e86",
+  "input_sources": [
+    "SHUTTLE_MONITOR/figures/agu26_townhall/cand_G1_sites_added_by_hub.png",
+    "SHUTTLE_MONITOR/figures/agu26_townhall/cand_G2_siteyears_added_by_hub.png",
+    "SHUTTLE_MONITOR/figures/agu26_townhall/cand_G3_siteyears_by_hub_from_14apr.png",
+    "SHUTTLE_MONITOR/figures/agu26_townhall/cand_G4_sites_by_hub_from_14apr.png",
+    "SHUTTLE_MONITOR/figures/agu26_townhall/cand_G1i_sites_added_by_igbp.png",
+    "SHUTTLE_MONITOR/figures/agu26_townhall/cand_G1c_sites_added_by_country.png",
+    "SHUTTLE_MONITOR/figures/agu26_townhall/cand_G3i_siteyears_by_igbp_from_14apr.png",
+    "SHUTTLE_MONITOR/figures/agu26_townhall/cand_G3c_siteyears_by_country_from_14apr.png",
+    "SHUTTLE_MONITOR/code/07_agu26_contact_sheet.R"
+  ],
+  "notes": "Contact sheet of the eight AGU 2026 townhall figures (G1-G4, G1i, G1c, G3i, G3c), tiled from the existing PNGs; nothing re-rendered."
+}

@@ -62,10 +62,14 @@ listings. That is a listing-level gap, not a site-level change.
 | `code/summarise_month.R` | Monthly summary | yes |
 | `code/02_growth.R` | Sites and site-years per listing and hub, table and figure | yes |
 | `tables/shuttle_growth.csv` | One row per listing (one per day, last file) and hub: sites, site-years | yes |
-| `figures/fig_shuttle_growth.{pdf,png}` | Stacked step areas of sites and site-years by hub, with `.legend.txt` and `.meta.json` | yes |
+| `figures/archive/2026-12-02/fig_shuttle_growth.{pdf,png}` | Stacked step areas of sites and site-years by hub, with `.legend.txt` and `.meta.json` (archived; a rerun of 02 writes to `figures/`) | yes |
 | `code/03_townhall_candidates.R` | Townhall candidate figures A–F and contact sheet | yes |
-| `figures/townhall_candidates/` | Candidates A–F (`.pdf`, `.png`, `.legend.txt`, `.meta.json`) and `contact_sheet.png` | yes |
+| `figures/archive/2026-12-02/` | Candidates A–F, A2–A4 and the older contact sheets (archived; reruns of 03 and 04 write to `figures/townhall_candidates/`) | yes |
 | `code/04_townhall_A_versions.R` | Candidate A versions A2 (by hub), A3 (by IGBP class), A4 (by country) and their contact sheet | yes |
+| `code/05_townhall_dario.R` | AGU townhall figures G1–G4 | yes |
+| `code/06_townhall_G_ic.R` | AGU townhall figures G1i, G1c, G3i, G3c | yes |
+| `code/07_agu26_contact_sheet.R` | Contact sheet of the eight AGU townhall figures, tiled from their PNGs | yes |
+| `figures/agu26_townhall/` | The eight AGU townhall figures and their contact sheet; see "Figures" | yes |
 | `tables/townhall_step_components.csv` | Per step, hub and component (added, removed, extended, first-year change): the counts behind the candidates' labels | yes |
 | `tables/shuttle_events.csv` | History: one row per site and change | yes |
 | `tables/shuttle_listing_summary.csv` | History: one row per listing (sites by hub, changes since previous) | yes |
@@ -81,6 +85,36 @@ listings. That is a listing-level gap, not a site-level change.
 | `logs/shuttle_listall_<time>.log`, `logs/launchd_*.log` | Shuttle and launchd output | **no** |
 
 Every committed table has a `.meta.json` companion.
+
+## Figures
+
+`figures/agu26_townhall/` holds the eight figures kept for the AGU 2026 townhall. Each is a `.png`
+and `.pdf` with a `.legend.txt` and `.meta.json`. All of them run from the 14 April 2026 listing and
+carry AU-GWW forward from 20 September; it was skipped by the Shuttle's TERN plugin.
+
+| Figure | What it shows | Made by |
+|---|---|---|
+| `cand_G1_sites_added_by_hub` | Sites added since 14 April, cumulative, stacked by hub | `code/05_townhall_dario.R` |
+| `cand_G2_siteyears_added_by_hub` | Site-years added since 14 April, cumulative, stacked by hub | `code/05_townhall_dario.R` |
+| `cand_G3_siteyears_by_hub_from_14apr` | Site-years listed, stacked by hub from 0 | `code/05_townhall_dario.R` |
+| `cand_G4_sites_by_hub_from_14apr` | Sites listed, stacked by hub from 0 | `code/05_townhall_dario.R` |
+| `cand_G1i_sites_added_by_igbp` | G1 stacked by IGBP class (only classes with added sites) | `code/06_townhall_G_ic.R` |
+| `cand_G1c_sites_added_by_country` | G1 stacked by country (A4's countries + Other countries) | `code/06_townhall_G_ic.R` |
+| `cand_G3i_siteyears_by_igbp_from_14apr` | G3 stacked by IGBP class, as A3 | `code/06_townhall_G_ic.R` |
+| `cand_G3c_siteyears_by_country_from_14apr` | G3 stacked by country, as A4 | `code/06_townhall_G_ic.R` |
+
+- **Contact sheet.** `contact_sheet_agu26_townhall.png` tiles the eight PNGs and is made by
+  `code/07_agu26_contact_sheet.R`.
+- **Reruns.** Rerunning 05 writes G1–G4 and `contact_sheet_G.png` into this folder. Rerunning 06 writes
+  G1i, G1c, G3i, G3c and `contact_sheet_G_ic.png` here.
+- **Archive.** `figures/archive/2026-12-02/` holds the earlier versions, with their file names unchanged:
+  - `fig_shuttle_growth` (02);
+  - candidates A–F (03);
+  - A2–A4 (04);
+  - the contact sheets `contact_sheet`, `contact_sheet_A_versions`, `contact_sheet_G` and
+    `contact_sheet_G_ic`.
+
+The `.meta.json` files moved on 2026-12-02 still give the paths their figures had when they were made.
 
 ## Failures are never silent
 

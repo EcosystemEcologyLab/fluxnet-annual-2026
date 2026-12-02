@@ -1,0 +1,10 @@
+{
+  "run_datetime_utc": "2026-12-02T16:08:43Z",
+  "pipeline_version": "99a00c2",
+  "input_sources": [
+    "data/snapshots/site_flux_medians_shuttle.csv",
+    "data/snapshots/fluxnet_shuttle_snapshot_20260901T094522.csv",
+    "scripts/poster_agu26_r5_nee_clip.R"
+  ],
+  "notes": "AGU26 poster round 5: r4 with the y axis clipped to +/-1,000; 13 clipped sites drawn as edge triangles; boxes from all 656 sites."
+}

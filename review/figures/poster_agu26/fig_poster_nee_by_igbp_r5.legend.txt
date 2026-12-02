@@ -1,0 +1,41 @@
+FIGURE LEGEND -- fig_poster_nee_by_igbp_r5.png (AGU26 poster, round 5, 'what you get')
+============================================================
+
+Not a numbered manuscript or SI figure. logs/prompts/2026-12-02_agu26_poster_figures_round5.md.
+Same as fig_poster_nee_by_igbp_r4 (kept on disk) with the y axis clipped to -1,000 to +1,000.
+
+Annual net ecosystem exchange (NEE) by IGBP class, one value per site: the median of the site's
+qualifying years, from the paper's site-median table (data/snapshots/site_flux_medians_shuttle.csv,
+nep_median with the sign reversed: NEE = -NEP). Each site uses NEE_VUT_REF, or NEE_CUT_REF if the
+site has no VUT QC values at all; a year qualifies when its annual NEE QC is at least
+QC_THRESHOLD_YY = 0.5. Negative NEE means net uptake by the ecosystem. Boxes: median and
+interquartile range per class, whiskers to 1.5 IQR, computed from ALL sites (including those
+outside the axis range; whiskers that reach beyond it are drawn only to the edge), in the paper's IGBP
+order and colours. Dots: sites within -1,000 to +1,000 (jittered sideways). Triangles: sites
+outside that range, drawn just outside the axis edge at their class (pointing up: above +1,000;
+pointing down: below -1,000), several in one class spread side by side, one triangle per site.
+Horizontal line at zero. No counts are printed in the figure.
+
+Sites: 656 (643 inside the axis range, 13 clipped: 1 above, 12 below).
+CLIPPED SITES (site (class): site-median NEE, g C m-2 yr-1):
+  IT-Lav (ENF): −1,962.1
+  CN-Sb2 (ENF): −1,257.4
+  KR-TwC (ENF): −1,228.9
+  US-Dk3 (ENF): −1,073.5
+  CN-Ash (EBF): −1,373.7
+  BR-Ji3 (EBF): −1,361.1
+  AU-Wom (EBF): −1,324.0
+  TH-Kog (EBF): −1,251.4
+  CN-Sb1 (DNF): −1,829.8
+  CN-Mxn (MF): −1,204.1
+  US-Bi2 (CRO): 1,677.8
+  CR-Fsc (CRO): −1,225.9
+  BJ-Db1 (CRO): −1,164.0
+
+Box statistics checked equal to r4's (same data, same stat; computed from all sites).
+Snapshot of the site-median table: data/snapshots/fluxnet_shuttle_snapshot_20260901T094522.csv (FLUXMET_YY v1.3_r1 (DuckDB `annual` table, dataset='FLUXMET')).
+
+Measured text sizes (pt): axis_title 32-32; tick 28-28.
+Print size: 12.5 x 6 in.
+
+SOURCE: scripts/poster_agu26_r5_nee_clip.R.

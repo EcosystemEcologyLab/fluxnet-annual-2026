@@ -4,6 +4,19 @@ A running record of Claude Code investigation reports, audits, and summaries for
 
 Convention: Claude Code prepends new entries at the top of this file (reverse chronological order — most recent first), then commits and pushes immediately. Prompts and back-and-forth are not logged here, only Claude Code's structured outputs (reports, audits, investigation summaries).
 
+## 2026-12-02 — SHUTTLE_MONITOR townhall figures after Dario's comments, started
+
+Prompt: `logs/prompts/2026-12-02_shuttle_townhall_dario.md`.
+- **New figures G1–G4** in `SHUTTLE_MONITOR/figures/townhall_candidates/`, from a new script that
+  builds on `code/04_townhall_A_versions.R`: G1 sites and G2 site-years added since 14 April
+  (cumulative, stacked by hub, from 0); G3 A2 with the axis starting on 14 April and no merged
+  April label; G4 as G3 for sites. Plus `contact_sheet_G.png`.
+- **AU-GWW** is carried forward from its 20 September listing into the 24 and 30 November
+  listings in these figures only; `shuttle_events.csv` and the earlier tables are not changed.
+- Existing candidate files stay unchanged. Listings only, no downloads.
+
+---
+
 ## 2026-12-01 — SHUTTLE_MONITOR townhall A2–A4 labels above the curve, done
 
 Prompt: `logs/prompts/2026-12-01_shuttle_townhall_A_labels.md`. Report:

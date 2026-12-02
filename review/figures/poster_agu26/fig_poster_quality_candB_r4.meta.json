@@ -1,0 +1,11 @@
+{
+  "run_datetime_utc": "2026-12-02T15:21:25Z",
+  "pipeline_version": "5b0f0d7",
+  "input_sources": [
+    "review/diagnostics/data_quality_uncertainty/table_stage3_site_year_vut_vs_cut.csv",
+    "review/diagnostics/data_quality_uncertainty/table_stage2_site_year_nee_uncertainty.csv",
+    "data/duckdb/fluxnet.duckdb",
+    "scripts/poster_agu26_r4_new_figures.R"
+  ],
+  "notes": "AGU26 poster round 4 data-quality candidate B (exploratory). n = 3956; share below 1:1 = 0.822548."
+}

@@ -1,0 +1,10 @@
+{
+  "run_datetime_utc": "2026-12-02T15:21:23Z",
+  "pipeline_version": "5b0f0d7",
+  "input_sources": [
+    "data/snapshots/site_flux_medians_shuttle.csv",
+    "data/snapshots/fluxnet_shuttle_snapshot_20260901T094522.csv",
+    "scripts/poster_agu26_r4_new_figures.R"
+  ],
+  "notes": "AGU26 poster round 4 step 4: site-median annual NEE (= -nep_median) by IGBP class from the paper's site_flux_medians_shuttle.csv."
+}

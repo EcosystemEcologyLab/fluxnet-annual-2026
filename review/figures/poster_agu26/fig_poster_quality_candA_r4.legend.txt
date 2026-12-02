@@ -1,0 +1,17 @@
+FIGURE LEGEND -- fig_poster_quality_candA_r4.png (AGU26 poster, round 4, data-quality candidate A; exploratory)
+============================================================
+
+Not a numbered manuscript or SI figure and does not change the paper's Fig. 6.
+
+Annual NEE from the two u*-filtering approaches, network-wide: NEE_VUT_REF (variable u* threshold)
+against NEE_CUT_REF (constant u* threshold) for every site-year where both pass the paper's
+quality threshold (annual QC >= 0.50 on each, gated separately): 3,960 site-years.
+Hexagons shaded by the number of site-years (log scale); dashed line 1:1. The printed value is the
+median absolute difference |NEE_VUT_REF - NEE_CUT_REF| = 4.94 g C m-2 yr-1 (shown to 1 decimal).
+
+DATA: review/diagnostics/data_quality_uncertainty/table_stage3_site_year_vut_vs_cut.csv (the input of the paper's Fig. 6 panel c).
+
+Measured text sizes (pt): axis_title 34-34; legend 26-26; other 28-28; tick 28-28.
+Print size: 12.5 x 6 in.
+
+SOURCE: scripts/poster_agu26_r4_new_figures.R.

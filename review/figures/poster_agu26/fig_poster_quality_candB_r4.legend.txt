@@ -1,0 +1,19 @@
+FIGURE LEGEND -- fig_poster_quality_candB_r4.png (AGU26 poster, round 4, data-quality candidate B; exploratory)
+============================================================
+
+Not a numbered manuscript or SI figure and does not change the paper's Fig. 6.
+
+Network-wide, for the site-years of candidate A: the absolute VUT/CUT difference, |NEE_VUT_REF -
+NEE_CUT_REF| (y), against the u* uncertainty of NEE_VUT, half the 16th-84th percentile range
+(NEE_VUT_84 - NEE_VUT_16)/2 (x; the paper's Fig. 6 'u*-threshold term'). Both axes pseudo-log
+(linear below 1, logarithmic above; zero is shown at 0, not dropped or replaced). Hexagons shaded
+by the number of site-years (log scale); dashed line 1:1.
+Site-years: 3,956 (4 of the 3,960 have no NEE_VUT_16/84 in the annual data and are skipped: FI-Qvd 2019, JP-SMF 2012, US-Elm 2017, US-Jo1 2021).
+Share below the 1:1 line (|VUT - CUT| < u* half-range): 0.8225 (printed as 82%); 0 site-years lie exactly on it; 63 have |VUT - CUT| = 0.
+
+DATA: review/diagnostics/data_quality_uncertainty/table_stage3_site_year_vut_vs_cut.csv; review/diagnostics/data_quality_uncertainty/table_stage2_site_year_nee_uncertainty.csv (ustar_term, checked against the DuckDB annual table).
+
+Measured text sizes (pt): axis_title 34-34; legend 26-26; other 28-28; tick 28-28.
+Print size: 12.5 x 6 in.
+
+SOURCE: scripts/poster_agu26_r4_new_figures.R.

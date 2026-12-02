@@ -1,0 +1,35 @@
+FIGURE LEGEND -- fig_poster_quality_candC_r4.png (AGU26 poster, round 4, data-quality candidate C; exploratory)
+============================================================
+
+Not a numbered manuscript or SI figure and does not change the paper's Fig. 6.
+
+One site-year, DK-Sor, 2022 (DBF): cumulative daily NEE through the year. Lines: NEE_VUT_REF (solid) and
+NEE_CUT_REF (dashed), summed from 1 January. Ribbon: the cumulative sums of the daily NEE_VUT_16
+and NEE_VUT_84 (16th and 84th percentiles of the u*-threshold ensemble), i.e. the u* range as the
+daily percentiles accumulate (not a percentile of the annual sum). Daily FLUXMET (DD) values in
+g C m-2 d-1, no conversion. Negative values mean net uptake.
+
+SITE-YEAR CHOICE (objective): forest IGBP class (ENF, EBF, DNF, DBF, MF); record of at least 10
+years with data (site_year_data_presence.csv); annual QC >= 0.9 on both NEE_VUT_REF and
+NEE_CUT_REF; then the smallest distance |percentile rank of |VUT - CUT| - 0.5| + |percentile rank
+of the u* half-range - 0.5|, ranks over the network's site-years (candidate B set); the daily data
+for all four variables must be complete for the year.
+Three closest: DK-Sor 2022 (DBF, |VUT-CUT| 5.1, u* half-range 14.6, distance 0.035); JP-Api 2012 (DBF, |VUT-CUT| 4.6, u* half-range 16.6, distance 0.036); CA-Ca1 1998 (ENF, |VUT-CUT| 5.5, u* half-range 16.3, distance 0.038).
+Used: DK-Sor 2022 (rank 1).
+DAILY SUMS VS ANNUAL VALUES (g C m-2 yr-1): ONEFlux selects the REF member and the percentiles
+separately at each temporal resolution, so the year-end values here (sums of daily values) differ
+from the annual product used to choose the site-year:
+  NEE_VUT_REF: sum of daily -383.5, annual -383.5
+  NEE_CUT_REF: sum of daily -390.6, annual -388.6
+  NEE_VUT_16: sum of daily -430.2, annual -403.4
+  NEE_VUT_84: sum of daily -348.7, annual -374.3
+  u* half-range (84-16)/2: sum of daily 40.8, annual 14.6
+In particular the ribbon's year-end width (accumulated daily 16th-84th percentiles) is wider than the
+annual 16th-84th percentile range.
+
+DATA: DuckDB daily table (FLUXMET), data/duckdb/fluxnet.duckdb; ranking in fig_poster_quality_candC_r4_candidates.csv.
+
+Measured text sizes (pt): axis_title 34-34; legend 26-28; tick 28-28.
+Print size: 12.5 x 6 in.
+
+SOURCE: scripts/poster_agu26_r4_new_figures.R.

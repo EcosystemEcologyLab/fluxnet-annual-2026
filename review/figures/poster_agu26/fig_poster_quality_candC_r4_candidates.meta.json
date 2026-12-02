@@ -1,0 +1,12 @@
+{
+  "run_datetime_utc": "2026-12-02T15:21:25Z",
+  "pipeline_version": "5b0f0d7",
+  "input_sources": [
+    "review/diagnostics/data_quality_uncertainty/table_stage3_site_year_vut_vs_cut.csv",
+    "review/diagnostics/data_quality_uncertainty/table_stage2_site_year_nee_uncertainty.csv",
+    "data/snapshots/site_year_data_presence.csv",
+    "data/duckdb/fluxnet.duckdb",
+    "scripts/poster_agu26_r4_new_figures.R"
+  ],
+  "notes": "Site-year ranking for poster candidate C: forest IGBP (ENF, EBF, DNF, DBF, MF), record >= 10 years with data, annual QC >= 0.9 on both NEE_VUT_REF and NEE_CUT_REF; distance = |percentile rank of |VUT-CUT| - 0.5| + |percentile rank of u* half-range - 0.5| over the network's site-years (candidate B set). Top 10 by distance."
+}

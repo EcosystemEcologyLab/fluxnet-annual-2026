@@ -1,0 +1,22 @@
+FIGURE LEGEND -- fig_poster_nee_by_igbp_r4.png (AGU26 poster, round 4, 'what you get')
+============================================================
+
+Not a numbered manuscript or SI figure. logs/prompts/2026-12-02_agu26_poster_figures_round4.md.
+
+Annual net ecosystem exchange (NEE) by IGBP class, one value per site: the median of the site's
+qualifying years, from the paper's site-median table (data/snapshots/site_flux_medians_shuttle.csv,
+nep_median with the sign reversed: NEE = -NEP). Each site uses NEE_VUT_REF, or NEE_CUT_REF if the
+site has no VUT QC values at all (per-site choice, never mixed within a site); a year qualifies
+when its annual NEE QC is at least QC_THRESHOLD_YY = 0.5. Negative NEE means net uptake by the
+ecosystem. Boxes: median and interquartile range per class, whiskers to 1.5 IQR, in the paper's
+IGBP order and colours (PAPER_IGBP_ORDER/PAPER_IGBP_COLOURS); dots: individual sites (jittered
+sideways). Horizontal line at zero. No counts are printed in the figure.
+
+Sites shown: 656 (616 VUT, 40 CUT) of the 781 in the table (125 have no qualifying NEE year).
+Sites per class: ENF 101, EBF 40, DNF 6, DBF 64, MF 23, CSH 11, OSH 33, WSA 16, SAV 12, GRA 129, WET 94, CRO 112, CVM 7, BSV 7, SNO 1.
+Snapshot of the site-median table: data/snapshots/fluxnet_shuttle_snapshot_20260901T094522.csv (FLUXMET_YY v1.3_r1 (DuckDB `annual` table, dataset='FLUXMET')).
+
+Measured text sizes (pt): axis_title 32-32; tick 28-28.
+Print size: 12.5 x 6 in.
+
+SOURCE: scripts/poster_agu26_r4_new_figures.R.

@@ -1,0 +1,12 @@
+{
+  "run_datetime_utc": "2026-12-02T15:21:25Z",
+  "pipeline_version": "5b0f0d7",
+  "input_sources": [
+    "data/duckdb/fluxnet.duckdb",
+    "review/diagnostics/data_quality_uncertainty/table_stage3_site_year_vut_vs_cut.csv",
+    "review/diagnostics/data_quality_uncertainty/table_stage2_site_year_nee_uncertainty.csv",
+    "data/snapshots/site_year_data_presence.csv",
+    "scripts/poster_agu26_r4_new_figures.R"
+  ],
+  "notes": "AGU26 poster round 4 data-quality candidate C (exploratory). Site-year DK-Sor 2022."
+}

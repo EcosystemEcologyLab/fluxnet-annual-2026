@@ -1,0 +1,7 @@
+AGU26 poster, round 5: clip the NEE-by-IGBP figure. Run to completion without waiting for input: do not ask questions; if something blocks you, record it in SESSION_LOG and the report and stop.
+
+From fig_poster_nee_by_igbp_r4, make fig_poster_nee_by_igbp_r5 (same size, data, colours and type sizes; keep the r4 files). Set the y axis to -1,000 to +1,000 g C m-2 yr-1. Draw any site outside that range as a small triangle at the axis edge (pointing up or down) at its class position, and compute the boxes from all sites, not only those inside the range. List the clipped sites (site, class, value) in the .legend.txt and the report. Check programmatically that the box statistics match r4 and that the number of triangles equals the number of clipped sites; open the PNG at full size. Same ground rules as round 4: leave paper figures and outputs unchanged, confirm with git status. Report briefly in review/figures/poster_agu26/report_<date>_r5.md.
+
+When finished, if you have tools to list and message other Claude sessions, check whether a session named "claude-ea" is reachable and, if so, send it: "Round 5 poster figure done: <commit hash>." In the report, say whether the message was sent.
+
+Write SESSION_LOG entries at the start, if anything goes wrong, and at the end, committing and pushing each. Save this prompt as logs/prompts/<date>_agu26_poster_figures_round5.md. Log, commit and push per CLAUDE.md.

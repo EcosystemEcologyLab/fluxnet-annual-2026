@@ -1,0 +1,13 @@
+{
+  "run_datetime_utc": "2026-12-03T00:45:24Z",
+  "pipeline_version": "8c82563",
+  "input_sources": [
+    "data/snapshots/fluxnet_shuttle_snapshot_20260920T102211.csv",
+    "review/diagnostics/data_quality_uncertainty/table_stage2_site_year_nee_uncertainty.csv",
+    "review/diagnostics/data_quality_uncertainty/table_stage3_site_year_vut_vs_cut.csv",
+    "data/snapshots/site_year_data_presence.csv",
+    "data/duckdb/fluxnet.duckdb (annual, daily; dataset = 'FLUXMET'; read-only)",
+    "scripts/candidate_fig06_v2.R"
+  ],
+  "notes": "Exploratory candidate redesign of Fig. 6; does not replace review/figures/draft_manuscript_v1/fig_06_quality_uncertainty. Panel d excludes site-years whose annual NEE_VUT_REF_NIGHT_QC is outside [0,1]."
+}

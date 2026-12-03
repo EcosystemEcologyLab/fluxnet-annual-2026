@@ -4,6 +4,34 @@ A running record of Claude Code investigation reports, audits, and summaries for
 
 Convention: Claude Code prepends new entries at the top of this file (reverse chronological order — most recent first), then commits and pushes immediately. Prompts and back-and-forth are not logged here, only Claude Code's structured outputs (reports, audits, investigation summaries).
 
+## 2026-12-02 — Paper Fig. 6 redesign candidate (fig06_v2), done
+
+Prompt: `logs/prompts/2026-12-02_fig06_v2_candidate.md`. Report:
+`review/figures/candidates/fig06_v2/report_2026-12-02.md`. Script `scripts/candidate_fig06_v2.R`; commit
+`da47d05`. The current Fig. 6, its script and `draft_manuscript_v1/` are unchanged (checked with git status).
+
+- **Figure.** `fig06_v2_quality_ustar`, 183 × 150 mm, 2 × 2 panels: (a) annual QC ECDFs as the current 6a;
+  (b) VUT vs CUT hexbin, linear axes; (c) ECDF of r with a half-normal reference; (d) r > 1 share and u*
+  half-range by night-QC bin. 28 programmatic checks pass, including every number drawn. The PNG was viewed
+  at full size.
+- **(b)** 3,960 site-years. Median |VUT − CUT| 4.94; median VUT − CUT 0.03 g C m⁻² yr⁻¹.
+- **(c)** 3,956 site-years (4 lack NEE_VUT_16/84). 82.25% have r < 1, equal to the poster's 0.822548; 702
+  have r > 1; half-normal 68.3%. A linear axis to r = 4 is shown; 37 site-years lie beyond it.
+- **Joint test, same 3,956 site-years.** 151 exceed (3.82%); 20 lack a joint term. The paper's 152 includes
+  JP-SMF 2012, one of the 4 without 16/84.
+- **(d) used the annual `NEE_VUT_REF_NIGHT_QC`**, which exists in FLUXMET_YY and DD.
+  - **Unexpected:** 58 annual rows at 9 high-latitude sites have night (and day) QC values from −5,082 to −928.
+    34 of them are in the set and are excluded from (d). All have days with `NIGHT_D = 0`; the cause is not
+    established. Valid annual values equal the mean of the daily values (median difference 0.0015).
+  - **Bins:** <0.7 / 0.7–0.8 / 0.8–0.9 / 0.9–1.0 have n = 102 / 251 / 887 / 2,682 and r > 1 shares of
+    17.6 / 22.3 / 18.0 / 17.3%. The median u* half-range is 30.0 / 20.4 / 18.4 / 14.7.
+- **r > 1 by hub:** ICOS 17.8%, AmeriFlux 17.7%, TERN 17.7%. IGBP shares run from BSV 41.2% (n = 17) to SNO
+  0% (n = 3). The 20 top sites are in the report; 8 sites tie at 66.7% for the last places.
+- **Other.** `nature_minus_labels()` leaves an ASCII hyphen on comma-grouped negative ticks, so this script uses
+  its own label function; the helper is unchanged. `outputs/session_info.txt` was regenerated and committed.
+
+---
+
 ## 2026-12-02 — Paper Fig. 6 redesign candidate (fig06_v2), started
 
 Prompt: `logs/prompts/2026-12-02_fig06_v2_candidate.md`. Exploratory candidate for Fig. 6 (gap-filling, u*

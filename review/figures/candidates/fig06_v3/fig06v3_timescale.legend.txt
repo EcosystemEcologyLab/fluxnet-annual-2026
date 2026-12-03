@@ -1,0 +1,11 @@
+FIGURE LEGEND -- fig06v3_timescale.png (EXPLORATORY CANDIDATE, Fig. 6 v3; not the paper's Fig. 6)
+============================================================
+
+Median uncertainty relative to the site's mean absolute flux at each time step (daily, monthly, annual; FLUXMET DD, MM, YY).
+Ratio: for each site s and time step, records are those with QC >= 0.5 at that time step (NEE_VUT_REF_QC for NEE; LE_F_MDS_QC, H_F_MDS_QC) and with both the flux and its uncertainty. m_s = mean of abs(flux) over those records of site s. For each record, ratio = uncertainty / m_s; the line shows the median over all records of all sites. Uncertainty and flux are in the same units at each time step, so the ratio is unitless.
+Lines: NEE random = NEE_VUT_REF_RANDUNC; NEE joint = NEE_VUT_REF_JOINTUNC; LE random = LE_RANDUNC; H random = H_RANDUNC. Log y axis.
+Values: NEE random daily 0.1485 (n = 1,629,534); NEE random monthly 0.0343 (n = 55,087); NEE random annual 0.0255 (n = 3,997); NEE joint daily 0.1877 (n = 1,629,534); NEE joint monthly 0.0710 (n = 55,087); NEE joint annual 0.0856 (n = 3,997); LE random daily 0.0672 (n = 1,820,510); LE random monthly 0.0132 (n = 61,020); LE random annual 0.0046 (n = 4,430); H random daily 0.1034 (n = 1,856,892); H random monthly 0.0223 (n = 62,190); H random annual 0.0083 (n = 4,554).
+
+SNAPSHOT: fluxnet_shuttle_snapshot_20260920T102211.csv. QC >= 0.5 (see QC rule above / report).
+DIMENSIONS: 89 x 80 mm, 600 dpi PNG + Quartz PDF, Helvetica, white background.
+SOURCE: scripts/candidate_fig06_v3.R.

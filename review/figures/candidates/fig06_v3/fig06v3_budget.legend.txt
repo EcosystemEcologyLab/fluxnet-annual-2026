@@ -1,0 +1,12 @@
+FIGURE LEGEND -- fig06v3_budget.png (EXPLORATORY CANDIDATE, Fig. 6 v3; not the paper's Fig. 6)
+============================================================
+
+Uncertainty budget of annual products, native annual units. Dot: median over site-years; bar: interquartile range. Log x axis (terms span about three orders of magnitude).
+Left: carbon, g C m-2 yr-1. Right: energy, W m-2 (annual mean flux; the native FLUXMET_YY unit for LE and H).
+Terms: random = *_RANDUNC (NEE VUT, NEE CUT, LE, H only; no GPP or RECO random-uncertainty variable exists); u* threshold = (X_84 - X_16)/2 (NEE, GPP, RECO); partitioning = abs(NT - DT) (same values in the GPP NT and GPP DT rows, and in the RECO NT and RECO DT rows); closure = abs(X_CORR - X_F_MDS) (LE_CORR, H_CORR). LE_CORR_25/75 and H_CORR_25/75 do not exist in the annual product and are not shown.
+QC: annual QC >= 0.5 of NEE_VUT_REF_QC (NEE VUT, GPP, RECO), NEE_CUT_REF_QC (NEE CUT), LE_F_MDS_QC (LE, LE_CORR), H_F_MDS_QC (H, H_CORR).
+n per term: GPP DT partitioning 3,513; GPP DT ustar 3,699; GPP NT partitioning 3,513; GPP NT ustar 3,716; NEE CUT random 4,267; NEE CUT ustar 4,314; NEE VUT random 3,997; NEE VUT ustar 4,013; RECO DT partitioning 3,560; RECO DT ustar 3,784; RECO NT partitioning 3,560; RECO NT ustar 3,717; H random 4,554; H_CORR closure 3,100; LE random 4,430; LE_CORR closure 3,048.
+
+SNAPSHOT: fluxnet_shuttle_snapshot_20260920T102211.csv. QC >= 0.5 (see QC rule above / report).
+DIMENSIONS: 183 x 85 mm, 600 dpi PNG + Quartz PDF, Helvetica, white background.
+SOURCE: scripts/candidate_fig06_v3.R.

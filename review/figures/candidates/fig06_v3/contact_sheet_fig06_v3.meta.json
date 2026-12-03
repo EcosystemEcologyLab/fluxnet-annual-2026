@@ -1,0 +1,14 @@
+{
+  "run_datetime_utc": "2026-12-03T01:46:36Z",
+  "pipeline_version": "9b87b78",
+  "input_sources": [
+    "review/figures/candidates/fig06_v3/fig06v3_vut_cut.png",
+    "review/figures/candidates/fig06_v3/fig06v3_ratio.png",
+    "review/figures/candidates/fig06_v3/fig06v3_budget.png",
+    "review/figures/candidates/fig06_v3/fig06v3_selection.png",
+    "review/figures/candidates/fig06_v3/fig06v3_partitioning.png",
+    "review/figures/candidates/fig06_v3/fig06v3_timescale.png",
+    "scripts/candidate_fig06_v3.R"
+  ],
+  "notes": "Contact sheet of the six Fig. 6 v3 candidate figures (thumbnails)."
+}

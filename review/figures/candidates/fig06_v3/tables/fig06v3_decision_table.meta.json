@@ -1,0 +1,10 @@
+{
+  "run_datetime_utc": "2026-12-03T01:46:32Z",
+  "pipeline_version": "9b87b78",
+  "input_sources": [
+    "data/snapshots/fluxnet_shuttle_snapshot_20260920T102211.csv",
+    "data/duckdb/fluxnet.duckdb (annual, monthly, daily; dataset = 'FLUXMET'; read-only)",
+    "scripts/candidate_fig06_v3.R"
+  ],
+  "notes": "One row per product and time step. Records pass QC >= 0.5 at that time step and have the flux. n_site_years = distinct site x calendar year among those records. median_rel_unc_record = median of unc/abs(flux) per record (flux != 0). median_rel_unc_site_mean = median over records of unc / (site mean abs(flux) at that time step). Units: carbon daily and monthly g C m-2 d-1, annual g C m-2 yr-1; LE, H W m-2 (period mean)."
+}

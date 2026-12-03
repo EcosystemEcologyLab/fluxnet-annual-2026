@@ -1,0 +1,14 @@
+stat,value
+fig1_n,3960
+fig1_med_abs,4.936499999999967
+fig1_med_signed,0.029799999999986504
+fig2_n,3956
+fig2_below1,0.8225480283114257
+fig2_n_beyond4,37
+fig2_max_r,35.26256620905836
+fig5_n_gpp,3513
+fig5_med_gpp,71.73000000000002
+fig5_n_reco,3560
+fig5_med_reco,106.6149999999999
+nd_bad_rows,200
+nd_bad_sites,30

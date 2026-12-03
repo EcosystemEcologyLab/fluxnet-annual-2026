@@ -1,0 +1,10 @@
+FIGURE LEGEND -- fig06v3_vut_cut.png (EXPLORATORY CANDIDATE, Fig. 6 v3; not the paper's Fig. 6)
+============================================================
+
+Annual NEE with the u* threshold set each year (NEE_VUT_REF) against the threshold fixed across years (NEE_CUT_REF).
+Site-years where both pass annual QC >= 0.5 (NEE_VUT_REF_QC and NEE_CUT_REF_QC): n = 3,960 at 575 sites. Hexagons shaded by site-years (log scale); linear axes; dashed 1:1 line.
+Median absolute difference abs(VUT - CUT) = 4.94 g C m⁻² yr⁻¹; median signed difference VUT - CUT = 0.03 g C m⁻² yr⁻¹.
+
+SNAPSHOT: fluxnet_shuttle_snapshot_20260920T102211.csv. QC >= 0.5 (see QC rule above / report).
+DIMENSIONS: 89 x 92 mm, 600 dpi PNG + Quartz PDF, Helvetica, white background.
+SOURCE: scripts/candidate_fig06_v3.R.

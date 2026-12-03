@@ -1,0 +1,11 @@
+FIGURE LEGEND -- fig06v3_ratio.png (EXPLORATORY CANDIDATE, Fig. 6 v3; not the paper's Fig. 6)
+============================================================
+
+u* half-range = (NEE_VUT_84 - NEE_VUT_16)/2, the half-width of the 16th-84th percentile range of the u*-threshold ensemble.
+ECDF (blue) of r = abs(NEE_VUT_REF - NEE_CUT_REF) / ((NEE_VUT_84 - NEE_VUT_16)/2) for the 3,956 site-years of fig06v3_vut_cut that have NEE_VUT_16/84 (4 do not: FI-Qvd 2019, JP-SMF 2012, US-Elm 2017, US-Jo1 2021).
+Grey: ECDF of abs(z) for a standard normal (half-normal), 68.3% below 1. Dashed line at r = 1; 82.25% of site-years have r < 1.
+Linear x axis to r = 4; 37 site-years (maximum r = 35.3) lie beyond it and are counted in the curve.
+
+SNAPSHOT: fluxnet_shuttle_snapshot_20260920T102211.csv. QC >= 0.5 (see QC rule above / report).
+DIMENSIONS: 89 x 80 mm, 600 dpi PNG + Quartz PDF, Helvetica, white background.
+SOURCE: scripts/candidate_fig06_v3.R.

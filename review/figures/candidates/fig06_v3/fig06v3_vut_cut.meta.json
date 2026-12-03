@@ -1,0 +1,10 @@
+{
+  "run_datetime_utc": "2026-12-03T01:46:27Z",
+  "pipeline_version": "9b87b78",
+  "input_sources": [
+    "data/snapshots/fluxnet_shuttle_snapshot_20260920T102211.csv",
+    "data/duckdb/fluxnet.duckdb (annual, monthly, daily; dataset = 'FLUXMET'; read-only)",
+    "scripts/candidate_fig06_v3.R"
+  ],
+  "notes": "Exploratory Fig. 6 v3 candidate; does not replace the paper's Fig. 6. "
+}

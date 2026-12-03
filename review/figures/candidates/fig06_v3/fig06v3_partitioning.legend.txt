@@ -1,0 +1,10 @@
+FIGURE LEGEND -- fig06v3_partitioning.png (EXPLORATORY CANDIDATE, Fig. 6 v3; not the paper's Fig. 6)
+============================================================
+
+Flux partitioning, annual, VUT_REF. (a) GPP nighttime method (NT) against daytime method (DT); (b) the same for RECO. Hexagons shaded by site-years (log scale; one scale for a and b, key in a), linear axes, dashed 1:1 line. QC: NEE_VUT_REF_QC >= 0.5 (the NEE product the partitioned fluxes derive from).
+(a) n = 3,513 site-years, median abs(GPP_NT - GPP_DT) = 71.7 g C m⁻² yr⁻¹. (b) n = 3,560, median abs(RECO_NT - RECO_DT) = 106.6 g C m⁻² yr⁻¹.
+(c) Share of the site-years of (a) with negative annual GPP, by IGBP class and method. Negative site-years: NT 2, DT 0.
+
+SNAPSHOT: fluxnet_shuttle_snapshot_20260920T102211.csv. QC >= 0.5 (see QC rule above / report).
+DIMENSIONS: 183 x 78 mm, 600 dpi PNG + Quartz PDF, Helvetica, white background.
+SOURCE: scripts/candidate_fig06_v3.R.

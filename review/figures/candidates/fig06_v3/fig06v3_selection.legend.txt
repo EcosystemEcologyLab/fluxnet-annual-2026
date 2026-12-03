@@ -1,0 +1,12 @@
+FIGURE LEGEND -- fig06v3_selection.png (EXPLORATORY CANDIDATE, Fig. 6 v3; not the paper's Fig. 6)
+============================================================
+
+Selection curves: the main annual uncertainty term of each product by its annual QC flag. Points: median; vertical bars: interquartile range; numbers: site-years per bin.
+Main term: NEE VUT/CUT NEE_*_REF_JOINTUNC; GPP and RECO (VUT) u* half-range (X_84 - X_16)/2; LE and H *_RANDUNC. Units in panel titles (g C m-2 yr-1; W m-2 annual mean).
+QC flag: NEE_VUT_REF_QC (NEE VUT, GPP, RECO), NEE_CUT_REF_QC (NEE CUT), LE_F_MDS_QC, H_F_MDS_QC. Bins left-closed (e.g. 0.5-0.6 = [0.5, 0.6)); the last bin is [0.9, 1.0].
+Grey: site-years with QC < 0.5, excluded in this paper. Dashed line: QC = 0.5, the threshold used in this paper. Each panel has its own y scale.
+No product met the report's rule for a clear break, so none is marked.
+
+SNAPSHOT: fluxnet_shuttle_snapshot_20260920T102211.csv. QC >= 0.5 (see QC rule above / report).
+DIMENSIONS: 183 x 120 mm, 600 dpi PNG + Quartz PDF, Helvetica, white background.
+SOURCE: scripts/candidate_fig06_v3.R.

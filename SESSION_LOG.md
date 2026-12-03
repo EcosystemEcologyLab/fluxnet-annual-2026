@@ -4,6 +4,37 @@ A running record of Claude Code investigation reports, audits, and summaries for
 
 Convention: Claude Code prepends new entries at the top of this file (reverse chronological order — most recent first), then commits and pushes immediately. Prompts and back-and-forth are not logged here, only Claude Code's structured outputs (reports, audits, investigation summaries).
 
+## 2026-12-02 — Paper Fig. 6 redesign, round v3 (fig06_v3), done
+
+Prompt: `logs/prompts/2026-12-02_fig06_v3_candidates.md`. Report:
+`review/figures/candidates/fig06_v3/report_2026-12-02.md`. Script `scripts/candidate_fig06_v3.R`; commit
+`a95bc0f`. The current Fig. 6, `draft_manuscript_v1/` and the v2 files are unchanged (checked with git status).
+
+- **Outputs.** Six figures (vut_cut, ratio, budget, selection, partitioning, timescale), each with PNG, PDF,
+  legend and meta; a contact sheet; and `tables/fig06v3_decision_table.csv` plus the supporting tables. 30
+  programmatic checks pass, including every number drawn. Every PNG was viewed at full size from disk.
+- **Availability.** Present: all NEE VUT/CUT REF, RANDUNC, JOINTUNC, 16 and 84; GPP and RECO NT/DT VUT REF, 16
+  and 84; LE/H F_MDS, CORR and RANDUNC.
+  - **Absent, so skipped:** LE_CORR_25/75, H_CORR_25/75, and any GPP or RECO random-uncertainty variable.
+  - **Units:** the energy panels use W m⁻² (annual mean, native).
+- **Key numbers.**
+  - **VUT vs CUT:** 3,960 site-years, median |VUT − CUT| 4.94; r < 1 for 82.25% of 3,956.
+  - **Partitioning:** median |NT − DT| is 71.7 for GPP (3,513 site-years) and 106.6 for RECO (3,560). Negative
+    annual GPP: NT 2 site-years, DT 0.
+  - **Selection curves:** no product met the pre-set clear-break rule; no break is marked.
+- **NIGHT/DAY QC.** Counting every NIGHT/DAY QC column gives 200 out-of-range annual rows at 30 sites, not just
+  the 58. No v3 figure uses those fields, so none was excluded.
+- **Went wrong, then fixed: PNG layout at 600 dpi.**
+  - `ggsave(device = ragg::agg_png, dpi = 600)` under ggplot2 4.0.3 drew tick labels over the axis titles. A
+    72 dpi check render earlier in the session contributed; the exact trigger is not established.
+  - Fixed by opening `ragg::agg_png(res = 600)` directly and checking at 600 dpi.
+  - `save_nature_figure()` (the paper figures) and the v2 script use the same `ggsave` call and may be
+    affected. Neither was changed.
+- **Messaging.** "claude-ea" was not reachable (no other session running; Remote Control off), so no message
+  was sent.
+
+---
+
 ## 2026-12-02 — Paper Fig. 6 redesign, round v3 (fig06_v3), started
 
 Prompt: `logs/prompts/2026-12-02_fig06_v3_candidates.md`. Exploratory, building on v2. Seven outputs (six

@@ -4,6 +4,15 @@ A running record of Claude Code investigation reports, audits, and summaries for
 
 Convention: Claude Code prepends new entries at the top of this file (reverse chronological order — most recent first), then commits and pushes immediately. Prompts and back-and-forth are not logged here, only Claude Code's structured outputs (reports, audits, investigation summaries).
 
+## 2026-12-02 — Paper Fig. 6 redesign candidate (fig06_v2), started
+
+Prompt: `logs/prompts/2026-12-02_fig06_v2_candidate.md`. Exploratory candidate for Fig. 6 (gap-filling, u*
+threshold, VUT/CUT), written to `review/figures/candidates/fig06_v2/`. The current paper Fig. 6, its script
+defaults and `review/figures/draft_manuscript_v1/` are not to be changed. Inputs: the existing Fig. 6 / poster
+round 4 tables, DuckDB annual and daily tables, 20 September snapshot, QC threshold 0.5. No new downloads.
+
+---
+
 ## 2026-12-02 — AGU26 poster round 5 (NEE by IGBP, clipped axis), done
 
 Prompt: `logs/prompts/2026-12-02_agu26_poster_figures_round5.md`. Report:

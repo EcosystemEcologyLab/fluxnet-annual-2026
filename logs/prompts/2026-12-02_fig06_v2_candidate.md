@@ -1,0 +1,13 @@
+Paper Fig. 6 redesign candidate (data quality: gap-filling, u* threshold, VUT/CUT). Exploratory: do not replace or modify the current paper Fig. 6, its script defaults or review/figures/draft_manuscript_v1/. Write to review/figures/candidates/fig06_v2/ with a .legend.txt and .meta.json per figure; paper style (presentation size as the current Fig. 6, not poster size). Use the existing inputs of the current Fig. 6 and the AGU poster round 4 (review/diagnostics/data_quality_uncertainty/ tables, the DuckDB annual and daily tables, site_year_data_presence.csv), 20 September snapshot, quality threshold 0.5 as in the paper. No new downloads.
+
+Panels:
+(a) Cumulative distribution of the annual quality flag for NEE_VUT_REF, NEE_CUT_REF, LE and H, as in the current Fig. 6a.
+(b) Annual NEE_VUT_REF against NEE_CUT_REF for the 3,960 site-years where both pass QC, density shading on linear axes, 1:1 line; report the median absolute and median signed difference.
+(c) For the same site-years (minus any without NEE_VUT_16/84), the ratio r = |NEE_VUT_REF - NEE_CUT_REF| / ((NEE_VUT_84 - NEE_VUT_16)/2), shown as an ECDF with a vertical line at r = 1 and, as a reference, the ECDF of |z| for a standard normal (half-normal; 68.3% below 1). Use a log x axis only if needed for readability and say so; mark the share below 1. Check the ratio against the poster's 82.25%.
+(d) Gap-filling and the u* effect: first check whether a nighttime quality or nighttime data-coverage variable exists at annual or daily resolution (for example NEE_VUT_REF_NIGHT_QC or similar in FLUXMET_YY/DD, or one that can be computed from daily QC and day length); report what you found. If one exists, bin site-years by it; otherwise bin by the annual NEE_VUT_REF_QC (0.5-0.7, 0.7-0.8, 0.8-0.9, 0.9-1.0). For each bin show (i) the share of site-years with r > 1 and (ii) the distribution of the u* half-range. Report counts per bin.
+
+Also report: the share of site-years where |VUT - CUT| exceeds the combined joint uncertainty (the paper's 3.8% test) for the same site-years, so both statistics come from one table; the site-years with r > 1 by IGBP class and hub (counts and shares); and the 20 sites with the largest share of years with r > 1.
+
+Check programmatically that every number printed in the figure matches its source table. Open the PNG at full size. Report in review/figures/candidates/fig06_v2/report_<date>.md: what (d) used and why, all numbers above, and anything unexpected. Do not interpret beyond the numbers.
+
+Write SESSION_LOG entries at the start, if anything goes wrong, and at the end, committing and pushing each. Save this prompt as logs/prompts/<date>_fig06_v2_candidate.md. Log, commit and push per CLAUDE.md.

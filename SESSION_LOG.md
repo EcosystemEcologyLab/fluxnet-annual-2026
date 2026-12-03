@@ -4,6 +4,15 @@ A running record of Claude Code investigation reports, audits, and summaries for
 
 Convention: Claude Code prepends new entries at the top of this file (reverse chronological order — most recent first), then commits and pushes immediately. Prompts and back-and-forth are not logged here, only Claude Code's structured outputs (reports, audits, investigation summaries).
 
+## 2026-12-02 — Paper Fig. 6 redesign, round v3 (fig06_v3), started
+
+Prompt: `logs/prompts/2026-12-02_fig06_v3_candidates.md`. Exploratory, building on v2. Seven outputs (six
+figures and a decision table) plus a contact sheet, written to `review/figures/candidates/fig06_v3/`. The current
+Fig. 6, its script, `draft_manuscript_v1/` and the v2 files are not to be changed. Inputs: DuckDB annual,
+monthly and daily FLUXMET tables (read-only), 20 September snapshot, annual QC ≥ 0.5. No downloads.
+
+---
+
 ## 2026-12-02 — Paper Fig. 6 redesign candidate (fig06_v2), done
 
 Prompt: `logs/prompts/2026-12-02_fig06_v2_candidate.md`. Report:

@@ -1,0 +1,13 @@
+{
+  "run_datetime_utc": "2026-12-07T17:25:46Z",
+  "pipeline_version": "e6dcdd0",
+  "input_sources": [
+    "data/snapshots/fluxnet_shuttle_snapshot_20260920T102211.csv",
+    "data/duckdb/fluxnet.duckdb (annual; dataset = 'FLUXMET'; read-only)",
+    "review/figures/candidates/fig06_v4/tables/fig06v4_line_stats.csv",
+    "review/figures/candidates/fig06_v4/tables/fig06v4_axis_cuts.csv",
+    "review/figures/candidates/fig06_v5/fig06v5_ratio.legend.txt",
+    "scripts/candidate_fig06_v6.R"
+  ],
+  "notes": "Exploratory Fig. 6 v6 ratio candidate (from v5): u*-threshold uncertainty terminology, two dots on r = 1 (NEE; median of the four GPP/RECO lines), legend box reduced to the line key. Does not replace the paper's Fig. 6."
+}

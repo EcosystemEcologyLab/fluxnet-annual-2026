@@ -1,0 +1,18 @@
+FIGURE LEGEND -- fig06v6_ratio (EXPLORATORY CANDIDATE, Fig. 6 v6; not the paper's Fig. 6)
+============================================================
+
+DRAFT CAPTION (for Dave to edit):
+
+Cumulative distribution of the ratio r between the difference produced by a method choice and the u*-threshold uncertainty, for annual site-years passing the quality threshold (annual NEE QC ≥ 0.5). The u*-threshold uncertainty is half the spread between the 16th and 84th percentiles of the u*-threshold ensemble; for GPP and RECO, it is the mean of the NT and DT values. r is the absolute difference divided by the u*-threshold uncertainty. For NEE, the difference is between the variable (VUT) and constant (CUT) u*-threshold products; for GPP and RECO, between the daytime (DT) and nighttime (NT) partitioning methods, for the VUT (solid) and CUT (dashed) products. Values left of r = 1 indicate that the u*-threshold uncertainty spans the method difference. The black dot marks where the NEE curve crosses r = 1: 82% of NEE site-years have r ≤ 1. The grey dot marks the median of the four GPP and RECO curves at r = 1 (21%); the individual lines range from 20 to 22%. Site-years: 3,956 (NEE), 3,438 (GPP VUT), 3,662 (GPP CUT), 3,526 (RECO VUT) and 3,785 (RECO CUT). The x axis is truncated at 20; 1 (NEE), 44 (GPP VUT), 31 (GPP CUT), 45 (RECO VUT) and 50 (RECO CUT) site-years lie beyond it. Using the larger of the NT and DT u*-threshold uncertainties instead of their mean raises the share at or below r = 1 for GPP and RECO from 20–22% to 26–29%. For a normally distributed difference with standard deviation equal to the u*-threshold uncertainty, about 68% would lie at or below r = 1.
+
+TECHNICAL NOTES (not caption text):
+- Lines: NEE black 1 pt; GPP Okabe-Ito green (#009E73) and RECO Okabe-Ito vermillion (#D55E00), 0.75 pt; VUT solid, CUT dashed. Dotted grey line at r = 1, 0.5 pt.
+- Dots (filled, 1.48 mm diameter as drawn): NEE black at y = 0.8225 (ECDF of NEE r at 1, i.e. share with r <= 1); GPP/RECO grey30 at y = 0.2089, the median of the four ECDF values at r = 1 (GPP VUT 0.2059, GPP CUT 0.2045, RECO VUT 0.2119, RECO CUT 0.2214).
+- No site-year has r exactly 1, so 'r <= 1' and v4/v5's 'r < 1' give identical shares.
+- QC: NEE line needs NEE_VUT_REF_QC >= 0.5 and NEE_CUT_REF_QC >= 0.5; GPP/RECO VUT lines NEE_VUT_REF_QC >= 0.5; GPP/RECO CUT lines NEE_CUT_REF_QC >= 0.5.
+- u*-threshold uncertainty: NEE (NEE_VUT_84 - NEE_VUT_16)/2; GPP/RECO, P = VUT or CUT, mean of (X_NT_P_84 - X_NT_P_16)/2 and (X_DT_P_84 - X_DT_P_16)/2.
+- Per line (mean denominator): NEE n = 3,956, r < 1 82.25%, median r 0.355; larger-of-two denominator r < 1 82.25%; GPP VUT n = 3,438, r < 1 20.59%, median r 2.761; larger-of-two denominator r < 1 25.74%; GPP CUT n = 3,662, r < 1 20.45%, median r 2.603; larger-of-two denominator r < 1 25.83%; RECO VUT n = 3,526, r < 1 21.19%, median r 2.650; larger-of-two denominator r < 1 27.31%; RECO CUT n = 3,785, r < 1 22.14%, median r 2.595; larger-of-two denominator r < 1 28.56%.
+- '68%': share of abs(z) <= 1 for a standard normal (2 * pnorm(1) - 1 = 0.683), as in v3-v5.
+SNAPSHOT: fluxnet_shuttle_snapshot_20260920T102211.csv. Annual FLUXMET (DuckDB, read-only).
+DIMENSIONS: 89 x 76 mm; vector PDF (Quartz, embedded Helvetica) + 600 dpi PNG; white background.
+SOURCE: scripts/candidate_fig06_v6.R.

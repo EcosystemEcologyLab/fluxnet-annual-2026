@@ -1,0 +1,56 @@
+check,passed,detail
+annual_6336_rows,TRUE,
+no_denominator_le0,TRUE,
+v4_n_match,TRUE,
+v4_share_mean_match,TRUE,
+v4_share_max_match,TRUE,
+v4_median_match,TRUE,
+v4_cut_is_20,TRUE,
+v4_beyond_match,TRUE,
+legend_box_clear_of_lines,TRUE,"x 13.020-19.602, y 0.004-0.235"
+legend_box_clear_of_nee_dot,TRUE,
+legend_box_clear_of_part_dot,TRUE,
+r1_label_clear_of_lines,TRUE,"x 1.159-2.300, y 1.064-1.100"
+r1_label_clear_of_nee_dot,TRUE,
+r1_label_clear_of_part_dot,TRUE,
+nee_label_clear_of_lines,TRUE,"x 1.358-2.483, y 0.766-0.802"
+nee_label_clear_of_nee_dot,TRUE,
+nee_label_clear_of_part_dot,TRUE,
+part_label_clear_of_lines,TRUE,"x 1.358-2.483, y 0.152-0.188"
+part_label_clear_of_nee_dot,TRUE,
+part_label_clear_of_part_dot,TRUE,
+legend_box_clear_of_r1_label,TRUE,
+legend_box_clear_of_nee_label,TRUE,
+legend_box_clear_of_part_label,TRUE,
+r1_label_clear_of_nee_label,TRUE,
+r1_label_clear_of_part_label,TRUE,
+nee_label_clear_of_part_label,TRUE,
+items_inside_panel,TRUE,
+nee_dot_equals_ecdf_at_1,TRUE,0.822548
+part_dot_equals_median_of_four,TRUE,"median(0.205934, 0.204533, 0.211855, 0.221400) = 0.208894"
+no_ratio_exactly_1,TRUE,
+le1_equals_lt1_both_denominators,TRUE,
+dot_values_equal_v4_tables,TRUE,
+dot_labels_82_and_21,TRUE,
+every_rendered_number_checked,TRUE,
+no_beyond_labels_in_panel,TRUE,
+no_half_range_in_figure,TRUE,
+no_n_equals_in_figure,TRUE,
+x_title_as_specified,TRUE,
+pdf_fonts_all_embedded,TRUE,AAAAAB+Helvetica
+pdf_fonts_helvetica_or_arial,TRUE,
+svg_text_found,TRUE,19 text elements (expected 19)
+all_text_6_to_7_pt,TRUE,"6, 7"
+no_bold_text,TRUE,
+two_dots_about_1.5_mm,TRUE,"1.482, 1.482"
+line_widths_0.5_to_1_pt,TRUE,"0.5, 0.75, 1"
+caption_range_mean_equals_v4,TRUE,
+caption_range_max_equals_v4,TRUE,
+caption_beyond_equals_v4,TRUE,
+v5_beyond_counts_identical,TRUE,"1 (NEE), 44 (GPP VUT), 31 (GPP CUT), 45 (RECO VUT) and 50 (RECO CUT)"
+v5_max_denominator_ranges_identical,TRUE,20–22% -> 26–29%
+v5_per_line_n_share_median_identical,TRUE,
+caption_range_20_22,TRUE,20–22
+caption_n_equals_v4,TRUE,
+caption_no_half_range,TRUE,
+legend_txt_no_half_range,TRUE,

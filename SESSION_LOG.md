@@ -4,6 +4,42 @@ A running record of Claude Code investigation reports, audits, and summaries for
 
 Convention: Claude Code prepends new entries at the top of this file (reverse chronological order — most recent first), then commits and pushes immediately. Prompts and back-and-forth are not logged here, only Claude Code's structured outputs (reports, audits, investigation summaries).
 
+## 2026-12-07 — Fig. 6 ratio panel, round v4 (fig06_v4), done
+
+Prompt: `logs/prompts/2026-12-07_fig06_v4_ratio_versions.md`. Report:
+`review/figures/candidates/fig06_v4/report_2026-12-07.md`. Script `scripts/candidate_fig06_v4.R`; commit
+`c8f8bca`. v3 files and paper figures are unchanged.
+
+- **Outputs.** Five versions, each as PNG, PDF, legend and meta: A (all lines), B (NEE \| GPP + RECO), C (GPP),
+  D (RECO) and E (all lines, larger-of-two denominator). Also a contact sheet and tables. 38 checks pass, including
+  an independent DuckDB SQL recomputation of every printed number. Every PNG was viewed from disk.
+- **CUT availability.** All GPP/RECO NT/DT CUT REF, 16 and 84 variables are present, so CUT lines are drawn.
+- **Key numbers (mean denominator; larger-of-two in brackets).** Share r < 1:
+  - NEE: 82.25% (n = 3,956).
+  - GPP VUT: 20.59% [25.74%] (n = 3,438).
+  - GPP CUT: 20.45% [25.83%] (n = 3,662).
+  - RECO VUT: 21.19% [27.31%] (n = 3,526).
+  - RECO CUT: 22.14% [28.56%] (n = 3,785).
+
+  Medians: NEE 0.355; GPP and RECO 2.60–2.76 [2.02–2.20].
+- **Axis cuts (≤ 2% beyond on every line drawn).**
+  - A–D: 20. Beyond it: NEE 1, GPP VUT 44, GPP CUT 31, RECO VUT 45, RECO CUT 50.
+  - E: 15. Beyond it: NEE 3, GPP VUT 53, GPP CUT 42, RECO VUT 56, RECO CUT 57.
+
+  So r = 1 sits at 5–7% of the axis, against v3's cut of 4.
+- **Other.**
+  - No zero or negative denominators.
+  - 63 NEE site-years have VUT_REF equal to CUT_REF (r = 0).
+  - GPP and RECO n are below v3's partitioning n because the ratio also needs _16/_84.
+- **Went wrong, then fixed before the final run.**
+  - Legend keys showed text glyphs, and share labels were clipped left of r = 1.
+  - A shadowed argument in `beyond()` caused a recycling warning; the counts were unaffected.
+  - One legend line listed the wrong set of candidate cuts.
+- **Messaging.** "claude-ea" was not reachable (no other session running; Remote Control off), so no message
+  was sent.
+
+---
+
 ## 2026-12-07 — Fig. 6 ratio panel, round v4 (fig06_v4), started
 
 Prompt: `logs/prompts/2026-12-07_fig06_v4_ratio_versions.md`. Exploratory, building on `fig06v3_ratio`. Five

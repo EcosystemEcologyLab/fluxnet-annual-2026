@@ -1,0 +1,26 @@
+check,passed,detail
+annual_6336_rows,TRUE,
+no_denominator_le0,TRUE,
+v4_n_match,TRUE,
+v4_share_mean_match,TRUE,
+v4_share_max_match,TRUE,
+v4_median_match,TRUE,
+v4_cut_is_20,TRUE,
+v4_beyond_match,TRUE,
+legend_box_clear_of_all_ecdf_lines,TRUE,box y top 0.296; lowest line value at box left edge 0.773
+legend_box_clear_of_r1_line,TRUE,
+legend_box_inside_panel,TRUE,
+r1_label_clear_of_lines,TRUE,max line value under label 0.977 < 1.063
+legend_n_equals_v4,TRUE,
+legend_share_equals_v4,TRUE,
+every_rendered_number_checked,TRUE,
+no_beyond_labels_in_panel,TRUE,
+pdf_fonts_all_embedded,TRUE,AAAAAB+Helvetica
+pdf_fonts_helvetica_or_arial,TRUE,
+svg_text_found,TRUE,29 text elements
+all_text_6_to_7_pt,TRUE,"6, 7"
+no_bold_text,TRUE,
+line_widths_0.5_to_1_pt,TRUE,"0.5, 0.75, 1"
+caption_range_mean_equals_v4,TRUE,
+caption_range_max_equals_v4,TRUE,
+caption_beyond_equals_v4,TRUE,

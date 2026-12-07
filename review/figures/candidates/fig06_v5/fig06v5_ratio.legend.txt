@@ -1,0 +1,16 @@
+FIGURE LEGEND -- fig06v5_ratio (EXPLORATORY CANDIDATE, Fig. 6 v5; not the paper's Fig. 6)
+============================================================
+
+DRAFT CAPTION (for Dave to edit):
+
+Cumulative distribution of the ratio r between the difference produced by a method choice and the u* threshold uncertainty, for annual site-years passing the quality threshold (annual NEE QC ≥ 0.5). For NEE, the difference is between the variable (VUT) and constant (CUT) u* threshold products; for GPP and RECO, between the daytime (DT) and nighttime (NT) partitioning methods, for the VUT (solid) and CUT (dashed) products. The u* uncertainty is half the range between the 16th and 84th percentiles of the 40-member u* ensemble (for GPP and RECO, the mean of the NT and DT values). Values left of r = 1 indicate that the u* percentiles span the method difference. The x axis is truncated at 20; 1 (NEE), 44 (GPP VUT), 31 (GPP CUT), 45 (RECO VUT) and 50 (RECO CUT) site-years lie beyond it. Using the larger of the NT and DT half-ranges instead of the mean raises the share below 1 for GPP and RECO from 20–22% to 26–29%. A random draw from the u* distribution would give about 68% below 1.
+
+TECHNICAL NOTES (not caption text):
+- Lines: NEE black 1 pt; GPP Okabe-Ito green (#009E73) and RECO Okabe-Ito vermillion (#D55E00), 0.75 pt; VUT solid, CUT dashed. Dotted grey line at r = 1, 0.5 pt.
+- QC: NEE line needs NEE_VUT_REF_QC >= 0.5 and NEE_CUT_REF_QC >= 0.5; GPP/RECO VUT lines NEE_VUT_REF_QC >= 0.5; GPP/RECO CUT lines NEE_CUT_REF_QC >= 0.5.
+- Per line (mean denominator): NEE n = 3,956, r < 1 82.25%, median r 0.355; larger-of-two denominator r < 1 82.25%; GPP VUT n = 3,438, r < 1 20.59%, median r 2.761; larger-of-two denominator r < 1 25.74%; GPP CUT n = 3,662, r < 1 20.45%, median r 2.603; larger-of-two denominator r < 1 25.83%; RECO VUT n = 3,526, r < 1 21.19%, median r 2.650; larger-of-two denominator r < 1 27.31%; RECO CUT n = 3,785, r < 1 22.14%, median r 2.595; larger-of-two denominator r < 1 28.56%.
+- '68%': share of abs(z) < 1 for a standard normal (2 * pnorm(1) - 1 = 0.683), as in v3/v4.
+- '40-member u* ensemble' is the prompt's wording; not verified from the data in this repository.
+SNAPSHOT: fluxnet_shuttle_snapshot_20260920T102211.csv. Annual FLUXMET (DuckDB, read-only).
+DIMENSIONS: 89 x 76 mm; vector PDF (Quartz, embedded Helvetica) + 600 dpi PNG; white background.
+SOURCE: scripts/candidate_fig06_v5.R.

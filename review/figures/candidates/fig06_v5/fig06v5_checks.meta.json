@@ -1,0 +1,12 @@
+{
+  "run_datetime_utc": "2026-12-07T16:48:22Z",
+  "pipeline_version": "51c99c2",
+  "input_sources": [
+    "data/snapshots/fluxnet_shuttle_snapshot_20260920T102211.csv",
+    "data/duckdb/fluxnet.duckdb (annual; dataset = 'FLUXMET'; read-only)",
+    "review/figures/candidates/fig06_v4/tables/fig06v4_line_stats.csv",
+    "review/figures/candidates/fig06_v4/tables/fig06v4_axis_cuts.csv",
+    "scripts/candidate_fig06_v5.R"
+  ],
+  "notes": "Checks for fig06v5_ratio."
+}

@@ -4,6 +4,19 @@ A running record of Claude Code investigation reports, audits, and summaries for
 
 Convention: Claude Code prepends new entries at the top of this file (reverse chronological order — most recent first), then commits and pushes immediately. Prompts and back-and-forth are not logged here, only Claude Code's structured outputs (reports, audits, investigation summaries).
 
+## 2026-12-07 — Fig. 6 ratio panel, round v6 (fig06_v6), started
+
+Prompt: `logs/prompts/2026-12-07_fig06_v6_ratio_labels.md`. Builds on v5 (`scripts/candidate_fig06_v5.R`); outputs
+go to `review/figures/candidates/fig06_v6/`. Changes from v5:
+- "half-range" becomes "u*-threshold uncertainty" everywhere, with a simpler x-axis title.
+- Two dots on r = 1, both recomputed from the data: NEE at 82%, and the median of the four GPP/RECO lines at 21%.
+- The legend box keeps only the line key (no n, no shares).
+- The caption explains the dots.
+
+v5, v4 and paper figures stay unchanged.
+
+---
+
 ## 2026-12-07 — ERA5 precipitation hand-off package v3, done
 
 Prompt: `logs/prompts/2026-12-07_era5_handoff_v3.md`. Output: `review/diagnostics/era5_share_for_coordination_v3/`.

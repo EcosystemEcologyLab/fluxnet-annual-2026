@@ -4,6 +4,35 @@ A running record of Claude Code investigation reports, audits, and summaries for
 
 Convention: Claude Code prepends new entries at the top of this file (reverse chronological order — most recent first), then commits and pushes immediately. Prompts and back-and-forth are not logged here, only Claude Code's structured outputs (reports, audits, investigation summaries).
 
+## 2026-12-07 — Fig. 6 ratio panel, round v5 (fig06_v5, Nature format), done
+
+Prompt: `logs/prompts/2026-12-07_fig06_v5_nature_ratio.md`. Report:
+`review/figures/candidates/fig06_v5/report_2026-12-07.md`. Script `scripts/candidate_fig06_v5.R`; commit
+`da85bfc`. v4, v3 and paper figures are unchanged.
+
+- **Output.** `fig06v5_ratio` as PDF, PNG, legend (draft caption plus technical notes) and meta.
+  - 89 × 76 mm; vector PDF with embedded Helvetica (pdffonts); 600 dpi PNG, viewed at full size.
+  - Text measured from an SVG render: 12 elements at 7 pt and 17 at 6 pt, none bold.
+  - Drawn line widths 0.5, 0.75 and 1 pt.
+- **Checks.** 25 pass:
+  - Every legend-box and caption number was recomputed from DuckDB and matches the v4 tables.
+  - The legend box overlaps no line: the lowest line at its left edge is at 0.773, against a box top of 0.296.
+  - No "> 20" labels remain in the panel.
+- **Caption values.**
+  - Beyond x = 20: NEE 1, GPP VUT 44, GPP CUT 31, RECO VUT 45, RECO CUT 50.
+  - GPP and RECO share below 1: 20–22% with the mean denominator, 26–29% with the larger of the two.
+- **Noted.**
+  - The y axis runs to 1.10 to give the "r = 1" label headroom.
+  - RECO uses Okabe-Ito vermillion (`#D55E00`) rather than orange, for contrast.
+  - Caption phrases "annual NEE QC ≥ 0.5" (a simplification) and "40-member u* ensemble" (not verified) are flagged
+    in the report.
+  - A stroke-width check first flagged 0.68 pt on the background rectangles, which have `stroke: none`, so nothing
+    is drawn. The check now counts drawn strokes only.
+- **Messaging.** "claude-ea" was not reachable (no other session running; Remote Control off), so no message
+  was sent.
+
+---
+
 ## 2026-12-07 — Fig. 6 ratio panel, round v5 (fig06_v5, Nature format), started
 
 Prompt: `logs/prompts/2026-12-07_fig06_v5_nature_ratio.md`. Exploratory: a single 89 mm panel built from v4

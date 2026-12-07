@@ -1,0 +1,8 @@
+{
+  "run_datetime_utc": "2026-12-07T17:53:48Z",
+  "pipeline_version": "d9cdac7",
+  "input_sources": [
+    "review/diagnostics/era5_sites_to_check_for_hubs/era5_precip_sites_to_check.csv"
+  ],
+  "notes": "Covers ACTIONS.md and ACTIONS.pdf. One-page summary of the four action groups; numbers read from era5_precip_sites_to_check.csv. PDF rendered with pandoc and typst."
+}

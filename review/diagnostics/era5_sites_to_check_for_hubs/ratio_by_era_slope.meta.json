@@ -1,0 +1,8 @@
+{
+  "run_datetime_utc": "2026-12-07T17:53:47Z",
+  "pipeline_version": "d9cdac7",
+  "input_sources": [
+    "review/diagnostics/era5_share_for_coordination_v3/fig_ratio_distribution_linear.png"
+  ],
+  "notes": "Unchanged copy of the v3 ratio-distribution figure. Caption in NOTES.pdf."
+}

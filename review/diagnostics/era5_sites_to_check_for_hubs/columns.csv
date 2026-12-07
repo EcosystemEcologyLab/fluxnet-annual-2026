@@ -1,0 +1,23 @@
+name,meaning,units,source
+action_group,What to check: A ERA5 precipitation processing; B tower precipitation and PI-reported MAP; C ERA5 meteorology in the product; D individual case.,"A, B, C or D",Assigned from the values in this file; see ACTIONS.pdf
+site_id,FLUXNET site identifier.,none,"FLUXNET Shuttle manifest, snapshot of 20 September 2026"
+data_hub,Hub that distributes the site's FLUXNET product.,none,"FLUXNET Shuttle manifest, snapshot of 20 September 2026"
+site_name,Site name.,none,"FLUXNET Shuttle manifest, snapshot of 20 September 2026"
+source_network_code,Code of the network that produced the site's FLUXNET product.,none,"FLUXNET Shuttle manifest, snapshot of 20 September 2026"
+product_identifier_url,Resolvable link to the site's FLUXNET product.,none,"FLUXNET Shuttle manifest, snapshot of 20 September 2026"
+issue,"One sentence describing what was found at this site, using the values in this row.",none,Built from this row's values
+what_to_check,Suggested check for the site's action group.,none,Fixed text per action group
+era5_mean_annual_precip_1991_2020_mm,Mean annual precipitation 1991-2020 from P_ERA in the site's FLUXNET product. Blank for group C.,mm per year,"Site FLUXNET product, monthly ERA5 file (see NOTES.pdf)"
+worldclim_bio12_annual_precip_mm,"Annual precipitation from WorldClim 2.1 (BIO12, 1970-2000) at the tower coordinate.",mm per year,WorldClim 2.1 (Fick and Hijmans 2017)
+pi_reported_map_mm,Mean annual precipitation reported by the site team (BADM variable MAP). Blank where not reported.,mm per year,Site BADM
+ratio_era5_to_worldclim,ERA5 MAP divided by WorldClim BIO12; 1 = equal.,ratio,Computed from the two columns
+ratio_era5_to_pi_reported,ERA5 MAP divided by the PI-reported MAP; 1 = equal. Blank where no PI-reported MAP (or a value of 0).,ratio,Computed from the two columns
+years_of_tower_measured_precip,Years with tower-measured precipitation (annual P_F_QC > 0.5). Blank where none.,years,"Site FLUXNET product, annual FLUXMET file"
+mean_tower_measured_precip_mm,Mean annual tower-measured precipitation (P_F) over those years. Blank where none.,mm per year,"Site FLUXNET product, annual FLUXMET file"
+precip_era_slope_in_bif,ERA_SLOPE recorded for precipitation (ERA_VARIABLE = P) in the site's BIF group GRP_ERA_DOWN.,none (1 or -9999),Site BIF metadata
+implausible_variable,Group C only: the ERA5 variable with physically implausible monthly values.,none,"Site FLUXNET product, monthly ERA5 file"
+months_implausible,"Group C only: months, 1991-2020, outside the plausible range.",months,"Site FLUXNET product, monthly ERA5 file"
+months_checked,"Group C only: months, 1991-2020, checked.",months,"Site FLUXNET product, monthly ERA5 file"
+min_value,Group C only: smallest implausible monthly value (-9999 is the FLUXNET missing-value code appearing as a value).,see value_units,"Site FLUXNET product, monthly ERA5 file"
+max_value,Group C only: largest implausible monthly value.,see value_units,"Site FLUXNET product, monthly ERA5 file"
+value_units,Group C only: units of min_value and max_value.,none,FLUXNET product conventions

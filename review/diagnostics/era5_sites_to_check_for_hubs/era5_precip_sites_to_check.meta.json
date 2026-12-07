@@ -1,0 +1,8 @@
+{
+  "run_datetime_utc": "2026-12-07T17:53:47Z",
+  "pipeline_version": "d9cdac7",
+  "input_sources": [
+    "review/diagnostics/era5_share_for_coordination_v3/flagged_sites_all_hubs.csv"
+  ],
+  "notes": "207 sites from the FLUXNET Shuttle snapshot of 20 September 2026 (781 sites), not refreshed against later pulls, each assigned one action group (A-D) computed from the listed values. Values copied unchanged from the v3 site list; issue sentences built from each row's own values. Blank = not available."
+}

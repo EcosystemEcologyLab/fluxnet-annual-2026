@@ -1,0 +1,26 @@
+check,passed,detail
+group_counts_as_expected,TRUE,"A 180 (no-slope 171 + 9: CA-TP2 US-Hn3 CA-CF2 CA-CF1 US-Sag CA-HPC US-BRG US-Me1 IT-Niv), B 21, C 4, D 2, unassigned 0"
+no_slope_sites_have_no_tower_years,TRUE,
+rows_207,TRUE,
+no_duplicate_site_id,TRUE,
+every_v3_site_present,TRUE,
+columns_in_specified_order,TRUE,
+every_numeric_value_identical_to_v3,TRUE,
+every_text_value_identical_to_v3,TRUE,
+group_C_columns_blank_elsewhere,TRUE,
+sorted_group_hub_departure,TRUE,
+issue_numbers_match_row_values,TRUE,
+no_NA_text_in_issues,TRUE,
+columns_csv_covers_every_column,TRUE,
+ca_tp2_is_zero,TRUE,
+b_era5_within_0.63_1.32_of_tower,TRUE,0.634-1.317
+c_limits_known,TRUE,
+v3_figure_meta_states_777_of_781,TRUE,
+v3_readme_states_609_and_172,TRUE,
+figure_copied_identical,TRUE,
+actions_pdf_one_page,TRUE,1 page(s)
+notes_pdf_at_most_two_pages,TRUE,2 page(s)
+actions_pdf_fonts_embedded,TRUE,
+notes_pdf_fonts_embedded,TRUE,
+no_banned_terms_or_script_names_in_any_file,TRUE,
+no_erroneous,TRUE,

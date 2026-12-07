@@ -1,0 +1,9 @@
+{
+  "run_datetime_utc": "2026-12-07T17:12:34Z",
+  "pipeline_version": "56aab8c",
+  "input_sources": [
+    "review/diagnostics/era5_share_for_coordination_v2/fig2_map_flagged_sites_by_tier.png",
+    "scripts/diagnostics/era5_share_v3.R"
+  ],
+  "notes": "Byte-identical copy of v2's fig2_map_flagged_sites_by_tier.png (built by scripts/diagnostics/era5_share_v2.R, commit 6e942e2): the 207 flagged sites coloured by tier and shaped by hub; land outline from Natural Earth via rnaturalearthdata (1:50m)."
+}

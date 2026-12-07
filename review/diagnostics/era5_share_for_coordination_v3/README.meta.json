@@ -1,0 +1,13 @@
+{
+  "run_datetime_utc": "2026-12-07T17:16:36Z",
+  "pipeline_version": "56aab8c",
+  "input_sources": [
+    "review/diagnostics/era5_share_for_coordination_v3/flagged_sites_all_hubs.csv",
+    "review/diagnostics/era5_share_for_coordination_v3/koppen_panel_dropped_sites.csv",
+    "review/diagnostics/era5_share_for_coordination_v3/column_dictionary.csv",
+    "review/diagnostics/era5_share_for_coordination_v3/fig_ratio_distribution_linear.png",
+    "review/diagnostics/era5_share_for_coordination_v3/fig_map_flagged_sites_by_tier.png",
+    "review/diagnostics/era5_share_for_coordination_v2/README.md"
+  ],
+  "notes": "Covers README.md and README.pdf (same base name). README.md: companion document for the v3 ERA5 precipitation hand-off package, written by hand from the v2 package and the v3 CSVs; numbers checked against the CSVs; references checked against Crossref and the cited pages on 2026-12-07. README.pdf: README.md rendered with pandoc 3.8.3 (reader commonmark_x+yaml_metadata_block) and typst 0.14.2, both already installed (bundled with RStudio); no tool installed."
+}

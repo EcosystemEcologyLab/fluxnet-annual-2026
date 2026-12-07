@@ -1,0 +1,8 @@
+{
+  "run_datetime_utc": "2026-12-07T17:12:34Z",
+  "pipeline_version": "56aab8c",
+  "input_sources": [
+    "scripts/diagnostics/era5_share_v3.R"
+  ],
+  "notes": "Checks run when building the v3 package. A FALSE is reported, not fixed."
+}

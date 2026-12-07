@@ -1,0 +1,10 @@
+{
+  "run_datetime_utc": "2026-12-07T17:12:34Z",
+  "pipeline_version": "56aab8c",
+  "input_sources": [
+    "review/diagnostics/era5_share_for_coordination_v2/table_koppen_panel_dropped.csv",
+    "review/diagnostics/era5_share_for_coordination_v3/flagged_sites_all_hubs.csv",
+    "scripts/diagnostics/era5_share_v3.R"
+  ],
+  "notes": "The 31 sites dropped from the Koppen-Geiger panel of the network-representativeness analysis, copied from v2's table_koppen_panel_dropped.csv under self-explanatory column names, with the dropping rule spelled out and a column saying whether the site is also in flagged_sites_all_hubs.csv. No value recomputed. 20 September 2026 FLUXNET Shuttle snapshot; not refreshed against later pulls. Blank = not available."
+}

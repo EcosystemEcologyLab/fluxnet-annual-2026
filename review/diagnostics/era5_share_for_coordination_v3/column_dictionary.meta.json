@@ -1,0 +1,10 @@
+{
+  "run_datetime_utc": "2026-12-07T17:12:34Z",
+  "pipeline_version": "56aab8c",
+  "input_sources": [
+    "review/diagnostics/era5_share_for_coordination_v3/flagged_sites_all_hubs.csv",
+    "review/diagnostics/era5_share_for_coordination_v3/koppen_panel_dropped_sites.csv",
+    "scripts/diagnostics/era5_share_v3.R"
+  ],
+  "notes": "One row per column of flagged_sites_all_hubs.csv and koppen_panel_dropped_sites.csv. Short citations refer to the references in README.md."
+}

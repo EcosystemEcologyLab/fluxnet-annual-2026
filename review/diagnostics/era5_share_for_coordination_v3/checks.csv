@@ -1,0 +1,32 @@
+check,passed,detail
+stacked_207_rows,TRUE,207 rows
+hub_counts_104_99_4,TRUE,"AmeriFlux 104, ICOS 99, TERN 4"
+no_duplicate_site_id,TRUE,
+invalid_table_4_rows,TRUE,
+invalid_sites_are_flagged_invalid_input,TRUE,
+invalid_table_hub_matches_list,TRUE,
+invalid_units_known,TRUE,
+flag_text_complete,TRUE,
+v2_order_equals_hub_tier_departure_rule,TRUE,
+koppen_31_rows,TRUE,31 rows
+koppen_rule_text_complete,TRUE,
+koppen_no_duplicates,TRUE,
+koppen_bio12_equals_flagged_list,TRUE,31 sites in both lists
+koppen_pi_map_equals_flagged_list,TRUE,31 sites in both lists
+every_v2_column_mapped,TRUE,
+flagged_values_identical_to_v2,TRUE,
+invalid_values_identical_to_v2,TRUE,
+invalid_columns_blank_elsewhere,TRUE,
+koppen_values_identical_to_v2,TRUE,
+koppen_also_flagged_column_correct,TRUE,
+flag_counts_by_hub_match_v2_summary,TRUE,
+tier_counts_by_hub_match_v2_summary,TRUE,
+shared_value_counts_match_v2_summary,TRUE,
+dictionary_covers_every_column,TRUE,missing:  | extra: 
+dictionary_no_duplicates,TRUE,
+dictionary_no_blank_fields,TRUE,
+map_copied_byte_identical,TRUE,
+fig_inputs_781_sites,TRUE,
+fig_ratio_equals_flagged_list,TRUE,
+fig_slope_equals_flagged_list,TRUE,
+fig_every_site_in_a_panel,TRUE,

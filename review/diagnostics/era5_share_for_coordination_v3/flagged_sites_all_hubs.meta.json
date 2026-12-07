@@ -1,0 +1,12 @@
+{
+  "run_datetime_utc": "2026-12-07T17:12:34Z",
+  "pipeline_version": "56aab8c",
+  "input_sources": [
+    "review/diagnostics/era5_share_for_coordination_v2/site_list_AmeriFlux.csv",
+    "review/diagnostics/era5_share_for_coordination_v2/site_list_ICOS.csv",
+    "review/diagnostics/era5_share_for_coordination_v2/site_list_TERN.csv",
+    "review/diagnostics/era5_share_for_coordination_v2/table_invalid_inputs.csv",
+    "scripts/diagnostics/era5_share_v3.R"
+  ],
+  "notes": "All 207 sites flagged in the ERA5 precipitation hand-off package v2 (AmeriFlux 104, ICOS 99, TERN 4), stacked from v2's three per-hub site lists with a data_hub column added, columns renamed to be self-explanatory, flag and tier codes spelled out, and the four invalid-input sites' details from v2's table_invalid_inputs.csv added as columns (blank for all other sites). No value recomputed. Values from the 20 September 2026 FLUXNET Shuttle snapshot (fluxnet_shuttle_snapshot_20260920T102211.csv); not refreshed against later Shuttle pulls. Blank = not available / not applicable. Sorted by hub, then tier, then departure from parity (abs(log10(ratio_era5_to_worldclim)), largest first), as in v2. See column_dictionary.csv and README.md."
+}

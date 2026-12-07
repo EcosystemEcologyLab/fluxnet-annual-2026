@@ -1,0 +1,11 @@
+{
+  "run_datetime_utc": "2026-12-07T17:12:34Z",
+  "pipeline_version": "56aab8c",
+  "input_sources": [
+    "data/snapshots/site_aridity_era5_fig4.csv",
+    "review/diagnostics/precip_downscaling_provenance/table_2_site_groups.csv",
+    "data/snapshots/fluxnet_shuttle_snapshot_20260920T102211.csv",
+    "scripts/diagnostics/era5_share_v3.R"
+  ],
+  "notes": "Redraw of v2's fig1_ratio_by_slope_group_and_hub.png on a linear axis cut at 10 (v2 used a log axis). Ratio of ERA5 1991-2020 mean annual precipitation to WorldClim BIO12 for every site with a finite ratio (777 of 781: the 4 invalid_input sites have none; CA-TP2, ratio 0, is now shown, where the log axis could not show it). Bin width 0.25, stacked by hub. Off-scale sites listed in the panel: US-HB4 487.4, CA-CF2 11.9. Same committed inputs as v2's figure."
+}

@@ -1,3 +1,5 @@
+**Superseded by version 3 (7 December 2026): see [`../era5_share_for_coordination_v3/`](../era5_share_for_coordination_v3/README.md).**
+
 # ERA5-derived annual precipitation: flagged sites, for hub coordination (v2)
 
 **Supersedes `review/diagnostics/era5_share_for_coordination/` (18 September 2026).** That

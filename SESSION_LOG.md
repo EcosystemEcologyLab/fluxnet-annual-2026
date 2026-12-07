@@ -4,6 +4,50 @@ A running record of Claude Code investigation reports, audits, and summaries for
 
 Convention: Claude Code prepends new entries at the top of this file (reverse chronological order — most recent first), then commits and pushes immediately. Prompts and back-and-forth are not logged here, only Claude Code's structured outputs (reports, audits, investigation summaries).
 
+## 2026-12-07 — ERA5 precipitation: short "sites to check" package for the hubs, done
+
+Prompt: `logs/prompts/2026-12-07_era5_sites_to_check_for_hubs.md`. Output: `review/diagnostics/era5_sites_to_check_for_hubs/`.
+Builder: `scripts/diagnostics/era5_sites_to_check_for_hubs.R` (run log `logs/era5_sites_to_check_for_hubs_20261207.log`).
+Commit `66746c6`. v2 and v3 are unchanged (git status clean).
+
+- **Action groups, computed from the v3 data.** All counts are as expected, so nothing was forced.
+
+  | Group | Sites | Membership |
+  |---|---:|---|
+  | A | 180 | 171 with precipitation ERA_SLOPE = −9999, plus 9 ratio-flagged sites without tower precipitation: CA-TP2, US-Hn3, CA-CF2, CA-CF1, US-Sag, CA-HPC, US-BRG, US-Me1, IT-Niv |
+  | B | 21 | ratio-flagged sites with tower precipitation, excluding the two in D |
+  | C | 4 | sites with implausible ERA5 meteorology |
+  | D | 2 | US-HB4 and CN-GuT |
+
+- **Files.**
+  - `era5_precip_sites_to_check.csv`: 207 rows, columns in the specified order, one issue sentence per site and a
+    fixed what-to-check text per group.
+  - `ACTIONS.pdf`: 1 page.
+  - `NOTES.pdf`: 2 pages; references copied verbatim from the v3 README, with no "[to verify]" among those cited.
+  - `columns.csv`, `checks.csv`, and `ratio_by_era_slope.png` (a copy of the v3 figure, captioned in NOTES).
+  - PDFs rendered with the pandoc and typst bundled with RStudio; both PDFs viewed.
+- **Checks: 25 pass.**
+  - Rows, duplicates and every v3 site present.
+  - Every numeric and text value identical to v3.
+  - Every number in each issue sentence is one of the row's own values as printed.
+  - No excluded term or script name in any file, the PDFs' extracted text included.
+  - The `.meta.json` files list only v3 inputs. This builder script is recorded here rather than in the package.
+- **Prompt text adjusted to the data (ACTIONS, section B).**
+  - The prompt said ERA5 and the tower record "both differ … by more than 3x". ERA5 does at all 21 by definition, but
+    the tower record does so against every reference at only 19 of 21; at US-DS2 and GL-ZaF it is 2.9–3.3x.
+    ACTIONS now says the tower record "departs from the references by a similar factor".
+  - The prompt said "Most are 9 to 50 mm per year (US-CF\*, US-EK\*, US-UT\*)". 12 of 21 are 9–50 mm, counted in
+    whole millimetres as printed (US-CF1 is 8.999 mm). Of the US-UT\* sites only US-UTB is in range (US-UTD 68 mm,
+    US-UTM 74 mm), and US-TLR is 1 mm. ACTIONS lists the 12 by name.
+- **Kept as given, to note.** Section A's "P_ERA should be ERA5 extracted and distributed to half-hourly without
+  adjustment" is the prompt's expectation. NOTES states that no documentation of the current ERA5 treatment was
+  found.
+- **Went wrong, then fixed.** The first run's issue-number check failed falsely: its number extractor picked up the
+  "5" in "ERA5" and the "−2" in "W m-2". The extractor now ignores digits attached to letters or hyphens. The B
+  9–50 mm count changed from 11 to 12 once whole-millimetre rounding was applied.
+
+---
+
 ## 2026-12-07 — ERA5 precipitation: short "sites to check" package for the hubs, started
 
 Prompt: `logs/prompts/2026-12-07_era5_sites_to_check_for_hubs.md`. A short, shareable list of sites and issues for the

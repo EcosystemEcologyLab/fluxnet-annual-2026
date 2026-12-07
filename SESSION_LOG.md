@@ -4,6 +4,61 @@ A running record of Claude Code investigation reports, audits, and summaries for
 
 Convention: Claude Code prepends new entries at the top of this file (reverse chronological order — most recent first), then commits and pushes immediately. Prompts and back-and-forth are not logged here, only Claude Code's structured outputs (reports, audits, investigation summaries).
 
+## 2026-12-07 — ERA5 precipitation hand-off package v3, done
+
+Prompt: `logs/prompts/2026-12-07_era5_handoff_v3.md`. Output: `review/diagnostics/era5_share_for_coordination_v3/`.
+Builder: `scripts/diagnostics/era5_share_v3.R` (run log `logs/era5_share_v3_20261207.log`). Commit `9109f36`. v2 is
+unchanged except for one "superseded by v3" line at the top of its README.
+
+- **Contents.**
+  - `flagged_sites_all_hubs.csv`: 207 sites (AmeriFlux 104, ICOS 99, TERN 4), 26 columns, with flag and tier codes
+    spelled out and the 4 invalid-input sites' details added.
+  - `koppen_panel_dropped_sites.csv`: 31 sites.
+  - `column_dictionary.csv`: 32 columns described.
+  - `README.md` plus `README.pdf` (12 pages). The PDF was rendered with the pandoc 3.8.3 and typst 0.14.2 bundled
+    with RStudio; no tool was installed.
+  - The map, a byte-identical copy of v2's.
+  - The ratio figure, redrawn on a linear axis cut at 10. Off-scale: US-HB4 (487.4) and CA-CF2 (11.9). CA-TP2
+    (ratio 0), which the log axis could not show, is now drawn.
+  - `checks.csv`.
+- **Checks: 31 build checks pass.**
+  - Rows, hub totals and no duplicate site IDs.
+  - Every renamed column is identical to v2, numeric and text, column by column.
+  - Flag, tier and shared-value counts match v2's summaries, and v2's sort order equals the hub, tier, departure
+    rule.
+  - The dictionary covers every column exactly.
+  - The README's count tables match v2's summary CSVs.
+  - The figure's inputs are unchanged since v2 (git), and its ratios and slopes equal the site list.
+- **Verified from code and sources.**
+  - The ERA5 1991–2020 mean is monthly `P_ERA` (mm per day) × days in the month, averaged per calendar month over
+    all years 1991–2020 present, with the 12 means summed.
+  - Vuichard and Papale (2015) correct precipitation by a ratio of totals, not a regression.
+  - FLUXNET2015 documentation defines `ERA_SLOPE` only as "slope of linear regression".
+  - No public documentation of `GRP_ERA_DOWN` or of ERA5 (as opposed to ERA-Interim) downscaling was found; this is
+    stated as unknown in the README.
+  - ERA5's native 31 km (0.28125°) resolution is cited to ECMWF's documentation. The Wiley page for Hersbach et al.
+    returned 403.
+  - All DOIs were checked against Crossref.
+  - Marked "[to verify]": an ICOS BIF documentation page (none found) and the expansions of the source-network codes
+    EUF, JPF, CNF, KOF, FLX, SAEON and TERN (described from the snapshot's own `network` field instead).
+- **Unexpected.**
+  - All 31 Köppen-dropped sites are in the 207-site flagged list. v2's README said the lists were "not a subset or
+    superset … in any simple way"; the README now states the correction.
+  - The no-slope ratio range is 2.20–8.55; v2 rounded it to 2.2–8.6.
+  - None of the 171 no-slope sites has a tower-measured precipitation year.
+  - Tower pattern: 21 of the 23 flagged sites with both ERA5 and tower values are within 0.63–1.32× of the tower.
+    The exceptions are US-HB4 (26.8×) and CN-GuT (0.085×).
+- **Went wrong, then fixed before committing.**
+  - The README draft gave 23 for "below one third" (correct: 22) and 22/20 for the tower comparison (correct:
+    23/21). These were caught by checking the numbers against the CSVs.
+  - A dictionary line said a PI-reported 0 is blank; KE-Kpt's 0 is shown.
+  - README.md and README.pdf share a base name, so their metadata overwrote each other; there is now one combined
+    `README.meta.json`.
+  - The first PDF render merged lists into paragraphs and overflowed the provenance table. Fixed with the CommonMark
+    reader and a list.
+
+---
+
 ## 2026-12-07 — ERA5 precipitation hand-off package v3, started
 
 Prompt: `logs/prompts/2026-12-07_era5_handoff_v3.md`. Reorganises the committed hand-off package

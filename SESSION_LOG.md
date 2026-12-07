@@ -4,6 +4,20 @@ A running record of Claude Code investigation reports, audits, and summaries for
 
 Convention: Claude Code prepends new entries at the top of this file (reverse chronological order — most recent first), then commits and pushes immediately. Prompts and back-and-forth are not logged here, only Claude Code's structured outputs (reports, audits, investigation summaries).
 
+## 2026-12-07 — ERA5 precipitation: short "sites to check" package for the hubs, started
+
+Prompt: `logs/prompts/2026-12-07_era5_sites_to_check_for_hubs.md`. A short, shareable list of sites and issues for the
+hubs, built only from `review/diagnostics/era5_share_for_coordination_v3/` (no value recomputed). Output goes to
+`review/diagnostics/era5_sites_to_check_for_hubs/`:
+- a 207-row site list in four action groups computed from the data (A 180, B 21, C 4, D 2 expected; stop if
+  different);
+- `ACTIONS.pdf` (one page) and `NOTES.pdf` (at most two);
+- `columns.csv` and `checks.csv`.
+
+Content is restricted to what was found in the distributed products. v2 and v3 stay unchanged.
+
+---
+
 ## 2026-12-07 — Fig. 6 ratio panel, round v6 (fig06_v6), done
 
 Prompt: `logs/prompts/2026-12-07_fig06_v6_ratio_labels.md`. Report: `review/figures/candidates/fig06_v6/report_2026-12-07.md`.

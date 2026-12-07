@@ -1,0 +1,13 @@
+{
+  "run_datetime_utc": "2026-12-07T16:19:14Z",
+  "pipeline_version": "a547ab2",
+  "input_sources": [
+    "review/figures/candidates/fig06_v4/fig06v4_A_all.png",
+    "review/figures/candidates/fig06_v4/fig06v4_B_two_panels.png",
+    "review/figures/candidates/fig06_v4/fig06v4_C_gpp.png",
+    "review/figures/candidates/fig06_v4/fig06v4_D_reco.png",
+    "review/figures/candidates/fig06_v4/fig06v4_E_all_maxden.png",
+    "scripts/candidate_fig06_v4.R"
+  ],
+  "notes": "Contact sheet of the five Fig. 6 v4 ratio candidates (thumbnails)."
+}

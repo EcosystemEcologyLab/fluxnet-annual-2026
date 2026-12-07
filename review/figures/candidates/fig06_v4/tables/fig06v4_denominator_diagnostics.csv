@@ -1,0 +1,6 @@
+line,n,n_den_mean_le0,n_den_max_le0,n_half_nt_lt0,n_half_dt_lt0,n_half_nt_eq0,n_half_dt_eq0,n_r_mean_nonfinite,n_r_max_nonfinite,n_num_eq0
+GPP CUT,3662,0,0,0,0,0,0,0,0,1
+GPP VUT,3438,0,0,0,0,0,0,0,0,0
+NEE,3956,0,0,0,0,0,0,0,0,63
+RECO CUT,3785,0,0,0,0,0,0,0,0,0
+RECO VUT,3526,0,0,0,0,0,0,0,0,0

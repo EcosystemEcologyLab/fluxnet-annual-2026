@@ -4,6 +4,19 @@ A running record of Claude Code investigation reports, audits, and summaries for
 
 Convention: Claude Code prepends new entries at the top of this file (reverse chronological order — most recent first), then commits and pushes immediately. Prompts and back-and-forth are not logged here, only Claude Code's structured outputs (reports, audits, investigation summaries).
 
+## 2026-12-07 — Fig. 6 ratio panel, round v4 (fig06_v4), started
+
+Prompt: `logs/prompts/2026-12-07_fig06_v4_ratio_versions.md`. Exploratory, building on `fig06v3_ratio`. Five
+versions (A–E) of the ratio ECDF, adding GPP and RECO partitioning ratios (abs(DT − NT) / u* half-range) for VUT
+and CUT. No grey half-normal curve; linear x axis cut at a round value leaving at most 2% of site-years beyond it on
+every line. Output to `review/figures/candidates/fig06_v4/`; v3 and paper figures unchanged.
+
+- **CUT availability (checked first).** GPP_NT/DT_CUT_REF, RECO_NT/DT_CUT_REF and their _16/_84 all exist in the
+  annual FLUXMET table. Non-missing with NEE_CUT_REF_QC >= 0.5: GPP_NT_CUT_REF 4,038 (582 sites with any value),
+  GPP_DT_CUT_REF 4,002, RECO_NT_CUT_REF 4,038, RECO_DT_CUT_REF 4,088. CUT lines will be drawn.
+
+---
+
 ## 2026-12-02 — Paper Fig. 6 redesign, round v3 (fig06_v3), done
 
 Prompt: `logs/prompts/2026-12-02_fig06_v3_candidates.md`. Report:

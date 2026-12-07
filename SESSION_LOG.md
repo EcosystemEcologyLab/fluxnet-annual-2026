@@ -4,6 +4,21 @@ A running record of Claude Code investigation reports, audits, and summaries for
 
 Convention: Claude Code prepends new entries at the top of this file (reverse chronological order — most recent first), then commits and pushes immediately. Prompts and back-and-forth are not logged here, only Claude Code's structured outputs (reports, audits, investigation summaries).
 
+## 2026-12-07 — ERA5 precipitation hand-off package v3, started
+
+Prompt: `logs/prompts/2026-12-07_era5_handoff_v3.md`. Reorganises the committed hand-off package
+`review/diagnostics/era5_share_for_coordination_v2/` into `review/diagnostics/era5_share_for_coordination_v3/`,
+for a FLUXNET-literate reader new to this repository. No flag or value is recomputed. Planned contents:
+- one combined flagged-site list (207 sites: AmeriFlux 104, ICOS 99, TERN 4) with self-explanatory column names;
+- the Köppen-panel dropped-site list (31 sites);
+- a column dictionary;
+- a plain-language companion README with full references, plus a PDF if a renderer is already installed;
+- the map copied as is, and the ratio figure redrawn on a linear axis.
+
+v2 is not edited apart from one "superseded" line at the top of its README.
+
+---
+
 ## 2026-12-07 — Fig. 6 ratio panel, round v5 (fig06_v5, Nature format), done
 
 Prompt: `logs/prompts/2026-12-07_fig06_v5_nature_ratio.md`. Report:

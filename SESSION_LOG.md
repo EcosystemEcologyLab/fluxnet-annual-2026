@@ -4,6 +4,18 @@ A running record of Claude Code investigation reports, audits, and summaries for
 
 Convention: Claude Code prepends new entries at the top of this file (reverse chronological order — most recent first), then commits and pushes immediately. Prompts and back-and-forth are not logged here, only Claude Code's structured outputs (reports, audits, investigation summaries).
 
+## 2026-12-07 — Fig. 6 ratio panel, round v5 (fig06_v5, Nature format), started
+
+Prompt: `logs/prompts/2026-12-07_fig06_v5_nature_ratio.md`. Exploratory: a single 89 mm panel built from v4
+version A (mean NT/DT u* half-range denominator, x axis 0–20). The changes:
+- NEE drawn in black at 1 pt; GPP and RECO in Okabe-Ito green and orange at 0.75 pt.
+- One in-panel legend box per line giving n and the share below r = 1, checked programmatically to overlap no line.
+- Beyond-axis counts moved to the caption.
+
+Output goes to `review/figures/candidates/fig06_v5/`. v4, v3 and paper figures stay unchanged.
+
+---
+
 ## 2026-12-07 — Fig. 6 ratio panel, round v4 (fig06_v4), done
 
 Prompt: `logs/prompts/2026-12-07_fig06_v4_ratio_versions.md`. Report:

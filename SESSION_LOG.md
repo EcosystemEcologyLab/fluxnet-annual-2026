@@ -4,6 +4,35 @@ A running record of Claude Code investigation reports, audits, and summaries for
 
 Convention: Claude Code prepends new entries at the top of this file (reverse chronological order — most recent first), then commits and pushes immediately. Prompts and back-and-forth are not logged here, only Claude Code's structured outputs (reports, audits, investigation summaries).
 
+## 2026-12-07 — Fig. 6 ratio panel, round v6 (fig06_v6), done
+
+Prompt: `logs/prompts/2026-12-07_fig06_v6_ratio_labels.md`. Report: `review/figures/candidates/fig06_v6/report_2026-12-07.md`.
+Script `scripts/candidate_fig06_v6.R`; commit `1f46233`. v5, v4 and paper figures are unchanged.
+
+- **Changes.**
+  - "u*-threshold uncertainty" replaces v5's term everywhere, defined once in the caption.
+  - The x-axis title is now "Method difference relative to u*-threshold uncertainty".
+  - Two filled dots on r = 1, 1.48 mm as drawn, both recomputed from the data:
+    - NEE, black, 0.822548 ("82%");
+    - GPP/RECO, grey, the median of 0.205934, 0.204533, 0.211855 and 0.221400 = 0.208894 ("21%").
+  - The legend box is reduced to the line key.
+  - The caption explains the dots ("lines range from 20 to 22%") and keeps the n values, beyond-axis counts,
+    larger-of-two sentence and 68% reference.
+- **Checks: 55 pass.**
+  - All numbers match the v4 tables and the v5 legend text exactly.
+  - The dots equal the recomputed ECDF at r = 1 and the stated median. No ratio is exactly 1, so r ≤ 1 equals
+    v4/v5's r < 1.
+  - No overlaps between labels, the box, dots or lines (0.5 mm margin).
+  - No old term and no "n =" in the figure text.
+  - Embedded Helvetica; text 6–7 pt, no bold.
+- **Went wrong, then fixed.**
+  - v5's "at least 20 text elements" check failed (19), because v6 removes labels. It now expects exactly 19.
+  - The first dot size gave 1.40 mm; size 1.76 gives 1.48 mm.
+  - The caption first read "range from 20–22%"; it now reads "20 to 22%".
+- **PNG viewed** at full size before committing.
+
+---
+
 ## 2026-12-07 — Fig. 6 ratio panel, round v6 (fig06_v6), started
 
 Prompt: `logs/prompts/2026-12-07_fig06_v6_ratio_labels.md`. Builds on v5 (`scripts/candidate_fig06_v5.R`); outputs
